@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22.x"
+      - name: System deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libgtk-3-dev libx11-dev \
+            libayatana-appindicator3-dev
+      - name: Test
+        run: go test ./...
+      - name: Build overlay (ayatana3)
+        run: make build TRAY=ayatana3
+
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22.x"
+      - name: Test (non-CGO packages)
+        run: go test ./internal/config ./internal/lyrics ./internal/sync ./internal/translate ./internal/i18n ./internal/version
+      - name: Build CLI stub
+        run: go build -o lyrify.exe ./cmd/lyrify
