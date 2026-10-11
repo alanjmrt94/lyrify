@@ -4,8 +4,30 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.6.0] — 2026-10-11
+
+### Añadido
+- Modo **ventana dedicada** (Wails): `--window` / `make build-window` / `make run-window`.
+  - Controles prev / play-pause / next y atajos F9–F11 / Space / flechas.
+  - Ajustes (idioma de letra e interfaz, desfase, tamaño de fuente, multilínea).
+  - Esquina al hover: **文A** (autotraducir) y **⚙**, alineados al overlay.
+  - Autoajuste de ancho y alto al texto (línea única por defecto).
+  - Lanzar overlay desde la ventana y ventana desde el overlay.
+  - Doc: [`docs/window.md`](docs/window.md).
+- Playback **SMTC** en Windows vía WinRT (sin CGO); smoke en máquina real pendiente.
+- Preferencia `multiline` (default off) compartida overlay + ventana.
+- Preview en vivo del tamaño de letra en overlay y ventana.
+
 ### Cambiado
 - Licencia: de MIT a [PolyForm Noncommercial 1.0.0](LICENSE) (uso/modificación con atribución; sin venta comercial).
+- Overlay: iconos de esquina en `GtkOverlay` (no desplazan la letra); estilo sin fondo.
+- Overlay: márgenes más justos y letra centrada en vertical.
+- Tray Linux: icono embebido en backends AppIndicator (`LYRIFY_TRAY_ICON`).
+- README / estado del proyecto actualizados (ventana Wails lista; SMTC implementado).
+
+### Corregido
+- Ventana: el autoajuste ya no usa el ancho del viewport (quedaba sobrada o cortaba la letra).
+- `make run-window`: build con tags `wails,production` (el tag `dev` de Wails interceptaba flags).
 
 ## [0.5.0] — 2026-10-11
 
@@ -74,6 +96,7 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.6.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.0
 [0.5.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.5.0
 [0.4.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.4.0
 [0.3.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.3.1
