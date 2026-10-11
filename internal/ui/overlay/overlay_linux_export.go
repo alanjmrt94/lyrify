@@ -11,6 +11,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"sync/atomic"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
@@ -21,10 +22,22 @@ import (
 var overlayController spotify.Controller
 var overlayEngine *lyrsync.Engine
 
+// hideToTray is true only when a usable tray icon can receive the window.
+var hideToTray atomic.Bool
+
+func updateHideToTray(trayMode string) {
+	backend := CTrayBackendID()
+	if backend == "none" || trayMode == config.TrayDisabled {
+		hideToTray.Store(false)
+		return
+	}
+	hideToTray.Store(true)
+}
+
 //export goLyrifyCloseRequest
 func goLyrifyCloseRequest() C.int {
-	// Con Spotify abierto → tray (1). Sin Spotify → salir (0).
-	if spotifyPresent.Load() {
+	// Con bandeja usable + Spotify abierto → ocultar (1). Si no → salir (0).
+	if hideToTray.Load() && spotifyPresent.Load() {
 		overlayVisible.Store(false)
 		if daemonProps != nil {
 			daemonProps.SetMust(daemonInterface, "Visible", false)
@@ -111,7 +124,22 @@ func goLyrifySaveSettings(
 	if err := config.Save(cfg); err != nil {
 		fmt.Fprintf(os.Stderr, "lyrify: no se pudo guardar config: %v\n", err)
 	}
+	updateHideToTray(cfg.Overlay.TrayMode)
 	if overlayEngine != nil {
 		overlayEngine.SetLanguage(cfg.Overlay.LyricsLanguage)
+	}
+}
+
+//export goLyrifySavePosition
+func goLyrifySavePosition(x C.int, y C.int, userPlaced C.int) {
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = config.Default()
+	}
+	cfg.Overlay.PosX = int(x)
+	cfg.Overlay.PosY = int(y)
+	cfg.Overlay.UserPlaced = userPlaced != 0
+	if err := config.Save(cfg); err != nil {
+		fmt.Fprintf(os.Stderr, "lyrify: no se pudo guardar posición: %v\n", err)
 	}
 }

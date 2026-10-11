@@ -19,6 +19,7 @@ void lyrify_overlay_set_settings(
 	int tray_mode,
 	int lyrics_lang
 );
+void lyrify_overlay_set_position(int x, int y, int user_placed);
 void lyrify_overlay_init(void);
 void lyrify_overlay_set_text(const char *track, const char *lyric, int playing);
 void lyrify_overlay_run(void);
@@ -78,9 +79,16 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 		cfg.Overlay.LyricsLanguage = translate.NormalizeLang(opts.LyricsLanguage)
 	}
 	applySettingsToC(cfg.Overlay)
+	updateHideToTray(cfg.Overlay.TrayMode)
+	placed := C.int(0)
+	if cfg.Overlay.UserPlaced {
+		placed = 1
+	}
+	C.lyrify_overlay_set_position(C.int(cfg.Overlay.PosX), C.int(cfg.Overlay.PosY), placed)
 
 	C.lyrify_overlay_init()
 	logTrayBackend()
+	updateHideToTray(cfg.Overlay.TrayMode)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()

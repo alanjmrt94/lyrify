@@ -36,6 +36,7 @@ extern void goLyrifySaveSettings(
 	int tray_mode,
 	int lyrics_lang
 );
+extern void goLyrifySavePosition(int x, int y, int user_placed);
 
 typedef struct {
 	double bg_r, bg_g, bg_b, bg_a;
@@ -70,9 +71,13 @@ static int lyrify_pointer_inside = 0;
 
 static int lyrify_edge_mode = LYRIFY_EDGE_CENTER;
 static int lyrify_user_placed = 0;
+static int lyrify_have_saved_pos = 0;
+static int lyrify_saved_x = 0;
+static int lyrify_saved_y = 0;
 static int lyrify_resizing = 0;
 static int lyrify_hints_applied = 0;
 static guint lyrify_pip_timer = 0;
+static guint lyrify_pos_save_timer = 0;
 
 // Settings dialog widgets
 static GtkWidget* dlg_font = NULL;
@@ -397,20 +402,19 @@ static void lyrify_move_anchored(int new_w, int new_h) {
 	}
 
 	int new_x;
-	int new_y = old_y + old_h - new_h; // keep bottom edge stable
+	// Con posición de usuario: anclar por el TOPE (evita creep hacia abajo
+	// al cambiar alto por hover/letra). Sin colocar: abajo centrado una vez.
+	int new_y = old_y;
 
 	if (!lyrify_user_placed) {
 		new_x = geo.x + (geo.width - new_w) / 2;
 		new_y = geo.y + geo.height - new_h - 48;
 		lyrify_edge_mode = LYRIFY_EDGE_CENTER;
 	} else if (lyrify_edge_mode == LYRIFY_EDGE_LEFT) {
-		// Left edge glued to screen; grow/shrink on the right.
 		new_x = geo.x;
 	} else if (lyrify_edge_mode == LYRIFY_EDGE_RIGHT) {
-		// Right edge glued to screen; grow/shrink on the left.
 		new_x = geo.x + geo.width - new_w;
 	} else {
-		// Free position: keep horizontal center of the previous box.
 		new_x = old_x + (old_w - new_w) / 2;
 	}
 
@@ -487,9 +491,27 @@ static gboolean lyrify_on_draw(GtkWidget *widget, cairo_t *cr, gpointer data) {
 	return FALSE;
 }
 
+static gboolean lyrify_persist_position_cb(gpointer data) {
+	(void)data;
+	lyrify_pos_save_timer = 0;
+	if (lyrify_window == NULL || !lyrify_user_placed) return FALSE;
+	gint x = 0, y = 0;
+	gtk_window_get_position(GTK_WINDOW(lyrify_window), &x, &y);
+	lyrify_saved_x = x;
+	lyrify_saved_y = y;
+	lyrify_have_saved_pos = 1;
+	goLyrifySavePosition(x, y, 1);
+	return FALSE;
+}
+
+static void lyrify_schedule_persist_position(void) {
+	if (lyrify_pos_save_timer != 0) {
+		g_source_remove(lyrify_pos_save_timer);
+	}
+	lyrify_pos_save_timer = g_timeout_add(350, lyrify_persist_position_cb, NULL);
+}
+
 static void lyrify_place_initial(GtkWindow *win) {
-	lyrify_user_placed = 0;
-	lyrify_edge_mode = LYRIFY_EDGE_CENTER;
 	gint w = 0, h = 0;
 	gtk_window_get_size(win, &w, &h);
 	if (w < 2 || h < 2) {
@@ -500,16 +522,39 @@ static void lyrify_place_initial(GtkWindow *win) {
 			lyrify_compute_auto_size(&w, &h);
 		}
 	}
+	if (lyrify_have_saved_pos && lyrify_user_placed) {
+		lyrify_edge_mode = LYRIFY_EDGE_CENTER;
+		lyrify_resizing = 1;
+		gtk_window_resize(win, w, h);
+		gtk_window_move(win, lyrify_saved_x, lyrify_saved_y);
+		lyrify_resizing = 0;
+		lyrify_snap_to_edge_if_needed();
+		return;
+	}
+	lyrify_user_placed = 0;
+	lyrify_edge_mode = LYRIFY_EDGE_CENTER;
 	lyrify_move_anchored(w, h);
 }
 
 static gboolean lyrify_on_configure(GtkWidget *widget, GdkEventConfigure *event, gpointer data) {
-	(void)widget; (void)event; (void)data;
+	(void)widget; (void)data;
 	if (lyrify_resizing) return FALSE;
 	if (lyrify_user_placed) {
 		lyrify_snap_to_edge_if_needed();
+		if (event != NULL) {
+			lyrify_saved_x = event->x;
+			lyrify_saved_y = event->y;
+		}
+		lyrify_schedule_persist_position();
 	}
 	return FALSE;
+}
+
+void lyrify_overlay_set_position(int x, int y, int user_placed) {
+	lyrify_saved_x = x;
+	lyrify_saved_y = y;
+	lyrify_user_placed = user_placed ? 1 : 0;
+	lyrify_have_saved_pos = user_placed ? 1 : 0;
 }
 
 static gboolean lyrify_on_enter(GtkWidget *widget, GdkEventCrossing *event, gpointer data) {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/alanjmrt94/lyrify/internal/translate"
 )
@@ -48,7 +49,13 @@ type Overlay struct {
 	FixedWidth     int     `json:"fixedWidth"`
 	FixedHeight    int     `json:"fixedHeight"`
 	TrayMode       string  `json:"trayMode"`       // auto|enabled|disabled
-	LyricsLanguage string  `json:"lyricsLanguage"` // original|es
+	LyricsLanguage string  `json:"lyricsLanguage"` // original|es|en|zh|it|fr|de
+	PosX           int     `json:"posX"`
+	PosY           int     `json:"posY"`
+	UserPlaced     bool    `json:"userPlaced"`
+	LyricsOffsetMs int     `json:"lyricsOffsetMs"` // negativo = mostrar antes
+	UILanguage     string  `json:"uiLanguage"`     // es|en
+	HideDepHints   bool    `json:"hideDepHints"`   // no volver a mostrar avisos no críticos
 }
 
 // File is the on-disk document.
@@ -72,6 +79,12 @@ func Default() File {
 			FixedHeight:    120,
 			TrayMode:       TrayAuto,
 			LyricsLanguage: LyricsLangOriginal,
+			PosX:           0,
+			PosY:           0,
+			UserPlaced:     false,
+			LyricsOffsetMs: 0,
+			UILanguage:     "es",
+			HideDepHints:   false,
 		},
 	}
 }
@@ -154,6 +167,18 @@ func normalize(o Overlay) Overlay {
 		o.TrayMode = TrayAuto
 	}
 	o.LyricsLanguage = translate.NormalizeLang(o.LyricsLanguage)
+	switch strings.ToLower(strings.TrimSpace(o.UILanguage)) {
+	case "en", "en-us", "en_us":
+		o.UILanguage = "en"
+	default:
+		o.UILanguage = "es"
+	}
+	if o.LyricsOffsetMs < -10_000 {
+		o.LyricsOffsetMs = -10_000
+	}
+	if o.LyricsOffsetMs > 10_000 {
+		o.LyricsOffsetMs = 10_000
+	}
 	if o.FixedWidth < 120 {
 		o.FixedWidth = 120
 	}

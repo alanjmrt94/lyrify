@@ -2,6 +2,15 @@
 
 Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
+## [0.1.1] — 2026-10-11
+
+### Corregido
+- El overlay ya no “baja” al pasar el mouse o al cambiar la línea (ancla por el tope).
+- Con bandeja desactivada (o backend `none`), cerrar el overlay termina el proceso.
+
+### Añadido
+- Se guarda y restaura la última posición del overlay (`posX` / `posY` / `userPlaced`).
+
 ## [0.1.0] — 2026-10-11
 
 ### Añadido
@@ -12,4 +21,5 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.1.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.1.1
 [0.1.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.1.0
