@@ -27,7 +27,8 @@ func Run(client spotify.Client, provider lyrics.Provider, opts Options) error {
 			Assets: frontend.Assets,
 		},
 		OnStartup: app.startup,
-		Bind:      []interface{}{app},
+		OnDomReady: app.domReady,
+		Bind:       []interface{}{app},
 		Windows: &windows.Options{
 			WebviewIsTransparent: true,
 			WindowIsTranslucent:  true,

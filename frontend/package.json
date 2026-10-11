@@ -2,9 +2,8 @@
   "name": "lyrify-frontend",
   "private": true,
   "version": "0.1.0",
-  "type": "module",
   "scripts": {
-    "dev": "echo \"Conectar con wails dev cuando el scaffolding esté listo\"",
-    "build": "echo \"Conectar con wails build cuando el scaffolding esté listo\""
+    "dev": "echo \"Usá: make run-window\"",
+    "build": "echo \"Los assets se embeben desde frontend/ (sin bundler)\""
   }
 }

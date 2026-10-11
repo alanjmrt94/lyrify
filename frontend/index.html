@@ -4,19 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Lyrify</title>
-    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
     <main id="app">
-      <p class="brand">Lyrify</p>
-      <p id="track" class="track">Esperando Spotify…</p>
+      <header class="chrome" data-wails-drag>
+        <p class="brand">Lyrify</p>
+      </header>
+      <p id="track" class="track">…</p>
       <p id="lyric" class="lyric">—</p>
-      <div class="controls" role="group" aria-label="Reproducción">
-        <button type="button" id="prev" title="Anterior">⏮</button>
-        <button type="button" id="play" title="Play / Pause">⏯</button>
-        <button type="button" id="next" title="Siguiente">⏭</button>
+      <div class="controls" role="group" aria-label="Reproducción" data-wails-no-drag>
+        <button type="button" id="prev" title="Anterior" aria-label="Anterior">⏮</button>
+        <button type="button" id="play" title="Reproducir" aria-label="Reproducir">▶</button>
+        <button type="button" id="next" title="Siguiente" aria-label="Siguiente">⏭</button>
       </div>
     </main>
-    <script type="module" src="./src/main.js"></script>
+    <script src="/src/main.js"></script>
   </body>
 </html>

@@ -62,7 +62,6 @@ build:
 # Wails exige production|dev; en Ubuntu reciente hace falta webkit2_41.
 WEBKIT_TAG ?= $(shell pkg-config --exists webkit2gtk-4.1 2>/dev/null && echo webkit2_41 || echo webkit2_40)
 WAILS_TAGS = wails,production,$(WEBKIT_TAG)
-WAILS_DEV_TAGS = wails,dev,$(WEBKIT_TAG)
 
 build-window:
 	@echo "lyrify: compilando modo ventana (-tags $(WAILS_TAGS))"
@@ -78,8 +77,9 @@ run run-overlay:
 run-overlay-controls:
 	go run -tags '$(GO_TAGS)' $(CMD) --overlay --controls --source=auto --lyrics=lrclib
 
-run-window:
-	go run -tags '$(WAILS_DEV_TAGS)' $(CMD) --window --source=auto --lyrics=lrclib
+# El tag Wails `dev` intercepta flags (-window) y pide -assetdir; usamos production + binario.
+run-window: build-window
+	./bin/$(APP)-window --window --source=auto --lyrics=lrclib
 
 run-cli:
 	go run -tags '$(GO_TAGS)' $(CMD) --cli --source=auto --lyrics=lrclib

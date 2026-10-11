@@ -1,9 +1,10 @@
 :root {
-  --bg: rgba(12, 14, 18, 0.72);
+  --bg: rgba(8, 10, 14, 0.88);
   --fg: #f4f6f8;
   --muted: #9aa3ad;
   --accent: #1db954;
-  --font: "Segoe UI", "Ubuntu", system-ui, sans-serif;
+  --line: rgba(255, 255, 255, 0.08);
+  --font: "Segoe UI", "Ubuntu", "Cantarell", system-ui, sans-serif;
 }
 
 * {
@@ -17,66 +18,89 @@ body {
   background: transparent;
   color: var(--fg);
   font-family: var(--font);
+  user-select: none;
 }
 
 body {
   display: grid;
   place-items: center;
+  min-height: 100vh;
 }
 
 #app {
-  width: min(42rem, 92vw);
-  padding: 1.25rem 1.5rem;
+  width: min(42rem, 94vw);
+  padding: 1rem 1.35rem 1.15rem;
   border-radius: 1rem;
   background: var(--bg);
-  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
   text-align: center;
 }
 
+.chrome {
+  margin: 0 0 0.35rem;
+  cursor: grab;
+}
+
 .brand {
-  margin: 0 0 0.5rem;
+  margin: 0;
   color: var(--accent);
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  font-weight: 700;
 }
 
 .track {
-  margin: 0 0 1rem;
+  margin: 0 0 0.85rem;
   color: var(--muted);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
+  line-height: 1.3;
+  min-height: 1.3em;
 }
 
 .lyric {
   margin: 0;
-  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-size: clamp(1.3rem, 2.8vw, 1.85rem);
   line-height: 1.35;
-  font-weight: 600;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  transition: opacity 160ms ease;
 }
 
 .controls {
   display: flex;
   justify-content: center;
-  gap: 0.75rem;
-  margin-top: 1.1rem;
+  gap: 0.65rem;
+  margin-top: 1.15rem;
 }
 
 .controls button {
   appearance: none;
-  border: 0;
+  border: 1px solid var(--line);
   border-radius: 999px;
-  width: 2.4rem;
-  height: 2.4rem;
-  background: rgba(255, 255, 255, 0.08);
+  width: 2.5rem;
+  height: 2.5rem;
+  background: rgba(255, 255, 255, 0.06);
   color: var(--fg);
   cursor: pointer;
   font-size: 1rem;
+  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
 }
 
 .controls button:hover {
-  background: rgba(29, 185, 84, 0.35);
+  background: rgba(29, 185, 84, 0.28);
+  border-color: rgba(29, 185, 84, 0.55);
+}
+
+.controls button:active {
+  transform: scale(0.96);
 }
 
 body.paused .lyric {
   opacity: 0.55;
+}
+
+body.playing .lyric {
+  opacity: 1;
 }

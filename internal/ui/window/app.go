@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
+	"github.com/alanjmrt94/lyrify/internal/i18n"
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
 	lyrsync "github.com/alanjmrt94/lyrify/internal/sync"
@@ -23,6 +24,16 @@ type FrameDTO struct {
 	LyricsErr string `json:"lyricsErr,omitempty"`
 }
 
+// UIDTO carries interface language strings for the window.
+type UIDTO struct {
+	Lang    string `json:"lang"`
+	Waiting string `json:"waiting"`
+	Prev    string `json:"prev"`
+	Play    string `json:"play"`
+	Pause   string `json:"pause"`
+	Next    string `json:"next"`
+}
+
 // App is the Wails-bound backend for --window.
 type App struct {
 	ctx      context.Context
@@ -30,6 +41,7 @@ type App struct {
 	provider lyrics.Provider
 	engine   *lyrsync.Engine
 	opts     Options
+	waiting  string
 
 	mu        sync.Mutex
 	lastFrame FrameDTO
@@ -48,27 +60,44 @@ func newApp(client spotify.Client, provider lyrics.Provider, opts Options) *App 
 		lang = translate.LangOriginal
 	}
 	eng.SetLanguage(lang)
+
+	uiLang := i18n.DetectOSLanguage()
 	if cfg, err := config.Load(); err == nil {
 		eng.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
 		if opts.LyricsLanguage == "" {
 			eng.SetLanguage(cfg.Overlay.LyricsLanguage)
 		}
+		if cfg.Overlay.UILanguage != "" {
+			uiLang = cfg.Overlay.UILanguage
+		}
 	}
-	return &App{
+	i18n.SetLanguage(uiLang)
+
+	app := &App{
 		client:   client,
 		provider: provider,
 		engine:   eng,
 		opts:     opts,
-		lastFrame: FrameDTO{
-			Track: "Esperando Spotify…",
-			Lyric: "—",
-		},
+		waiting:  i18n.T("window.waiting"),
 	}
+	app.lastFrame = FrameDTO{
+		Track: app.waiting,
+		Lyric: "—",
+	}
+	return app
 }
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
 	go a.loop(ctx)
+}
+
+func (a *App) domReady(ctx context.Context) {
+	a.mu.Lock()
+	dto := a.lastFrame
+	a.mu.Unlock()
+	runtime.EventsEmit(ctx, "frame", dto)
+	runtime.EventsEmit(ctx, "ui", a.GetUI())
 }
 
 func (a *App) loop(ctx context.Context) {
@@ -85,7 +114,7 @@ func (a *App) loop(ctx context.Context) {
 			if !ok {
 				return
 			}
-			dto := frameToDTO(frame)
+			dto := a.frameToDTO(frame)
 			a.mu.Lock()
 			a.lastFrame = dto
 			a.mu.Unlock()
@@ -94,7 +123,7 @@ func (a *App) loop(ctx context.Context) {
 	}
 }
 
-func frameToDTO(frame lyrsync.Frame) FrameDTO {
+func (a *App) frameToDTO(frame lyrsync.Frame) FrameDTO {
 	dto := FrameDTO{
 		Lyric:     "—",
 		LyricsErr: frame.LyricsErr,
@@ -103,7 +132,7 @@ func frameToDTO(frame lyrsync.Frame) FrameDTO {
 		dto.Track = fmt.Sprintf("%s — %s", frame.State.Artist, frame.State.Title)
 		dto.Playing = frame.State.IsPlaying
 	} else {
-		dto.Track = "Esperando Spotify…"
+		dto.Track = a.waiting
 	}
 	if frame.ActiveLine != "" {
 		dto.Lyric = frame.ActiveLine
@@ -111,6 +140,18 @@ func frameToDTO(frame lyrsync.Frame) FrameDTO {
 		dto.Lyric = frame.LyricsErr
 	}
 	return dto
+}
+
+// GetUI returns localized chrome strings.
+func (a *App) GetUI() UIDTO {
+	return UIDTO{
+		Lang:    string(i18n.Language()),
+		Waiting: i18n.T("window.waiting"),
+		Prev:    i18n.T("window.prev"),
+		Play:    i18n.T("window.play"),
+		Pause:   i18n.T("window.pause"),
+		Next:    i18n.T("window.next"),
+	}
 }
 
 // GetFrame returns the latest cached snapshot for the UI.

@@ -6,5 +6,5 @@ import "embed"
 
 // Assets is the static UI for the Wails window mode.
 //
-//go:embed index.html src/main.js src/style.css
+//go:embed index.html src/*
 var Assets embed.FS

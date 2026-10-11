@@ -81,6 +81,11 @@ var catalogs = map[Lang]map[string]string{
 		"reset":          "Restablecer preferencias",
 		"deps.warning":   "Avisos del sistema",
 		"deps.none":      "Sin avisos pendientes.",
+		"window.waiting": "Esperando Spotify…",
+		"window.prev":    "Anterior",
+		"window.play":    "Reproducir",
+		"window.pause":   "Pausa",
+		"window.next":    "Siguiente",
 	},
 	EN: {
 		"settings.title": "Lyrify - Settings",
@@ -106,5 +111,10 @@ var catalogs = map[Lang]map[string]string{
 		"reset":          "Reset preferences",
 		"deps.warning":   "System notices",
 		"deps.none":      "No pending notices.",
+		"window.waiting": "Waiting for Spotify…",
+		"window.prev":    "Previous",
+		"window.play":    "Play",
+		"window.pause":   "Pause",
+		"window.next":    "Next",
 	},
 }
