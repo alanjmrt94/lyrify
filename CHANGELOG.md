@@ -2,6 +2,21 @@
 
 Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
+## [0.5.0] — 2026-10-11
+
+### Añadido
+- Set de iconos finales (app, tray claro/oscuro, GitHub) regenerable con `make icons`.
+- Instalador Windows **NSIS** + ZIP portable (`make dist-windows`).
+- Script de instalación Ubuntu (`make install` / `packaging/ubuntu/install.sh`): binario, hicolor, menú.
+- Crédito de ideas y artístico: [Laura Vedda](https://www.instagram.com/lau0796/).
+
+### Cambiado
+- `.desktop` usa `Icon=lyrify` (iconos en tema hicolor).
+- Documentación de empaquetado unificada en `packaging/README.md` (`.deb`/Launchpad pendientes).
+
+### Corregido
+- `overlay.ErrAlreadyRunning` disponible fuera de Linux (build Windows).
+
 ## [0.4.0] — 2026-10-11
 
 ### Añadido
@@ -54,6 +69,7 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.5.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.5.0
 [0.4.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.4.0
 [0.3.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.3.1
 [0.3.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.3.0
