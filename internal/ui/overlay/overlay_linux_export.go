@@ -13,10 +13,14 @@ import (
 	"os"
 	"sync/atomic"
 
+	"os/exec"
+
 	"github.com/alanjmrt94/lyrify/internal/config"
+	"github.com/alanjmrt94/lyrify/internal/i18n"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
 	lyrsync "github.com/alanjmrt94/lyrify/internal/sync"
 	"github.com/alanjmrt94/lyrify/internal/translate"
+	"github.com/alanjmrt94/lyrify/internal/version"
 )
 
 var overlayController spotify.Controller
@@ -94,6 +98,7 @@ func goLyrifySaveSettings(
 	trayMode C.int,
 	lyricsLang C.int,
 	lyricsOffsetMs C.int,
+	uiLang C.int,
 ) {
 	cfg, err := config.Load()
 	if err != nil {
@@ -110,6 +115,11 @@ func goLyrifySaveSettings(
 	cfg.Overlay.TrayMode = config.TrayModeFromIndex(int(trayMode))
 	cfg.Overlay.LyricsLanguage = translate.LangFromIndex(int(lyricsLang))
 	cfg.Overlay.LyricsOffsetMs = int(lyricsOffsetMs)
+	if int(uiLang) == 1 {
+		cfg.Overlay.UILanguage = "en"
+	} else {
+		cfg.Overlay.UILanguage = "es"
+	}
 	switch int(showTitle) {
 	case 0:
 		cfg.Overlay.ShowTitle = config.ShowTitleNever
@@ -126,11 +136,21 @@ func goLyrifySaveSettings(
 	if err := config.Save(cfg); err != nil {
 		fmt.Fprintf(os.Stderr, "lyrify: no se pudo guardar config: %v\n", err)
 	}
+	i18n.SetLanguage(cfg.Overlay.UILanguage)
 	updateHideToTray(cfg.Overlay.TrayMode)
 	if overlayEngine != nil {
 		overlayEngine.SetLanguage(cfg.Overlay.LyricsLanguage)
 		overlayEngine.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
 	}
+}
+
+//export goLyrifyReportBug
+func goLyrifyReportBug() {
+	body := fmt.Sprintf("lyrify%%20%s%%0A%%0ADescribe%%20el%%20problema:", version.Version)
+	issue := version.GitHubURL + "/issues/new?title=Bug%20report&body=" + body
+	mail := "mailto:" + version.AuthorEmail + "?subject=Lyrify%20bug%20" + version.Version
+	_ = exec.Command("xdg-open", issue).Start()
+	_ = exec.Command("xdg-open", mail).Start()
 }
 
 //export goLyrifySavePosition

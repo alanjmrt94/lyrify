@@ -18,9 +18,11 @@ void lyrify_overlay_set_settings(
 	int fixed_h,
 	int tray_mode,
 	int lyrics_lang,
-	int lyrics_offset_ms
+	int lyrics_offset_ms,
+	int ui_lang
 );
 void lyrify_overlay_set_position(int x, int y, int user_placed);
+void lyrify_overlay_set_deps_notice(const char *notice);
 void lyrify_overlay_init(void);
 void lyrify_overlay_set_text(const char *track, const char *lyric, int playing);
 void lyrify_overlay_run(void);
@@ -37,6 +39,7 @@ import (
 	"unsafe"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
+	"github.com/alanjmrt94/lyrify/internal/i18n"
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
 	lyrsync "github.com/alanjmrt94/lyrify/internal/sync"
@@ -79,6 +82,7 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 	if opts.LyricsLanguage != "" {
 		cfg.Overlay.LyricsLanguage = translate.NormalizeLang(opts.LyricsLanguage)
 	}
+	i18n.SetLanguage(cfg.Overlay.UILanguage)
 	applySettingsToC(cfg.Overlay)
 	updateHideToTray(cfg.Overlay.TrayMode)
 	placed := C.int(0)
@@ -200,7 +204,15 @@ func applySettingsToC(o config.Overlay) {
 		C.int(config.TrayModeIndex(o.TrayMode)),
 		C.int(translate.LangIndex(o.LyricsLanguage)),
 		C.int(o.LyricsOffsetMs),
+		C.int(uiLangIndex(o.UILanguage)),
 	)
+}
+
+func uiLangIndex(lang string) int {
+	if lang == "en" {
+		return 1
+	}
+	return 0
 }
 
 func setOverlayText(track, lyric string, playing bool) {
