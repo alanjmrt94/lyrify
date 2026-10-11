@@ -143,7 +143,7 @@ Lyrify/
 │   ├── sync/
 │   └── ui/{cli,overlay,window}/
 ├── extensions/gnome/     # Extensión Shell companion
-├── packaging/            # autostart .desktop, etc.
+├── packaging/            # Ubuntu script, Windows NSIS/ZIP, debian (futuro)
 ├── frontend/
 ├── docs/
 ├── Makefile
@@ -168,6 +168,10 @@ make tidy && make test && make build
 4. Wails overlay / ventana  
 5. Web API opcional  
 6. Empaquetado y preferencias  
+
+## Contribuidores
+
+- **Ideas y artístico:** [Laura Vedda](https://www.instagram.com/lau0796/)
 
 ## Licencia
 
