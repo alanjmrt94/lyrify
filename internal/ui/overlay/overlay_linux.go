@@ -23,6 +23,7 @@ void lyrify_overlay_set_settings(
 );
 void lyrify_overlay_set_position(int x, int y, int user_placed);
 void lyrify_overlay_set_deps_notice(const char *notice);
+int lyrify_overlay_show_deps_dialog(const char *text, int allow_hide);
 void lyrify_overlay_init(void);
 void lyrify_overlay_set_text(const char *track, const char *lyric, int playing);
 void lyrify_overlay_run(void);
@@ -39,6 +40,7 @@ import (
 	"unsafe"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
+	"github.com/alanjmrt94/lyrify/internal/deps"
 	"github.com/alanjmrt94/lyrify/internal/i18n"
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
@@ -94,6 +96,7 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 	C.lyrify_overlay_init()
 	logTrayBackend()
 	updateHideToTray(cfg.Overlay.TrayMode)
+	runDepsCheck(cfg)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -213,6 +216,39 @@ func uiLangIndex(lang string) int {
 		return 1
 	}
 	return 0
+}
+
+func runDepsCheck(cfg config.File) {
+	findings := deps.CheckUbuntu()
+	if len(findings) == 0 {
+		return
+	}
+	summary := deps.SummaryText(findings)
+	cs := C.CString(summary)
+	defer C.free(unsafe.Pointer(cs))
+	C.lyrify_overlay_set_deps_notice(cs)
+
+	critical := false
+	for _, f := range findings {
+		if f.Critical {
+			critical = true
+			break
+		}
+	}
+	if !critical && cfg.Overlay.HideDepHints {
+		return
+	}
+	fmt.Fprintf(os.Stderr, "lyrify: dependencias:\n%s\n", summary)
+	allowHide := 0
+	if !critical {
+		allowHide = 1
+	}
+	if C.lyrify_overlay_show_deps_dialog(cs, C.int(allowHide)) != 0 && !critical {
+		cfg.Overlay.HideDepHints = true
+		if err := config.Save(cfg); err != nil {
+			fmt.Fprintf(os.Stderr, "lyrify: no se pudo guardar hideDepHints: %v\n", err)
+		}
+	}
 }
 
 func setOverlayText(track, lyric string, playing bool) {

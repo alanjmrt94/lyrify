@@ -1369,6 +1369,34 @@ void lyrify_overlay_set_deps_notice(const char *notice) {
 	}
 }
 
+// Returns 1 if the user asked not to show soft warnings again.
+int lyrify_overlay_show_deps_dialog(const char *text, int allow_hide) {
+	if (text == NULL || text[0] == 0) return 0;
+	GtkWidget *md = gtk_message_dialog_new(
+		lyrify_window != NULL ? GTK_WINDOW(lyrify_window) : NULL,
+		GTK_DIALOG_MODAL,
+		GTK_MESSAGE_WARNING,
+		GTK_BUTTONS_OK,
+		"%s",
+		tr("Dependencias / compatibilidad", "Dependencies / compatibility"));
+	gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(md), "%s", text);
+	GtkWidget *check = NULL;
+	if (allow_hide) {
+		check = gtk_check_button_new_with_label(
+			tr("No mostrar de nuevo (si no es crítico)", "Don't show again (if not critical)"));
+		gtk_container_add(GTK_CONTAINER(gtk_dialog_get_content_area(GTK_DIALOG(md))), check);
+		gtk_widget_show(check);
+	}
+	gtk_window_set_keep_above(GTK_WINDOW(md), TRUE);
+	gtk_dialog_run(GTK_DIALOG(md));
+	int hide = 0;
+	if (check != NULL && gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(check))) {
+		hide = 1;
+	}
+	gtk_widget_destroy(md);
+	return hide;
+}
+
 static void lyrify_gdk_log_handler(
 	const gchar *log_domain,
 	GLogLevelFlags log_level,
