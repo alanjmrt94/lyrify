@@ -17,6 +17,10 @@ Lyrify se prueba conceptualmente en Ubuntu **20.04 (focal)** hasta **26.x (resol
 sudo apt install golang-go pkg-config libgtk-3-dev libx11-dev \
   libayatana-appindicator3-dev   # o glib / appindicator3 según release
 make build
+make install            # ~/.local/bin + iconos + menú
+# make install AUTOSTART=1
 ```
+
+Detalle de empaquetado: [`packaging/README.md`](../packaging/README.md) (script ahora; `.deb` / Launchpad más adelante).
 
 Al arrancar, si faltan piezas no críticas se muestra un aviso (se puede ocultar). Lo crítico (GTK) se reporta siempre en la pestaña Sistema.

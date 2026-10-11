@@ -1,32 +1,66 @@
 # Build Windows (10 / 11)
 
+## Artefactos
+
+| Archivo | Descripción |
+|---------|-------------|
+| `lyrify-VERSION-windows-amd64.zip` | **Portable** — `lyrify.exe` + README |
+| `lyrify-VERSION-windows-amd64-setup.exe` | **Instalador NSIS** (sin admin → `%LOCALAPPDATA%\Programs\Lyrify`) |
+
+```bash
+make dist-windows          # lee VERSION
+make dist-windows VER=0.5.0
+# o: bash packaging/windows/build.sh [versión]
+```
+
+Salida en `dist/windows/` (+ `.sha256`).
+
 ## Requisitos
 
 - Go 1.22+
-- En Linux (cross): `sudo apt install gcc-mingw-w64`
-- Opcional: [goversioninfo](https://github.com/josephspurrier/goversioninfo) para embebido VERSIONINFO + icono
+- `zip`
+- [goversioninfo](https://github.com/josephspurrier/goversioninfo) (el script lo instala con `go install` si falta)
+- Para el Setup: [NSIS](https://nsis.sourceforge.io/) — Ubuntu: `sudo apt install nsis`
+- Cross desde Linux (opcional): no hace falta mingw si `CGO_ENABLED=0`
 
-```bash
-# Metadata + icono (genera resource.syso en cmd/lyrify)
-go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
-cd packaging/windows
-goversioninfo -icon=../../assets/icon.ico -o=../../cmd/lyrify/resource.syso versioninfo.json
-cd ../..
+Icono: `assets/icon.ico` (`make icons` si no existe).
 
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/lyrify.exe ./cmd/lyrify
-```
+## Qué hace el build
+
+1. Genera `cmd/lyrify/resource.syso` (VERSIONINFO + icono) y lo **borra al terminar** (un `.syso` de Windows rompe el build Linux).
+2. Compila `lyrify.exe` (`GOOS=windows`, sin CGO).
+3. Empaqueta el ZIP portable.
+4. Si hay `makensis`, compila `packaging/windows/lyrify.nsi` → Setup.
+
+## Instalador NSIS
+
+- Sin privilegios de administrador.
+- Menú Inicio: acceso directo + desinstalador.
+- Registro: `HKCU\Software\Lyrify` y entrada en “Agregar o quitar programas”.
+- Script: `packaging/windows/lyrify.nsi`.
 
 ## Firma Authenticode
 
 Si tenés certificado de código:
 
 ```bash
-# Ejemplo con osslsigncode / signtool (Windows SDK)
-signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com dist/lyrify.exe
+signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com \
+  dist/windows/lyrify-*-setup.exe dist/windows/stage/lyrify.exe
 ```
 
-Sin certificado, el `.exe` funciona igual; la firma queda documentada para releases oficiales.
+Sin certificado el `.exe` funciona; SmartScreen puede avisar en PCs ajenas.
 
 ## SMTC
 
 El cliente SMTC en `internal/spotify/smtc_windows.go` es el punto de integración Win10/11. Win7/8/XP quedan fuera de alcance.
+
+## Manual (sin script)
+
+```bash
+go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
+cd packaging/windows
+goversioninfo -icon=../../assets/icon.ico -o=../../cmd/lyrify/resource.syso versioninfo.json
+cd ../..
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/lyrify.exe ./cmd/lyrify
+rm -f cmd/lyrify/resource.syso
+```

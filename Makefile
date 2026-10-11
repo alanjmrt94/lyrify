@@ -21,10 +21,28 @@ endif
 
 GO_TAGS=$(TRAY_TAG)
 
-.PHONY: build run run-overlay run-cli run-cli-stub test tidy pack-gnome-ext tray-info icons release
+.PHONY: build run run-overlay run-cli run-cli-stub test tidy pack-gnome-ext tray-info icons install-icons uninstall-icons install uninstall dist-windows release
 
 icons:
 	python3 scripts/gen_icons.py
+
+# Iconos hicolor (+ opcional .desktop). PREFIX=… DESKTOP=1
+install-icons:
+	bash scripts/install_icons.sh $(if $(PREFIX),--prefix "$(PREFIX)") $(if $(filter 1,$(DESKTOP)),--desktop)
+
+uninstall-icons:
+	bash scripts/install_icons.sh --uninstall $(if $(PREFIX),--prefix "$(PREFIX)") $(if $(filter 1,$(DESKTOP)),--desktop)
+
+# Ubuntu: binario + iconos + menú (~/.local). AUTOSTART=1 PREFIX=…
+install:
+	bash packaging/ubuntu/install.sh $(if $(PREFIX),--prefix "$(PREFIX)") $(if $(filter 1,$(AUTOSTART)),--autostart)
+
+uninstall:
+	bash packaging/ubuntu/install.sh --uninstall $(if $(PREFIX),--prefix "$(PREFIX)")
+
+# Windows: ZIP portable + Setup NSIS (si hay makensis). VER=x.y.z opcional.
+dist-windows:
+	bash packaging/windows/build.sh $(VER)
 
 release:
 	bash packaging/release.sh
