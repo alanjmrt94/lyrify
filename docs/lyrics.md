@@ -11,16 +11,15 @@ make run-cli
 # go run ./cmd/lyrify --cli --lyrics=lrclib
 ```
 
-## Idioma: original o español
+## Idioma y desfase
 
-En ajustes del overlay («Idioma de letra») o con `--lyrics-lang=original|es`:
+En ajustes («Idioma de letra», «Desfase letra») o con `--lyrics-lang=…`:
 
-- **Original** — texto tal como viene de LRCLIB.
-- **Español** — al cargar el tema se traduce **toda** la letra de inglés a español (Google Translate, sin API key), se cachea en `~/.cache/lyrify/translations/` y se muestra la versión en español **en lugar** del original. Los timestamps no cambian.
+- **Original** — texto de LRCLIB.
+- **es / en / zh / it / fr / de** — se traduce toda la letra (Google, sin API key), con segmentos CJK separados; cache en `~/.cache/lyrify/translations/`.
+- **Desfase (ms)** — negativo = mostrar la línea un poco antes.
 
-Si la letra no parece inglés o la traducción falla, se deja el original y un mensaje breve.
-
-Persistencia: `overlay.lyricsLanguage` en `~/.config/lyrify/config.json`.
+Persistencia: `lyricsLanguage`, `lyricsOffsetMs` en `~/.config/lyrify/config.json`.
 
 ```bash
 go run ./cmd/lyrify --cli --lyrics-lang=es

@@ -29,12 +29,13 @@ type Engine struct {
 	Translator translate.Translator
 	Cache      *translate.Cache
 
-	lang         atomic.Value // string: original|es
+	lang         atomic.Value // string
+	offsetMs     atomic.Int32
 	forceRefresh atomic.Bool
 
 	mu         sync.Mutex
 	jobGen     uint64
-	ready      *lyrics.SongLyrics // completed ES translation for readyTrack
+	ready      *lyrics.SongLyrics
 	readyTrack string
 	readyErr   string
 }
@@ -50,7 +51,7 @@ func NewEngine(s spotify.Client, l lyrics.Provider) *Engine {
 	return e
 }
 
-// SetLanguage switches original/es. Reaplica traducción sobre el tema actual.
+// SetLanguage switches display language. Reaplica traducción sobre el tema actual.
 func (e *Engine) SetLanguage(lang string) {
 	if e == nil {
 		return
@@ -63,6 +64,28 @@ func (e *Engine) SetLanguage(lang string) {
 	e.jobGen++
 	e.mu.Unlock()
 	e.forceRefresh.Store(true)
+}
+
+// SetOffsetMs sets lyric timing offset (negative = show earlier).
+func (e *Engine) SetOffsetMs(ms int) {
+	if e == nil {
+		return
+	}
+	if ms < -10_000 {
+		ms = -10_000
+	}
+	if ms > 10_000 {
+		ms = 10_000
+	}
+	e.offsetMs.Store(int32(ms))
+}
+
+// OffsetMs returns the current lyric timing offset.
+func (e *Engine) OffsetMs() int {
+	if e == nil {
+		return 0
+	}
+	return int(e.offsetMs.Load())
 }
 
 // Language returns the current lyrics language mode.
@@ -81,7 +104,6 @@ func ActiveLineAt(song *lyrics.SongLyrics, progressMs int) (int, string) {
 	if song == nil || len(song.Lines) == 0 {
 		return -1, ""
 	}
-	// Static (unsynced) lyrics: no timed highlight.
 	if !song.Synced {
 		return -1, ""
 	}
@@ -178,8 +200,7 @@ func (e *Engine) Run(ctx context.Context, out chan<- Frame) error {
 			if needLang {
 				lastLang = lang
 				display, lyricsErr = e.resolveDisplay(ctx, original, lang, state.TrackID)
-			} else if lang == translate.LangES {
-				// Pick up async translation when it finishes.
+			} else if lang != translate.LangOriginal {
 				if song, errMsg, ok := e.takeReady(state.TrackID); ok {
 					if song != nil {
 						display = song
@@ -191,8 +212,11 @@ func (e *Engine) Run(ctx context.Context, out chan<- Frame) error {
 				}
 			}
 
-			idx, line := ActiveLineAt(display, state.ProgressMs)
-			// While translating, prefer the status message over the English active line.
+			progress := state.ProgressMs + e.OffsetMs()
+			if progress < 0 {
+				progress = 0
+			}
+			idx, line := ActiveLineAt(display, progress)
 			active := line
 			if lyricsErr == "Traduciendo…" {
 				active = lyricsErr
@@ -232,10 +256,8 @@ func (e *Engine) takeReady(trackID string) (*lyrics.SongLyrics, string, bool) {
 	if song == nil && errMsg == "" {
 		return nil, "", false
 	}
-	// Consume one-shot error/result.
 	e.ready = nil
 	e.readyErr = ""
-	// Keep readyTrack so we don't restart translation every tick; use song sticky via display.
 	return song, errMsg, true
 }
 
@@ -247,7 +269,7 @@ func (e *Engine) resolveDisplay(
 	if original == nil {
 		return nil, ""
 	}
-	if lang != translate.LangES {
+	if lang == translate.LangOriginal {
 		return original, ""
 	}
 
@@ -255,14 +277,14 @@ func (e *Engine) resolveDisplay(
 	if len(texts) == 0 {
 		return original, ""
 	}
-	if !translate.LikelyEnglish(texts) {
-		return original, "letra no parece inglés — mostrando original"
+	if translate.AlreadyTargetLang(texts, lang) {
+		return original, "letra ya parece " + lang + " — mostrando original"
 	}
 
 	hash := translate.HashLines(original)
 	if e.Cache != nil {
-		if cached, ok := e.Cache.Get(trackID, hash); ok {
-			if song, err := translate.WithTexts(original, cached); err == nil {
+		if cached, ok := e.Cache.Get(trackID, hash, lang); ok {
+			if song, err := translate.WithTexts(original, cached, lang); err == nil {
 				return song, ""
 			}
 		}
@@ -276,21 +298,21 @@ func (e *Engine) resolveDisplay(
 	e.readyErr = ""
 	e.mu.Unlock()
 
-	go e.translateAsync(ctx, original, trackID, hash, texts, gen)
+	go e.translateAsync(ctx, original, trackID, hash, lang, texts, gen)
 	return original, "Traduciendo…"
 }
 
 func (e *Engine) translateAsync(
 	ctx context.Context,
 	original *lyrics.SongLyrics,
-	trackID, hash string,
+	trackID, hash, lang string,
 	texts []string,
 	gen uint64,
 ) {
-	trCtx, cancel := context.WithTimeout(ctx, 45*time.Second)
+	trCtx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 
-	translated, err := e.Translator.Translate(trCtx, texts, "en", "es")
+	translated, err := translate.TranslateLinesTo(trCtx, e.Translator, texts, lang)
 
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -302,14 +324,14 @@ func (e *Engine) translateAsync(
 		e.readyErr = "no se pudo traducir — mostrando original"
 		return
 	}
-	song, err := translate.WithTexts(original, translated)
+	song, err := translate.WithTexts(original, translated, lang)
 	if err != nil {
 		e.ready = nil
 		e.readyErr = "no se pudo traducir — mostrando original"
 		return
 	}
 	if e.Cache != nil {
-		_ = e.Cache.Put(trackID, hash, translated)
+		_ = e.Cache.Put(trackID, hash, lang, translated)
 	}
 	e.ready = song
 	e.readyErr = ""

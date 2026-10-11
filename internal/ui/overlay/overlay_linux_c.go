@@ -34,7 +34,8 @@ extern void goLyrifySaveSettings(
 	int fixed_w,
 	int fixed_h,
 	int tray_mode,
-	int lyrics_lang
+	int lyrics_lang,
+	int lyrics_offset_ms
 );
 extern void goLyrifySavePosition(int x, int y, int user_placed);
 
@@ -89,6 +90,7 @@ static GtkWidget* dlg_show = NULL;
 static GtkWidget* dlg_size = NULL;
 static GtkWidget* dlg_tray = NULL;
 static GtkWidget* dlg_lyrics_lang = NULL;
+static GtkWidget* dlg_lyrics_offset = NULL;
 static GtkWidget* dlg_fixed_w = NULL;
 static GtkWidget* dlg_fixed_h = NULL;
 static GtkWidget* dlg_lyric_color = NULL;
@@ -96,7 +98,9 @@ static GtkWidget* dlg_bg_color = NULL;
 static GtkWidget* dlg_lyric_swatch = NULL;
 static GtkWidget* dlg_bg_swatch = NULL;
 static int lyrify_tray_mode = 0; // 0 auto, 1 on, 2 off
-static int lyrify_lyrics_lang = 0; // 0 original, 1 es
+static int lyrify_lyrics_lang = 0; // 0 original, 1..6 targets
+static int lyrify_lyrics_offset_ms = 0;
+static int lyrify_lyrics_offset_saved = 0;
 
 #define LYRIFY_DEFAULT_LYRIC_COLOR "#F4F6F8"
 #define LYRIFY_DEFAULT_BG_COLOR    "#080A0E"
@@ -610,6 +614,7 @@ static void lyrify_commit_settings_saved(void) {
 	lyrify_settings_saved = lyrify_settings;
 	lyrify_tray_mode_saved = lyrify_tray_mode;
 	lyrify_lyrics_lang_saved = lyrify_lyrics_lang;
+	lyrify_lyrics_offset_saved = lyrify_lyrics_offset_ms;
 	lyrify_settings_dirty = 0;
 }
 
@@ -626,7 +631,8 @@ static void lyrify_persist_settings(void) {
 		lyrify_settings.fixed_w,
 		lyrify_settings.fixed_h,
 		lyrify_tray_mode,
-		lyrify_lyrics_lang
+		lyrify_lyrics_lang,
+		lyrify_lyrics_offset_ms
 	);
 	lyrify_commit_settings_saved();
 }
@@ -659,6 +665,9 @@ static void lyrify_read_dialog_into_settings(void) {
 	if (lyrify_tray_mode < 0) lyrify_tray_mode = 0;
 	lyrify_lyrics_lang = gtk_combo_box_get_active(GTK_COMBO_BOX(dlg_lyrics_lang));
 	if (lyrify_lyrics_lang < 0) lyrify_lyrics_lang = 0;
+	if (dlg_lyrics_offset != NULL) {
+		lyrify_lyrics_offset_ms = (int)gtk_spin_button_get_value(GTK_SPIN_BUTTON(dlg_lyrics_offset));
+	}
 
 	const char *lc = gtk_entry_get_text(GTK_ENTRY(dlg_lyric_color));
 	const char *bc = gtk_entry_get_text(GTK_ENTRY(dlg_bg_color));
@@ -695,6 +704,7 @@ static void lyrify_settings_discard(void) {
 	lyrify_settings = lyrify_settings_saved;
 	lyrify_tray_mode = lyrify_tray_mode_saved;
 	lyrify_lyrics_lang = lyrify_lyrics_lang_saved;
+	lyrify_lyrics_offset_ms = lyrify_lyrics_offset_saved;
 	lyrify_settings_dirty = 0;
 	lyrify_tray_set_wanted(lyrify_tray_mode == 2 ? 0 : 1);
 	lyrify_apply_visual();
@@ -1124,8 +1134,17 @@ static void lyrify_build_settings_dialog(void) {
 
 	dlg_lyrics_lang = gtk_combo_box_text_new();
 	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Original");
-	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Español (desde inglés)");
+	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Español");
+	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "English");
+	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "中文");
+	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Italiano");
+	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Français");
+	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Deutsch");
 	add_labeled_row(grid, 12, "Idioma de letra", dlg_lyrics_lang);
+
+	dlg_lyrics_offset = gtk_spin_button_new_with_range(-5000, 5000, 50);
+	gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_lyrics_offset), lyrify_lyrics_offset_ms);
+	add_labeled_row(grid, 13, "Desfase letra (ms)", dlg_lyrics_offset);
 
 	dlg_lyric_op_handler = g_signal_connect(dlg_lyric_op, "value-changed", G_CALLBACK(lyrify_on_lyric_op_changed), NULL);
 	dlg_bg_op_handler = g_signal_connect(dlg_bg_op, "value-changed", G_CALLBACK(lyrify_on_bg_op_changed), NULL);
@@ -1138,6 +1157,7 @@ static void lyrify_build_settings_dialog(void) {
 	g_signal_connect(dlg_fixed_h, "value-changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_tray, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_lyrics_lang, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
+	g_signal_connect(dlg_lyrics_offset, "value-changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 
 	GtkWidget *actions = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 	gtk_widget_set_halign(actions, GTK_ALIGN_END);
@@ -1191,6 +1211,7 @@ static void lyrify_settings_to_ui(void) {
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_fixed_h), lyrify_settings.fixed_h);
 	if (dlg_tray != NULL) gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_tray), lyrify_tray_mode);
 	if (dlg_lyrics_lang != NULL) gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_lyrics_lang), lyrify_lyrics_lang);
+	if (dlg_lyrics_offset != NULL) gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_lyrics_offset), lyrify_lyrics_offset_ms);
 	gtk_widget_set_sensitive(dlg_both_op, lyrify_settings.link_opacity ? TRUE : FALSE);
 	if (lyrify_settings.link_opacity) {
 		link_anchor_lyric = lyrify_settings.fg_a;
@@ -1206,11 +1227,13 @@ static void lyrify_open_settings(GtkButton *b, gpointer data) {
 	lyrify_settings_saved = lyrify_settings;
 	lyrify_tray_mode_saved = lyrify_tray_mode;
 	lyrify_lyrics_lang_saved = lyrify_lyrics_lang;
+	lyrify_lyrics_offset_saved = lyrify_lyrics_offset_ms;
 	lyrify_build_settings_dialog();
 	// Por si algún signal durante el build alteró el estado en vivo.
 	lyrify_settings = lyrify_settings_saved;
 	lyrify_tray_mode = lyrify_tray_mode_saved;
 	lyrify_lyrics_lang = lyrify_lyrics_lang_saved;
+	lyrify_lyrics_offset_ms = lyrify_lyrics_offset_saved;
 	lyrify_settings_dirty = 0;
 	lyrify_settings_to_ui();
 	lyrify_apply_visual();
@@ -1233,7 +1256,8 @@ void lyrify_overlay_set_settings(
 	int fixed_w,
 	int fixed_h,
 	int tray_mode,
-	int lyrics_lang
+	int lyrics_lang,
+	int lyrics_offset_ms
 ) {
 	memset(&lyrify_settings, 0, sizeof(lyrify_settings));
 	lyrify_settings.font_size = font_size > 0 ? font_size : 30;
@@ -1247,7 +1271,10 @@ void lyrify_overlay_set_settings(
 	lyrify_tray_mode = tray_mode;
 	if (lyrify_tray_mode < 0 || lyrify_tray_mode > 2) lyrify_tray_mode = 0;
 	lyrify_lyrics_lang = lyrics_lang;
-	if (lyrify_lyrics_lang < 0 || lyrify_lyrics_lang > 1) lyrify_lyrics_lang = 0;
+	if (lyrify_lyrics_lang < 0 || lyrify_lyrics_lang > 6) lyrify_lyrics_lang = 0;
+	lyrify_lyrics_offset_ms = lyrics_offset_ms;
+	if (lyrify_lyrics_offset_ms < -10000) lyrify_lyrics_offset_ms = -10000;
+	if (lyrify_lyrics_offset_ms > 10000) lyrify_lyrics_offset_ms = 10000;
 	// auto/on → tray; off → sin icono (sigue el daemon D-Bus).
 	lyrify_tray_set_wanted(lyrify_tray_mode == 2 ? 0 : 1);
 	strncpy(lyrify_settings.lyric_color, lyric_color ? lyric_color : "#F4F6F8", sizeof(lyrify_settings.lyric_color) - 1);

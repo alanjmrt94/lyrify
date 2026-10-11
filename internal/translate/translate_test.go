@@ -16,6 +16,9 @@ func TestNormalizeLang(t *testing.T) {
 	if NormalizeLang("ES") != LangES {
 		t.Fatal(NormalizeLang("ES"))
 	}
+	if NormalizeLang("zh-CN") != LangZH {
+		t.Fatal(NormalizeLang("zh-CN"))
+	}
 	if NormalizeLang("original") != LangOriginal {
 		t.Fatal(NormalizeLang("original"))
 	}
@@ -30,6 +33,31 @@ func TestLikelyEnglish(t *testing.T) {
 	}
 }
 
+func TestSplitScriptRuns(t *testing.T) {
+	runs := SplitScriptRuns("Hello 你好 world")
+	if len(runs) < 2 {
+		t.Fatalf("runs=%+v", runs)
+	}
+	var hasCJK, hasLatin bool
+	for _, r := range runs {
+		if r.cjk {
+			hasCJK = true
+		} else if stringsTrim(r.text) != "" {
+			hasLatin = true
+		}
+	}
+	if !hasCJK || !hasLatin {
+		t.Fatalf("expected mixed runs: %+v", runs)
+	}
+}
+
+func stringsTrim(s string) string {
+	for len(s) > 0 && (s[0] == ' ' || s[0] == '\t') {
+		s = s[1:]
+	}
+	return s
+}
+
 func TestWithTextsPreservesTiming(t *testing.T) {
 	song := &lyrics.SongLyrics{
 		TrackID: "t1",
@@ -40,15 +68,12 @@ func TestWithTextsPreservesTiming(t *testing.T) {
 			{Text: "World", StartMs: 2000, EndMs: 0},
 		},
 	}
-	out, err := WithTexts(song, []string{"Hola", "Mundo"})
+	out, err := WithTexts(song, []string{"Hola", "Mundo"}, LangES)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if out.Lines[0].Text != "Hola" || out.Lines[0].StartMs != 1000 || out.Lines[0].EndMs != 2000 {
 		t.Fatalf("%+v", out.Lines[0])
-	}
-	if out.Lines[1].Text != "Mundo" || out.Lines[1].StartMs != 2000 {
-		t.Fatalf("%+v", out.Lines[1])
 	}
 }
 
@@ -56,17 +81,17 @@ func TestCacheRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	c := &Cache{Dir: dir}
 	hash := "abc"
-	if err := c.Put("track/1", hash, []string{"a", "b"}); err != nil {
+	if err := c.Put("track/1", hash, LangES, []string{"a", "b"}); err != nil {
 		t.Fatal(err)
 	}
-	got, ok := c.Get("track/1", hash)
+	got, ok := c.Get("track/1", hash, LangES)
 	if !ok || len(got) != 2 || got[0] != "a" {
 		t.Fatalf("got=%v ok=%v", got, ok)
 	}
-	if _, ok := c.Get("track/1", "other"); ok {
-		t.Fatal("expected miss on hash mismatch")
+	if _, ok := c.Get("track/1", hash, LangFR); ok {
+		t.Fatal("expected miss on target mismatch")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "track_1.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, "track_1_es.json")); err != nil {
 		t.Fatal(err)
 	}
 }

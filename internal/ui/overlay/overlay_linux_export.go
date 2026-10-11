@@ -93,6 +93,7 @@ func goLyrifySaveSettings(
 	fixedH C.int,
 	trayMode C.int,
 	lyricsLang C.int,
+	lyricsOffsetMs C.int,
 ) {
 	cfg, err := config.Load()
 	if err != nil {
@@ -108,6 +109,7 @@ func goLyrifySaveSettings(
 	cfg.Overlay.FixedHeight = int(fixedH)
 	cfg.Overlay.TrayMode = config.TrayModeFromIndex(int(trayMode))
 	cfg.Overlay.LyricsLanguage = translate.LangFromIndex(int(lyricsLang))
+	cfg.Overlay.LyricsOffsetMs = int(lyricsOffsetMs)
 	switch int(showTitle) {
 	case 0:
 		cfg.Overlay.ShowTitle = config.ShowTitleNever
@@ -127,6 +129,7 @@ func goLyrifySaveSettings(
 	updateHideToTray(cfg.Overlay.TrayMode)
 	if overlayEngine != nil {
 		overlayEngine.SetLanguage(cfg.Overlay.LyricsLanguage)
+		overlayEngine.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
 	}
 }
 

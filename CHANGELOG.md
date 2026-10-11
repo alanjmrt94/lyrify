@@ -2,6 +2,13 @@
 
 Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
+## [0.2.0] — 2026-10-11
+
+### Añadido
+- Desfase de letra (`lyricsOffsetMs`) para adelantar/atrasar el sync.
+- Traducción a es / en / zh / it / fr / de (Google + cache por idioma).
+- Segmentos CJK dentro de líneas latinas se traducen aparte.
+
 ## [0.1.1] — 2026-10-11
 
 ### Corregido
@@ -21,5 +28,6 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.2.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.2.0
 [0.1.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.1.1
 [0.1.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.1.0

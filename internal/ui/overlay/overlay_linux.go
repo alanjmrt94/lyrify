@@ -17,7 +17,8 @@ void lyrify_overlay_set_settings(
 	int fixed_w,
 	int fixed_h,
 	int tray_mode,
-	int lyrics_lang
+	int lyrics_lang,
+	int lyrics_offset_ms
 );
 void lyrify_overlay_set_position(int x, int y, int user_placed);
 void lyrify_overlay_init(void);
@@ -111,6 +112,7 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 
 	engine := lyrsync.NewEngine(client, provider)
 	engine.SetLanguage(cfg.Overlay.LyricsLanguage)
+	engine.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
 	overlayEngine = engine
 	defer func() { overlayEngine = nil }()
 	frames := make(chan lyrsync.Frame, 8)
@@ -197,6 +199,7 @@ func applySettingsToC(o config.Overlay) {
 		C.int(o.FixedHeight),
 		C.int(config.TrayModeIndex(o.TrayMode)),
 		C.int(translate.LangIndex(o.LyricsLanguage)),
+		C.int(o.LyricsOffsetMs),
 	)
 }
 

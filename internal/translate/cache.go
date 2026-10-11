@@ -42,12 +42,13 @@ func NewCache(dir string) (*Cache, error) {
 	return &Cache{Dir: dir}, nil
 }
 
-// Get returns cached lines when trackID+hash match.
-func (c *Cache) Get(trackID, hash string) ([]string, bool) {
+// Get returns cached lines when trackID+hash+target match.
+func (c *Cache) Get(trackID, hash, target string) ([]string, bool) {
 	if c == nil || trackID == "" || hash == "" {
 		return nil, false
 	}
-	data, err := os.ReadFile(c.pathFor(trackID))
+	target = NormalizeLang(target)
+	data, err := os.ReadFile(c.pathFor(trackID, target))
 	if err != nil {
 		return nil, false
 	}
@@ -55,7 +56,7 @@ func (c *Cache) Get(trackID, hash string) ([]string, bool) {
 	if err := json.Unmarshal(data, &doc); err != nil {
 		return nil, false
 	}
-	if doc.Hash != hash || len(doc.Lines) == 0 {
+	if doc.Hash != hash || NormalizeLang(doc.Target) != target || len(doc.Lines) == 0 {
 		return nil, false
 	}
 	out := make([]string, len(doc.Lines))
@@ -63,38 +64,41 @@ func (c *Cache) Get(trackID, hash string) ([]string, bool) {
 	return out, true
 }
 
-// Put writes translated lines for a track fingerprint.
-func (c *Cache) Put(trackID, hash string, lines []string) error {
+// Put writes translated lines for a track fingerprint and target language.
+func (c *Cache) Put(trackID, hash, target string, lines []string) error {
 	if c == nil {
 		return errors.New("cache nula")
 	}
 	if trackID == "" || hash == "" {
 		return errors.New("track o hash vacío")
 	}
+	target = NormalizeLang(target)
 	if err := os.MkdirAll(c.Dir, 0o755); err != nil {
 		return err
 	}
 	doc := cacheFile{
 		TrackID: trackID,
 		Hash:    hash,
-		Source:  "en",
-		Target:  "es",
+		Source:  "auto",
+		Target:  target,
 		Lines:   lines,
 	}
 	data, err := json.MarshalIndent(doc, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp := c.pathFor(trackID) + ".tmp"
+	path := c.pathFor(trackID, target)
+	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, data, 0o644); err != nil {
 		return err
 	}
-	return os.Rename(tmp, c.pathFor(trackID))
+	return os.Rename(tmp, path)
 }
 
-func (c *Cache) pathFor(trackID string) string {
+func (c *Cache) pathFor(trackID, target string) string {
 	safe := sanitizeTrackKey(trackID)
-	return filepath.Join(c.Dir, safe+".json")
+	tgt := sanitizeTrackKey(NormalizeLang(target))
+	return filepath.Join(c.Dir, safe+"_"+tgt+".json")
 }
 
 func sanitizeTrackKey(trackID string) string {

@@ -37,7 +37,15 @@ func (s stubTranslator) Translate(ctx context.Context, texts []string, sourceLan
 	if s.err != nil {
 		return nil, s.err
 	}
-	return s.out, nil
+	out := make([]string, len(texts))
+	for i := range texts {
+		if i < len(s.out) {
+			out[i] = s.out[i]
+		} else {
+			out[i] = "T:" + texts[i]
+		}
+	}
+	return out, nil
 }
 
 func TestEngineTranslatesEnglishLyrics(t *testing.T) {
@@ -58,6 +66,7 @@ func TestEngineTranslatesEnglishLyrics(t *testing.T) {
 	engine.Translator = stubTranslator{out: []string{"Me encanta el rock and roll", "Pon otra moneda"}}
 	engine.Cache = &translate.Cache{Dir: t.TempDir()}
 	engine.SetLanguage(translate.LangES)
+	engine.SetOffsetMs(0)
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
