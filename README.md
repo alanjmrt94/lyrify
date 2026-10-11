@@ -2,7 +2,7 @@
 
 <small>by [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · <a href="README-es.md"><img src="https://flagcdn.com/w20/ar.png" width="20" alt="Leer versión en Español" /> Leer en Español</a></small>
 
-Open-source desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
+Source-available desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
 
 Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (planned).
 
@@ -14,7 +14,7 @@ Lyrify detects the current track and playback position in Spotify, fetches synce
 
 - **Exact sync** — aligns lyrics with real track progress.
 - **Cross-platform** — Ubuntu (GNOME and similar) and Windows.
-- **Open source** — public code, open to contributions.
+- **Source available** — public code; use, build and modify with attribution (noncommercial).
 - **Lightweight** — compiled Go binary; no Electron.
 - **Three modes** — overlay, window, or CLI.
 
@@ -174,4 +174,6 @@ make tidy && make test && make build
 
 ## License
 
-[MIT](LICENSE)
+[PolyForm Noncommercial 1.0.0](LICENSE) — you may use, compile, modify and share
+for **noncommercial** purposes, always keeping the original author notice.
+**Selling** this software (or works based on it) is not allowed.

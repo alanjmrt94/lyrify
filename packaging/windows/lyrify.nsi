@@ -47,7 +47,7 @@ VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductName" "Lyrify"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileDescription" "Lyrify Setup"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "FileVersion" "${VERSION}"
 VIAddVersionKey /LANG=${LANG_ENGLISH} "ProductVersion" "${VERSION}"
-VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Copyright (c) 2026 alanjmrt94"
+VIAddVersionKey /LANG=${LANG_ENGLISH} "LegalCopyright" "Copyright (c) 2026 alanjmrt94 — PolyForm Noncommercial 1.0.0"
 
 Section "Lyrify" SecMain
   SectionIn RO

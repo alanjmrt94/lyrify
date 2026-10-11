@@ -2,7 +2,7 @@
 
 <small>por [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · <a href="README.md"><img src="https://flagcdn.com/w20/us.png" width="20" alt="Read in English" /> Read in English</a></small>
 
-Aplicación de escritorio **open source** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
+Aplicación de escritorio de **código público** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
 
 Optimizada para **Ubuntu (Linux)** y **Windows**. Escrita en **Go** (binarios nativos) con UI desktop vía **Wails**.
 
@@ -14,7 +14,7 @@ Lyrify detecta la canción y el segundo exacto de reproducción en Spotify, obti
 
 - **Sincronización exacta** — alinea la letra con el progreso real de la pista.
 - **Multiplataforma** — Ubuntu (GNOME y similares) y Windows.
-- **Open source** — código público y abierto a contribuciones.
+- **Código público** — se puede usar, compilar y modificar con atribución (uso no comercial).
 - **Ligera** — Go compilado a binario; sin Electron.
 - **Tres modos** — overlay, ventana o CLI.
 
@@ -175,4 +175,6 @@ make tidy && make test && make build
 
 ## Licencia
 
-[MIT](LICENSE)
+[PolyForm Noncommercial 1.0.0](LICENSE) — podés usar, compilar, modificar y
+compartir con fines **no comerciales**, siempre incluyendo al autor original.
+**No se permite vender** este software ni obras derivadas con fines comerciales.

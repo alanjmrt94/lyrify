@@ -2,6 +2,11 @@
 
 Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
+## [Unreleased]
+
+### Cambiado
+- Licencia: de MIT a [PolyForm Noncommercial 1.0.0](LICENSE) (uso/modificación con atribución; sin venta comercial).
+
 ## [0.5.0] — 2026-10-11
 
 ### Añadido
