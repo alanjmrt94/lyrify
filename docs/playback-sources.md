@@ -5,7 +5,7 @@ Resumen para contribuidores. Detalle técnico: [`.cursor/docs/playback-sources.m
 | Prioridad | Fuente | Plataforma | Notas |
 |-----------|--------|------------|-------|
 | 1 | MPRIS / D-Bus | Ubuntu / Linux | Default local; sin OAuth |
-| 2 | SMTC | Windows | Default local; sin OAuth |
+| 2 | SMTC | Windows 10 1809+ | Default local; sin OAuth; WinRT sin CGo |
 | 3 | Spotify Web API | Cuenta / Connect | Opcional; requiere OAuth |
 
 En Linux, el cliente Spotify publica `org.mpris.MediaPlayer2.spotify` (mismo enfoque que extensiones GNOME como [spotify-controls](https://github.com/Sonath21/spotify-controls)).

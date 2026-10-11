@@ -14,8 +14,44 @@ type smtcClient struct{}
 func (smtcClient) Name() string { return "smtc" }
 
 func (smtcClient) CurrentPlayback(ctx context.Context) (*PlaybackState, error) {
-	_ = ctx
-	return nil, fmt.Errorf("smtc: pendiente (Windows 10/11); ver packaging/windows y plan 02")
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	state, err := smtcReadPlayback()
+	if err != nil {
+		return nil, err
+	}
+	return state, nil
+}
+
+func (smtcClient) PlayPause(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := smtcControl("playpause"); err != nil {
+		return fmt.Errorf("smtc playpause: %w", err)
+	}
+	return nil
+}
+
+func (smtcClient) Next(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := smtcControl("next"); err != nil {
+		return fmt.Errorf("smtc next: %w", err)
+	}
+	return nil
+}
+
+func (smtcClient) Previous(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := smtcControl("previous"); err != nil {
+		return fmt.Errorf("smtc previous: %w", err)
+	}
+	return nil
 }
 
 func newSMTCClient() (Client, error) {

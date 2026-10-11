@@ -52,7 +52,16 @@ Sin certificado el `.exe` funciona; SmartScreen puede avisar en PCs ajenas.
 
 ## SMTC
 
-El cliente SMTC en `internal/spotify/smtc_windows.go` es el punto de integración Win10/11. Win7/8/XP quedan fuera de alcance.
+Cliente WinRT sin CGo (`smtc_windows.go` + `smtc_winrt_windows.go`):
+
+- Lee la sesión de Spotify vía `GlobalSystemMediaTransportControlsSessionManager`.
+- Controles: play/pause, next, previous.
+- Requiere **Windows 10 1809+** y Spotify de escritorio abierto (con SMTC activo).
+- Limitaciones: no hay URI de track (ID sintético); otras apps con “spotify” en el AppUserModelID podrían coincidir; la precisión del timeline depende de Spotify/Windows.
+
+Prueba: `lyrify.exe --cli` con Spotify reproduciendo.
+
+Win7/8/XP quedan fuera de alcance.
 
 ## Manual (sin script)
 
