@@ -59,8 +59,8 @@ Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyri
 - [x] Real lyrics via **LRCLIB** (no Spicetify extension)
 - [x] Always-on-top overlay on Linux (GTK)
 - [-] Daemon/tray + D-Bus + GNOME Shell extension
-- [ ] SMTC client (Windows)
-- [ ] Dedicated window / UI polish
+- [-] SMTC client (Windows) — code ready; smoke pending
+- [-] Dedicated Wails window (`--window`) — scaffold; polish pending
 - [ ] Optional Web API
 
 Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
