@@ -1,0 +1,16 @@
+Source: lyrify
+Section: sound
+Priority: optional
+Maintainer: alanjmrt94 <alanjamrtinez94@gmail.com>
+Build-Depends: debhelper-compat (= 13), golang-go, pkg-config, libgtk-3-dev, libx11-dev, libayatana-appindicator3-dev
+Standards-Version: 4.6.2
+Homepage: https://github.com/alanjmrt94/lyrify
+Vcs-Git: https://github.com/alanjmrt94/lyrify.git
+Vcs-Browser: https://github.com/alanjmrt94/lyrify
+
+Package: lyrify
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Real-time Spotify lyrics overlay
+ Lyrify shows synchronized lyrics for the track playing in the
+ Spotify desktop client (MPRIS on Linux).
