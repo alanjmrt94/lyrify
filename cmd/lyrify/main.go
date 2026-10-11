@@ -19,7 +19,7 @@ import (
 func main() {
 	modeCLI := flag.Bool("cli", false, "Mostrar letras en la terminal")
 	modeOverlay := flag.Bool("overlay", false, "Widget flotante siempre visible (above)")
-	modeWindow := flag.Bool("window", false, "Ventana dedicada (pendiente)")
+	modeWindow := flag.Bool("window", false, "Ventana dedicada (Wails; requiere build -tags wails)")
 	showControls := flag.Bool("controls", false, "Overlay: mostrar siempre artista/tema y botones de reproducción")
 	showVersion := flag.Bool("version", false, "Mostrar versión y salir")
 	source := flag.String("source", string(spotify.SourceAuto), "Fuente de playback: auto|mpris|smtc|webapi|stub")
@@ -51,7 +51,7 @@ func main() {
 			fatal(err)
 		}
 	case *modeWindow:
-		if err := window.Run(); err != nil {
+		if err := window.Run(client, provider, window.Options{LyricsLanguage: lang}); err != nil {
 			fatal(err)
 		}
 	case *modeOverlay:

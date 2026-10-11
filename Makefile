@@ -21,7 +21,7 @@ endif
 
 GO_TAGS=$(TRAY_TAG)
 
-.PHONY: build run run-overlay run-cli run-cli-stub test tidy pack-gnome-ext tray-info icons install-icons uninstall-icons install uninstall dist-windows release
+.PHONY: build build-window run run-overlay run-window run-cli run-cli-stub test tidy pack-gnome-ext tray-info icons install-icons uninstall-icons install uninstall dist-windows release
 
 icons:
 	python3 scripts/gen_icons.py
@@ -58,6 +58,16 @@ build:
 	@echo "lyrify: compilando con bandeja=$(TRAY) (-tags $(GO_TAGS))"
 	go build -tags '$(GO_TAGS)' -o bin/$(APP) $(CMD)
 
+# Ventana Wails (WebKit/WebView2). No incluye overlay GTK.
+# Wails exige production|dev; en Ubuntu reciente hace falta webkit2_41.
+WEBKIT_TAG ?= $(shell pkg-config --exists webkit2gtk-4.1 2>/dev/null && echo webkit2_41 || echo webkit2_40)
+WAILS_TAGS = wails,production,$(WEBKIT_TAG)
+WAILS_DEV_TAGS = wails,dev,$(WEBKIT_TAG)
+
+build-window:
+	@echo "lyrify: compilando modo ventana (-tags $(WAILS_TAGS))"
+	go build -tags '$(WAILS_TAGS)' -o bin/$(APP)-window $(CMD)
+
 pack-gnome-ext:
 	cd extensions/gnome/lyrify@lyrify && gnome-extensions pack --force
 
@@ -67,6 +77,9 @@ run run-overlay:
 
 run-overlay-controls:
 	go run -tags '$(GO_TAGS)' $(CMD) --overlay --controls --source=auto --lyrics=lrclib
+
+run-window:
+	go run -tags '$(WAILS_DEV_TAGS)' $(CMD) --window --source=auto --lyrics=lrclib
 
 run-cli:
 	go run -tags '$(GO_TAGS)' $(CMD) --cli --source=auto --lyrics=lrclib

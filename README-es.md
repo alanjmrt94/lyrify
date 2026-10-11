@@ -48,7 +48,7 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 
 - **Go** — núcleo, sincronización y CLI
 - **GTK3 (Linux)** — overlay always-on-top
-- Frontend/`Wails` — reservado para evolucionar la UI
+- Frontend/`Wails` — ventana dedicada (`make build-window`)
 
 ## Estado del proyecto
 
@@ -59,8 +59,8 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Letras reales vía **LRCLIB** (sin extensión Spicetify)
 - [x] Overlay always-on-top en Linux (GTK)
 - [-] Daemon/tray + D-Bus + extensión GNOME Shell
-- [ ] Cliente SMTC (Windows)
-- [ ] Ventana dedicada / pulido UI
+- [-] Cliente SMTC (Windows) — código listo; smoke pendiente
+- [-] Ventana dedicada Wails (`--window`) — scaffold; polish pendiente
 - [ ] Web API opcional
 
 Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
@@ -74,7 +74,7 @@ Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
   - Ubuntu **21.04–25.04**: `libayatana-appindicator3-dev`
   - Ubuntu **20.04**: `libappindicator3-dev`
   - Forzar: `make build TRAY=glib|ayatana3|legacy|none`
-- GUI (próximamente): [Wails](https://wails.io) + WebView del sistema / WebView2
+- Ventana Wails: `libgtk-3-dev` + `libwebkit2gtk-4.1-dev` (o 4.0) → `make build-window`
 - Web API (opcional, más adelante): app en [Spotify Developer](https://developer.spotify.com/)
 
 ## Inicio rápido
@@ -105,6 +105,10 @@ Compilar:
 make build
 ./bin/lyrify          # overlay (default)
 ./bin/lyrify --cli
+
+make build-window
+./bin/lyrify-window --window
+# o: make run-window
 ```
 
 En Linux el overlay imita el **Picture-in-Picture / top-view de Firefox**: ventana `UTILITY` + `keep_above` + EWMH `_NET_WM_STATE_ABOVE`/`STICKY` sobre **XWayland** (`GDK_BACKEND=x11`). Así sigue visible al clickear otras ventanas.

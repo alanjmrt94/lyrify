@@ -48,7 +48,7 @@ Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyri
 
 - **Go** — core, sync, and CLI
 - **GTK3 (Linux)** — always-on-top overlay
-- Frontend / **Wails** — reserved for evolving the UI
+- Frontend / **Wails** — dedicated window (`make build-window`)
 
 ## Project status
 
@@ -74,7 +74,7 @@ Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
   - Ubuntu **21.04–25.04**: `libayatana-appindicator3-dev`
   - Ubuntu **20.04**: `libappindicator3-dev`
   - Override: `make build TRAY=glib|ayatana3|legacy|none`
-- GUI (upcoming): [Wails](https://wails.io) + system WebView / WebView2
+- Wails window: `libgtk-3-dev` + `libwebkit2gtk-4.1-dev` (or 4.0) → `make build-window`
 - Web API (optional, later): app on [Spotify Developer](https://developer.spotify.com/)
 
 ## Quick start
@@ -105,6 +105,10 @@ Build:
 make build
 ./bin/lyrify          # overlay (default)
 ./bin/lyrify --cli
+
+make build-window
+./bin/lyrify-window --window
+# or: make run-window
 ```
 
 On Linux the overlay mimics **Firefox Picture-in-Picture / top view**: `UTILITY` window + `keep_above` + EWMH `_NET_WM_STATE_ABOVE`/`STICKY` on **XWayland** (`GDK_BACKEND=x11`). It stays visible when focusing other windows.

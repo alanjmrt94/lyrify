@@ -1,0 +1,21 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "lyrify",
+  "outputfilename": "lyrify",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "frontend:dev:serverUrl": "",
+  "author": {
+    "name": "alanjmrt94",
+    "email": "alanjmrt94@gmail.com"
+  },
+  "info": {
+    "companyName": "Lyrify",
+    "productName": "Lyrify",
+    "productVersion": "0.5.0",
+    "copyright": "Copyright 2026 alanjmrt94",
+    "comments": "Letras en tiempo real de Spotify"
+  }
+}
