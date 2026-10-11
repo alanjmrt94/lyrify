@@ -4,6 +4,7 @@
 /dist/
 /release/
 *.exe
+*.syso
 /lyrify
 *.deb
 *.rpm
@@ -37,6 +38,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Fuentes de diseño de iconos (no versionar; regenerar con make icons)
+assets/source/
 
 # Provider de prueba privado (Beautiful Lyrics–style). Nunca subir la copia live.
 internal/lyrics/bltest_live.go
