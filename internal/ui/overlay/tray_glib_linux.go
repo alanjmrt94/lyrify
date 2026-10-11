@@ -6,8 +6,10 @@ package overlay
 #cgo pkg-config: ayatana-appindicator-glib
 #include <ayatana-appindicator.h>
 #include <stdio.h>
+#include <stddef.h>
 
 extern void goLyrifyTrayAction(int action);
+int lyrify_tray_resolve_icon(char *theme_dir, size_t theme_n, char *icon_name, size_t name_n);
 
 static AppIndicator *lyrify_indicator = NULL;
 static int lyrify_tray_wanted = 1;
@@ -44,17 +46,29 @@ void lyrify_setup_tray(void) {
 		return;
 	}
 
-	const char *icon = g_getenv("LYRIFY_TRAY_ICON");
-	if (icon == NULL || icon[0] == 0) icon = "multimedia-player";
-	lyrify_indicator = app_indicator_new(
-		"lyrify",
-		icon,
-		APP_INDICATOR_CATEGORY_APPLICATION_STATUS);
+	char theme_dir[512];
+	char icon_name[128];
+	int custom = lyrify_tray_resolve_icon(theme_dir, sizeof(theme_dir), icon_name, sizeof(icon_name));
+	if (custom && theme_dir[0] != 0) {
+		lyrify_indicator = app_indicator_new_with_path(
+			"lyrify",
+			icon_name,
+			APP_INDICATOR_CATEGORY_APPLICATION_STATUS,
+			theme_dir);
+	} else {
+		lyrify_indicator = app_indicator_new(
+			"lyrify",
+			icon_name,
+			APP_INDICATOR_CATEGORY_APPLICATION_STATUS);
+	}
 	app_indicator_set_status(lyrify_indicator, APP_INDICATOR_STATUS_ACTIVE);
 	app_indicator_set_title(lyrify_indicator, "Lyrify");
-	app_indicator_set_icon(lyrify_indicator, icon, "Lyrify");
-	app_indicator_set_attention_icon(lyrify_indicator, icon, "Lyrify");
-	app_indicator_set_tooltip(lyrify_indicator, icon, "Lyrify", "Letras de Spotify");
+	if (custom && theme_dir[0] != 0) {
+		app_indicator_set_icon_theme_path(lyrify_indicator, theme_dir);
+	}
+	app_indicator_set_icon(lyrify_indicator, icon_name, "Lyrify");
+	app_indicator_set_attention_icon(lyrify_indicator, icon_name, "Lyrify");
+	app_indicator_set_tooltip(lyrify_indicator, icon_name, "Lyrify", "Letras de Spotify");
 
 	GMenu *menu = g_menu_new();
 	GSimpleActionGroup *actions = g_simple_action_group_new();

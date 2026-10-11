@@ -10,6 +10,7 @@ package overlay
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
 #include <math.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -18,6 +19,33 @@ package overlay
 void lyrify_setup_tray(void);
 void lyrify_tray_set_wanted(int wanted);
 const char *lyrify_tray_backend_id(void);
+
+// Resuelve icono de bandeja desde LYRIFY_TRAY_ICON (ruta a .png).
+// Devuelve 1 si hay ruta propia (theme_dir + nombre sin extensión); 0 → icono de tema.
+int lyrify_tray_resolve_icon(char *theme_dir, size_t theme_n, char *icon_name, size_t name_n) {
+	const char *path = g_getenv("LYRIFY_TRAY_ICON");
+	if (theme_dir != NULL && theme_n > 0) theme_dir[0] = 0;
+	if (icon_name == NULL || name_n == 0) return 0;
+	if (path == NULL || path[0] == 0) {
+		snprintf(icon_name, name_n, "multimedia-player");
+		return 0;
+	}
+	gchar *dir = g_path_get_dirname(path);
+	gchar *base = g_path_get_basename(path);
+	if (theme_dir != NULL && theme_n > 0 && dir != NULL) {
+		snprintf(theme_dir, theme_n, "%s", dir);
+	}
+	if (base != NULL) {
+		gchar *dot = strrchr(base, '.');
+		if (dot != NULL) *dot = 0;
+		snprintf(icon_name, name_n, "%s", base);
+	} else {
+		snprintf(icon_name, name_n, "lyrify");
+	}
+	g_free(dir);
+	g_free(base);
+	return 1;
+}
 
 extern void goLyrifyControl(int action);
 extern int goLyrifyCloseRequest(void);
