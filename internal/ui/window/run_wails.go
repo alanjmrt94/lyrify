@@ -18,10 +18,12 @@ func Run(client spotify.Client, provider lyrics.Provider, opts Options) error {
 	app := newApp(client, provider, opts)
 	return wails.Run(&options.App{
 		Title:            "Lyrify",
-		Width:            520,
-		Height:           240,
-		MinWidth:         360,
-		MinHeight:        160,
+		Width:            480,
+		Height:           180,
+		MinWidth:         240,
+		MinHeight:        100,
+		MaxWidth:         1600,
+		MaxHeight:        720,
 		BackgroundColour: &options.RGBA{R: 8, G: 10, B: 14, A: 230},
 		AssetServer: &assetserver.Options{
 			Assets: frontend.Assets,

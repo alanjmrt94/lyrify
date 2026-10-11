@@ -34,5 +34,6 @@ frontend/           UI Wails
 
 ## UI
 
-- Ventana dedicada y overlay: Wails.
+- Overlay Linux: GTK3 (`--overlay`, default).
+- Ventana dedicada: Wails (`--window`); ver [`docs/window.md`](./window.md).
 - CLI: terminal, ideal para desarrollo y usuarios avanzados en Ubuntu.

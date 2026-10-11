@@ -55,6 +55,7 @@ type Overlay struct {
 	UserPlaced     bool    `json:"userPlaced"`
 	LyricsOffsetMs int     `json:"lyricsOffsetMs"` // negativo = mostrar antes
 	UILanguage     string  `json:"uiLanguage"`     // es|en
+	Multiline      bool    `json:"multiline"`      // false = una sola línea (default)
 	HideDepHints   bool    `json:"hideDepHints"`   // no volver a mostrar avisos no críticos
 }
 
@@ -84,6 +85,7 @@ func Default() File {
 			UserPlaced:     false,
 			LyricsOffsetMs: 0,
 			UILanguage:     i18n.DetectOSLanguage(), // SO; si no se detecta → en
+			Multiline:      false,
 			HideDepHints:   false,
 		},
 	}

@@ -4,7 +4,7 @@
 
 Source-available desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
 
-Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (planned).
+Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (dedicated window) and **GTK3** (Linux overlay).
 
 ## Concept
 
@@ -36,7 +36,7 @@ More detail: [`docs/playback-sources.md`](docs/playback-sources.md) (Spanish).
 |------|------|-------------|
 | Floating overlay | *(default)* / `--overlay` | Always-on-top, borderless, above other windows |
 | Terminal (CLI) | `--cli` | Lyrics in the console |
-| Dedicated window | `--window` | Pending |
+| Dedicated window | `--window` | Wails: lyrics, controls, settings ([`docs/window.md`](docs/window.md)) |
 
 - Playback: `--source=auto|mpris|smtc|webapi|stub`
 - Lyrics: `--lyrics=auto|lrclib|stub` (`auto` = LRCLIB)
@@ -59,8 +59,8 @@ Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyri
 - [x] Real lyrics via **LRCLIB** (no Spicetify extension)
 - [x] Always-on-top overlay on Linux (GTK)
 - [-] Daemon/tray + D-Bus + GNOME Shell extension
-- [-] SMTC client (Windows) — code ready; smoke pending
-- [-] Dedicated Wails window (`--window`) — scaffold; polish pending
+- [-] SMTC client (Windows) — WinRT implemented; smoke on real Windows pending
+- [x] Dedicated Wails window (`--window`) — controls, i18n, settings, tight auto-fit
 - [ ] Optional Web API
 
 Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).

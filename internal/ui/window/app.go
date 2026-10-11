@@ -5,6 +5,8 @@ package window
 import (
 	"context"
 	"fmt"
+	"os"
+	"os/exec"
 	"sync"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
@@ -26,12 +28,42 @@ type FrameDTO struct {
 
 // UIDTO carries interface language strings for the window.
 type UIDTO struct {
-	Lang    string `json:"lang"`
-	Waiting string `json:"waiting"`
-	Prev    string `json:"prev"`
-	Play    string `json:"play"`
-	Pause   string `json:"pause"`
-	Next    string `json:"next"`
+	Lang            string `json:"lang"`
+	Waiting         string `json:"waiting"`
+	Prev            string `json:"prev"`
+	Play            string `json:"play"`
+	Pause           string `json:"pause"`
+	Next            string `json:"next"`
+	Settings        string `json:"settings"`
+	Translate       string `json:"translate"`
+	TranslateOn     string `json:"translateOn"`
+	TranslateOff    string `json:"translateOff"`
+	Apply           string `json:"apply"`
+	Close           string `json:"close"`
+	LyricsLang      string `json:"lyricsLang"`
+	UILang          string `json:"uiLangLabel"`
+	Offset          string `json:"offset"`
+	FontSize        string `json:"fontSize"`
+	Multiline       string `json:"multiline"`
+	LaunchOverlay   string `json:"launchOverlay"`
+	TranslateActive bool   `json:"translateActive"`
+	TipPrev         string `json:"tipPrev"`
+	TipPlay         string `json:"tipPlay"`
+	TipPause        string `json:"tipPause"`
+	TipNext         string `json:"tipNext"`
+	TipSettings     string `json:"tipSettings"`
+	TipTranslate    string `json:"tipTranslate"`
+	TipOverlay      string `json:"tipOverlay"`
+}
+
+// SettingsDTO is the editable subset for the window settings panel.
+type SettingsDTO struct {
+	LyricsLanguage  string `json:"lyricsLanguage"`
+	UILanguage      string `json:"uiLanguage"`
+	LyricsOffsetMs  int    `json:"lyricsOffsetMs"`
+	FontSize        int    `json:"fontSize"`
+	Multiline       bool   `json:"multiline"`
+	TranslateActive bool   `json:"translateActive"`
 }
 
 // App is the Wails-bound backend for --window.
@@ -43,8 +75,9 @@ type App struct {
 	opts     Options
 	waiting  string
 
-	mu        sync.Mutex
-	lastFrame FrameDTO
+	mu         sync.Mutex
+	lastFrame  FrameDTO
+	preferLang string // último idioma de traducción (para el toggle)
 }
 
 func newApp(client spotify.Client, provider lyrics.Provider, opts Options) *App {
@@ -62,28 +95,37 @@ func newApp(client spotify.Client, provider lyrics.Provider, opts Options) *App 
 	eng.SetLanguage(lang)
 
 	uiLang := i18n.DetectOSLanguage()
+	prefer := translate.LangES
 	if cfg, err := config.Load(); err == nil {
 		eng.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
 		if opts.LyricsLanguage == "" {
 			eng.SetLanguage(cfg.Overlay.LyricsLanguage)
+			lang = cfg.Overlay.LyricsLanguage
 		}
 		if cfg.Overlay.UILanguage != "" {
 			uiLang = cfg.Overlay.UILanguage
+		}
+		if n := translate.NormalizeLang(cfg.Overlay.LyricsLanguage); n != translate.LangOriginal {
+			prefer = n
+		} else if uiLang == "en" {
+			prefer = translate.LangEN
 		}
 	}
 	i18n.SetLanguage(uiLang)
 
 	app := &App{
-		client:   client,
-		provider: provider,
-		engine:   eng,
-		opts:     opts,
-		waiting:  i18n.T("window.waiting"),
+		client:     client,
+		provider:   provider,
+		engine:     eng,
+		opts:       opts,
+		waiting:    i18n.T("window.waiting"),
+		preferLang: prefer,
 	}
 	app.lastFrame = FrameDTO{
 		Track: app.waiting,
 		Lyric: "—",
 	}
+	_ = lang
 	return app
 }
 
@@ -98,6 +140,7 @@ func (a *App) domReady(ctx context.Context) {
 	a.mu.Unlock()
 	runtime.EventsEmit(ctx, "frame", dto)
 	runtime.EventsEmit(ctx, "ui", a.GetUI())
+	runtime.EventsEmit(ctx, "settings", a.GetSettings())
 }
 
 func (a *App) loop(ctx context.Context) {
@@ -142,16 +185,147 @@ func (a *App) frameToDTO(frame lyrsync.Frame) FrameDTO {
 	return dto
 }
 
+func (a *App) currentLyricsLang() string {
+	if a.engine == nil {
+		return translate.LangOriginal
+	}
+	return a.engine.Language()
+}
+
+func (a *App) translateActive() bool {
+	return translate.NormalizeLang(a.currentLyricsLang()) != translate.LangOriginal
+}
+
 // GetUI returns localized chrome strings.
 func (a *App) GetUI() UIDTO {
-	return UIDTO{
-		Lang:    string(i18n.Language()),
-		Waiting: i18n.T("window.waiting"),
-		Prev:    i18n.T("window.prev"),
-		Play:    i18n.T("window.play"),
-		Pause:   i18n.T("window.pause"),
-		Next:    i18n.T("window.next"),
+	active := a.translateActive()
+	tipTranslate := i18n.T("window.tip.translate.on")
+	if active {
+		tipTranslate = i18n.T("window.tip.translate.off")
 	}
+	return UIDTO{
+		Lang:            string(i18n.Language()),
+		Waiting:         i18n.T("window.waiting"),
+		Prev:            i18n.T("window.prev"),
+		Play:            i18n.T("window.play"),
+		Pause:           i18n.T("window.pause"),
+		Next:            i18n.T("window.next"),
+		Settings:        i18n.T("window.settings"),
+		Translate:       i18n.T("window.translate"),
+		TranslateOn:     i18n.T("window.translate.on"),
+		TranslateOff:    i18n.T("window.translate.off"),
+		Apply:           i18n.T("apply"),
+		Close:           i18n.T("close"),
+		LyricsLang:      i18n.T("lyrics.lang"),
+		UILang:          i18n.T("ui.lang"),
+		Offset:          i18n.T("lyrics.offset"),
+		FontSize:        i18n.T("font.size"),
+		Multiline:       i18n.T("lyrics.multiline"),
+		LaunchOverlay:   i18n.T("window.launchOverlay"),
+		TranslateActive: active,
+		TipPrev:         i18n.T("window.tip.prev"),
+		TipPlay:         i18n.T("window.tip.play"),
+		TipPause:        i18n.T("window.tip.pause"),
+		TipNext:         i18n.T("window.tip.next"),
+		TipSettings:     i18n.T("window.tip.settings"),
+		TipTranslate:    tipTranslate,
+		TipOverlay:      i18n.T("window.tip.overlay"),
+	}
+}
+
+// GetSettings returns persisted window-relevant preferences.
+func (a *App) GetSettings() SettingsDTO {
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = config.Default()
+	}
+	return SettingsDTO{
+		LyricsLanguage:  cfg.Overlay.LyricsLanguage,
+		UILanguage:      cfg.Overlay.UILanguage,
+		LyricsOffsetMs:  cfg.Overlay.LyricsOffsetMs,
+		FontSize:        cfg.Overlay.FontSize,
+		Multiline:       cfg.Overlay.Multiline,
+		TranslateActive: a.translateActive(),
+	}
+}
+
+// SaveSettings persists preferences and applies them live.
+func (a *App) SaveSettings(in SettingsDTO) error {
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = config.Default()
+	}
+	lang := translate.NormalizeLang(in.LyricsLanguage)
+	cfg.Overlay.LyricsLanguage = lang
+	cfg.Overlay.UILanguage = i18n.NormalizeUILang(in.UILanguage)
+	cfg.Overlay.LyricsOffsetMs = in.LyricsOffsetMs
+	cfg.Overlay.FontSize = in.FontSize
+	cfg.Overlay.Multiline = in.Multiline
+	if err := config.Save(cfg); err != nil {
+		return err
+	}
+	if lang != translate.LangOriginal {
+		a.preferLang = lang
+	}
+	i18n.SetLanguage(cfg.Overlay.UILanguage)
+	a.waiting = i18n.T("window.waiting")
+	if a.engine != nil {
+		a.engine.SetLanguage(cfg.Overlay.LyricsLanguage)
+		a.engine.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
+	}
+	a.emitUIAndSettings()
+	return nil
+}
+
+// ToggleTranslate switches between original lyrics and the preferred translate language.
+func (a *App) ToggleTranslate() (SettingsDTO, error) {
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = config.Default()
+	}
+	cur := translate.NormalizeLang(cfg.Overlay.LyricsLanguage)
+	next := translate.LangOriginal
+	if cur == translate.LangOriginal {
+		next = a.preferLang
+		if next == "" || next == translate.LangOriginal {
+			next = translate.LangES
+		}
+	} else {
+		a.preferLang = cur
+		next = translate.LangOriginal
+	}
+	cfg.Overlay.LyricsLanguage = next
+	if err := config.Save(cfg); err != nil {
+		return SettingsDTO{}, err
+	}
+	if a.engine != nil {
+		a.engine.SetLanguage(next)
+	}
+	a.emitUIAndSettings()
+	return a.GetSettings(), nil
+}
+
+// LaunchOverlay starts the floating GTK overlay in a new process (same binary, --overlay).
+func (a *App) LaunchOverlay() error {
+	exe, err := os.Executable()
+	if err != nil {
+		return err
+	}
+	cmd := exec.Command(exe, "--overlay")
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Start(); err != nil {
+		return fmt.Errorf("no se pudo abrir el overlay: %w", err)
+	}
+	return nil
+}
+
+func (a *App) emitUIAndSettings() {
+	if a.ctx == nil {
+		return
+	}
+	runtime.EventsEmit(a.ctx, "ui", a.GetUI())
+	runtime.EventsEmit(a.ctx, "settings", a.GetSettings())
 }
 
 // GetFrame returns the latest cached snapshot for the UI.

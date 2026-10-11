@@ -8,17 +8,64 @@
   </head>
   <body>
     <main id="app">
+      <div class="corner-actions" data-wails-no-drag>
+        <button type="button" id="translate-btn" class="corner-btn corner-btn-translate" title="Activar autotraducir" aria-label="Autotraducir" aria-pressed="false">文A</button>
+        <button type="button" id="settings-btn" class="corner-btn" title="Configuración" aria-label="Configuración">⚙</button>
+      </div>
       <header class="chrome" data-wails-drag>
         <p class="brand">Lyrify</p>
       </header>
       <p id="track" class="track">…</p>
       <p id="lyric" class="lyric">—</p>
       <div class="controls" role="group" aria-label="Reproducción" data-wails-no-drag>
-        <button type="button" id="prev" title="Anterior" aria-label="Anterior">⏮</button>
-        <button type="button" id="play" title="Reproducir" aria-label="Reproducir">▶</button>
-        <button type="button" id="next" title="Siguiente" aria-label="Siguiente">⏭</button>
+        <button type="button" id="prev" title="Anterior (F9 / ←)" aria-label="Anterior">⏮</button>
+        <button type="button" id="play" title="Reproducir (F10 / Espacio)" aria-label="Reproducir">▶</button>
+        <button type="button" id="next" title="Siguiente (F11 / →)" aria-label="Siguiente">⏭</button>
       </div>
     </main>
+
+    <div id="settings-backdrop" class="settings-backdrop" hidden data-wails-no-drag>
+      <section id="settings-panel" class="settings-panel" role="dialog" aria-labelledby="settings-title">
+        <h2 id="settings-title">Configuración</h2>
+        <label class="field">
+          <span id="label-lyrics-lang">Idioma de letra</span>
+          <select id="set-lyrics-lang" title="Idioma de la letra mostrada">
+            <option value="original">Original</option>
+            <option value="es">Español</option>
+            <option value="en">English</option>
+            <option value="zh">中文</option>
+            <option value="it">Italiano</option>
+            <option value="fr">Français</option>
+            <option value="de">Deutsch</option>
+          </select>
+        </label>
+        <label class="field">
+          <span id="label-ui-lang">Idioma de la interfaz</span>
+          <select id="set-ui-lang" title="Idioma de botones y mensajes">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <label class="field">
+          <span id="label-offset">Desfase letra (ms)</span>
+          <input id="set-offset" type="number" min="-5000" max="5000" step="50" value="0" title="Negativo = mostrar la letra antes" />
+        </label>
+        <label class="field">
+          <span id="label-font-size">Tamaño de letra</span>
+          <input id="set-font-size" type="number" min="14" max="72" step="1" value="30" title="Tamaño de la línea de letra (px)" />
+        </label>
+        <label class="field field-check">
+          <span id="label-multiline">Letra en varias líneas</span>
+          <input id="set-multiline" type="checkbox" title="Si está desactivado, la letra va en una sola línea" />
+        </label>
+        <button type="button" id="launch-overlay" class="btn-overlay" title="Abrir el overlay flotante (GTK)">Abrir overlay flotante</button>
+        <div class="settings-actions">
+          <button type="button" id="settings-close" class="btn-secondary">Cerrar</button>
+          <button type="button" id="settings-apply" class="btn-primary">Aplicar y guardar</button>
+        </div>
+      </section>
+    </div>
+
     <script src="/src/main.js"></script>
   </body>
 </html>

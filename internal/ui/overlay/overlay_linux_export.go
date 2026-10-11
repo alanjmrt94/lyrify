@@ -12,9 +12,9 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"sync/atomic"
-
 	"os/exec"
+	"path/filepath"
+	"sync/atomic"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
 	"github.com/alanjmrt94/lyrify/internal/i18n"
@@ -100,6 +100,7 @@ func goLyrifySaveSettings(
 	lyricsLang C.int,
 	lyricsOffsetMs C.int,
 	uiLang C.int,
+	multiline C.int,
 ) {
 	cfg, err := config.Load()
 	if err != nil {
@@ -115,7 +116,9 @@ func goLyrifySaveSettings(
 	cfg.Overlay.FixedHeight = int(fixedH)
 	cfg.Overlay.TrayMode = config.TrayModeFromIndex(int(trayMode))
 	cfg.Overlay.LyricsLanguage = translate.LangFromIndex(int(lyricsLang))
+	initPreferTranslateFromConfig(cfg.Overlay.LyricsLanguage)
 	cfg.Overlay.LyricsOffsetMs = int(lyricsOffsetMs)
+	cfg.Overlay.Multiline = multiline != 0
 	if int(uiLang) == 1 {
 		cfg.Overlay.UILanguage = "en"
 	} else {
@@ -152,6 +155,87 @@ func goLyrifyReportBug() {
 	mail := "mailto:" + version.AuthorEmail + "?subject=Lyrify%20bug%20" + version.Version
 	_ = exec.Command("xdg-open", issue).Start()
 	_ = exec.Command("xdg-open", mail).Start()
+}
+
+// preferTranslateLang remembers the last non-original lyrics language for toggle.
+var preferTranslateLang = translate.LangES
+
+func initPreferTranslateFromConfig(lang string) {
+	n := translate.NormalizeLang(lang)
+	if n != translate.LangOriginal {
+		preferTranslateLang = n
+	}
+}
+
+//export goLyrifyToggleTranslate
+func goLyrifyToggleTranslate() C.int {
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = config.Default()
+	}
+	cur := translate.NormalizeLang(cfg.Overlay.LyricsLanguage)
+	next := translate.LangOriginal
+	if cur == translate.LangOriginal {
+		next = preferTranslateLang
+		if next == "" || next == translate.LangOriginal {
+			if cfg.Overlay.UILanguage == "en" {
+				next = translate.LangEN
+			} else {
+				next = translate.LangES
+			}
+		}
+	} else {
+		preferTranslateLang = cur
+		next = translate.LangOriginal
+	}
+	cfg.Overlay.LyricsLanguage = next
+	if err := config.Save(cfg); err != nil {
+		fmt.Fprintf(os.Stderr, "lyrify: toggle translate: %v\n", err)
+		return C.int(translate.LangIndex(cur))
+	}
+	if overlayEngine != nil {
+		overlayEngine.SetLanguage(next)
+	}
+	return C.int(translate.LangIndex(next))
+}
+
+//export goLyrifyLaunchWindow
+func goLyrifyLaunchWindow() {
+	exe, err := os.Executable()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "lyrify: no se pudo resolver el ejecutable: %v\n", err)
+		return
+	}
+	dir := filepath.Dir(exe)
+	candidates := []string{
+		filepath.Join(dir, "lyrify-window"),
+		exe, // si el binario se compiló con -tags wails
+	}
+	var lastErr error
+	for _, bin := range candidates {
+		if st, err := os.Stat(bin); err != nil || st.IsDir() {
+			continue
+		}
+		cmd := exec.Command(bin, "--window")
+		cmd.Stdout = os.Stdout
+		cmd.Stderr = os.Stderr
+		if err := cmd.Start(); err != nil {
+			lastErr = err
+			continue
+		}
+		return
+	}
+	// PATH
+	cmd := exec.Command("lyrify-window", "--window")
+	cmd.Stdout = os.Stdout
+	cmd.Stderr = os.Stderr
+	if err := cmd.Start(); err != nil {
+		if lastErr != nil {
+			fmt.Fprintf(os.Stderr, "lyrify: no se pudo abrir modo ventana: %v (también: %v)\n", err, lastErr)
+			return
+		}
+		fmt.Fprintf(os.Stderr, "lyrify: no se pudo abrir modo ventana (¿compilaste make build-window?): %v\n", err)
+	}
 }
 
 //export goLyrifyResetPreferences

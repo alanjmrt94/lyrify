@@ -19,7 +19,8 @@ void lyrify_overlay_set_settings(
 	int tray_mode,
 	int lyrics_lang,
 	int lyrics_offset_ms,
-	int ui_lang
+	int ui_lang,
+	int multiline
 );
 void lyrify_overlay_set_position(int x, int y, int user_placed);
 void lyrify_overlay_set_deps_notice(const char *notice);
@@ -86,6 +87,7 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 		cfg.Overlay.LyricsLanguage = translate.NormalizeLang(opts.LyricsLanguage)
 	}
 	i18n.SetLanguage(cfg.Overlay.UILanguage)
+	initPreferTranslateFromConfig(cfg.Overlay.LyricsLanguage)
 	applySettingsToC(cfg.Overlay)
 	updateHideToTray(cfg.Overlay.TrayMode)
 	placed := C.int(0)
@@ -198,6 +200,10 @@ func applySettingsToC(o config.Overlay) {
 	bc := C.CString(o.BgColor)
 	defer C.free(unsafe.Pointer(lc))
 	defer C.free(unsafe.Pointer(bc))
+	multi := C.int(0)
+	if o.Multiline {
+		multi = 1
+	}
 	C.lyrify_overlay_set_settings(
 		C.int(o.FontSize),
 		lc,
@@ -213,6 +219,7 @@ func applySettingsToC(o config.Overlay) {
 		C.int(translate.LangIndex(o.LyricsLanguage)),
 		C.int(o.LyricsOffsetMs),
 		C.int(uiLangIndex(o.UILanguage)),
+		multi,
 	)
 }
 

@@ -64,11 +64,14 @@ extern void goLyrifySaveSettings(
 	int tray_mode,
 	int lyrics_lang,
 	int lyrics_offset_ms,
-	int ui_lang
+	int ui_lang,
+	int multiline
 );
 extern void goLyrifySavePosition(int x, int y, int user_placed);
 extern void goLyrifyReportBug(void);
 extern int goLyrifyResetPreferences(void);
+extern void goLyrifyLaunchWindow(void);
+extern int goLyrifyToggleTranslate(void); // returns new lyrics_lang index
 
 typedef struct {
 	double bg_r, bg_g, bg_b, bg_a;
@@ -78,6 +81,7 @@ typedef struct {
 	int size_mode;  // 0 auto, 1 fixed
 	int fixed_w, fixed_h;
 	int link_opacity;
+	int multiline; // 0 single line (default), 1 wrap
 	char lyric_color[16];
 	char bg_color[16];
 } LyrifySettings;
@@ -89,6 +93,8 @@ static int lyrify_lyrics_lang_saved = 0;
 static int lyrify_settings_dirty = 0;
 static GtkWidget* lyrify_window = NULL;
 static GtkWidget* lyrify_chrome = NULL;
+static GtkWidget* lyrify_top = NULL;
+static GtkWidget* lyrify_btn_translate = NULL;
 static GtkWidget* lyrify_track = NULL;
 static GtkWidget* lyrify_lyric = NULL;
 static GtkWidget* lyrify_btn_play = NULL;
@@ -122,6 +128,7 @@ static GtkWidget* dlg_size = NULL;
 static GtkWidget* dlg_tray = NULL;
 static GtkWidget* dlg_lyrics_lang = NULL;
 static GtkWidget* dlg_lyrics_offset = NULL;
+static GtkWidget* dlg_multiline = NULL;
 static GtkWidget* dlg_ui_lang = NULL;
 static GtkWidget* dlg_deps_label = NULL;
 static GtkWidget* dlg_fixed_w = NULL;
@@ -363,15 +370,27 @@ static void lyrify_apply_css(void) {
 		"  border-radius: 999px; min-width: 28px; min-height: 24px; padding: 0 6px;"
 		"  font-size: 12px;"
 		"}"
-		"button.lyrify-gear, button.lyrify-close {"
-		"  background: rgba(255,255,255,0.08); color: #f4f6f8; border: none;"
-		"  border-radius: 999px; min-width: 18px; min-height: 18px;"
+		"button.lyrify-gear, button.lyrify-close, button.lyrify-translate {"
+		"  background: transparent; color: #9aa3ad; border: none;"
+		"  border-radius: 0; min-width: 22px; min-height: 22px;"
 		"  padding: 0; margin: 0;"
 		"  outline: none;"
+		"  font-size: 13px; font-weight: 600;"
+		"  box-shadow: none;"
 		"}"
 		"button.lyrify-gear image, button.lyrify-close image { margin: 0; padding: 0; }"
-		"button.lyrify-btn:hover, button.lyrify-gear:hover, button.lyrify-close:hover {"
+		"button.lyrify-translate-on {"
+		"  background: transparent; color: #1db954;"
+		"}"
+		"button.lyrify-btn:hover {"
 		"  background: rgba(29,185,84,0.40);"
+		"}"
+		"button.lyrify-gear:hover, button.lyrify-close:hover,"
+		"button.lyrify-translate:hover {"
+		"  background: transparent; color: #f4f6f8;"
+		"}"
+		"button.lyrify-translate-on:hover {"
+		"  background: transparent; color: #1ed760;"
 		"}"
 		"button.lyrify-dialog-close {"
 		"  padding: 2px 10px; min-height: 0; font-size: 12px;"
@@ -485,17 +504,16 @@ static void lyrify_move_anchored(int new_w, int new_h) {
 }
 
 static void lyrify_compute_auto_size(int *out_w, int *out_h) {
-	// Tight padding: border (4*2) + small breathing room.
-	int pad_x = 12;
-	int pad_y = 10;
-	int top_h = 18; // gear/close row
+	// Márgenes mínimos; los iconos van en overlay y no suman alto.
+	int pad_x = 8;
+	int pad_y = 4;
 	int chrome_h = 0;
 	if (lyrify_chrome != NULL && gtk_widget_get_visible(lyrify_chrome)) {
-		chrome_h = 28;
+		chrome_h = 26;
 	}
 
 	int lyric_w = 200;
-	int lyric_h = lyrify_settings.font_size + 8;
+	int lyric_h = lyrify_settings.font_size + 6;
 	if (lyrify_lyric != NULL) {
 		gtk_label_set_ellipsize(GTK_LABEL(lyrify_lyric), PANGO_ELLIPSIZE_NONE);
 		gtk_label_set_max_width_chars(GTK_LABEL(lyrify_lyric), -1);
@@ -503,14 +521,46 @@ static void lyrify_compute_auto_size(int *out_w, int *out_h) {
 		gtk_widget_get_preferred_height_for_width(lyrify_lyric, lyric_w, NULL, &lyric_h);
 	}
 
-	// Top chrome (gear + close) needs a little width; don't inflate short lyrics much.
-	int gear_min = 44;
+	// Ancho mínimo para que quepan translate + gear + close encima.
+	int gear_min = 72;
 	int w = lyric_w + pad_x;
+	if (lyrify_settings.multiline) {
+		GdkRectangle geo;
+		int max_w = 720;
+		if (lyrify_monitor_geo(&geo) && geo.width > 200) {
+			max_w = (int)(geo.width * 0.72);
+			if (max_w < 320) max_w = 320;
+			if (max_w > 960) max_w = 960;
+		}
+		if (w > max_w) {
+			w = max_w;
+			if (lyrify_lyric != NULL) {
+				gtk_widget_get_preferred_height_for_width(lyrify_lyric, w - pad_x, NULL, &lyric_h);
+			}
+		}
+	}
 	if (w < gear_min) w = gear_min;
-	int h = lyric_h + top_h + chrome_h + pad_y;
-	if (h < 40) h = 40;
+	int h = lyric_h + chrome_h + pad_y;
+	if (h < 28) h = 28;
 	*out_w = w;
 	*out_h = h;
+}
+
+static void lyrify_apply_lyric_wrap(void) {
+	if (lyrify_lyric == NULL) return;
+	if (lyrify_settings.multiline) {
+		gtk_label_set_line_wrap(GTK_LABEL(lyrify_lyric), TRUE);
+		gtk_label_set_line_wrap_mode(GTK_LABEL(lyrify_lyric), PANGO_WRAP_WORD_CHAR);
+	} else {
+		gtk_label_set_line_wrap(GTK_LABEL(lyrify_lyric), FALSE);
+	}
+}
+
+static void lyrify_flatten_newlines(char *s) {
+	if (s == NULL) return;
+	for (char *p = s; *p; p++) {
+		if (*p == '\n' || *p == '\r') *p = ' ';
+	}
 }
 
 static void lyrify_apply_size(void) {
@@ -527,14 +577,56 @@ static void lyrify_apply_size(void) {
 	}
 }
 
+static void lyrify_sync_translate_btn(void) {
+	if (lyrify_btn_translate == NULL) return;
+	GtkStyleContext *ctx = gtk_widget_get_style_context(lyrify_btn_translate);
+	int active = lyrify_lyrics_lang != 0;
+	if (active) {
+		gtk_style_context_add_class(ctx, "lyrify-translate-on");
+		gtk_widget_set_tooltip_text(lyrify_btn_translate,
+			tr("Desactivar autotraducir (mostrar original)",
+			   "Disable auto-translate (show original)"));
+	} else {
+		gtk_style_context_remove_class(ctx, "lyrify-translate-on");
+		gtk_widget_set_tooltip_text(lyrify_btn_translate,
+			tr("Activar autotraducir", "Enable auto-translate"));
+	}
+}
+
+static void lyrify_on_translate_clicked(GtkButton *b, gpointer data) {
+	(void)b; (void)data;
+	int idx = goLyrifyToggleTranslate();
+	if (idx < 0) idx = 0;
+	if (idx > 6) idx = 6;
+	lyrify_lyrics_lang = idx;
+	lyrify_lyrics_lang_saved = idx;
+	if (dlg_lyrics_lang != NULL) {
+		gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_lyrics_lang), idx);
+	}
+	lyrify_sync_translate_btn();
+}
+
 static void lyrify_update_chrome_visibility(void) {
-	if (lyrify_chrome == NULL) return;
-	int show = 0;
-	if (lyrify_settings.show_title == 2) show = 1;
-	else if (lyrify_settings.show_title == 1 && lyrify_pointer_inside) show = 1;
-	if (show) gtk_widget_show(lyrify_chrome);
-	else gtk_widget_hide(lyrify_chrome);
-	lyrify_apply_size();
+	// Iconos en overlay: show/hide no mueve la letra ni cambia el tamaño.
+	if (lyrify_top != NULL) {
+		if (lyrify_pointer_inside) gtk_widget_show(lyrify_top);
+		else gtk_widget_hide(lyrify_top);
+	}
+	int chrome_before = 0;
+	if (lyrify_chrome != NULL && gtk_widget_get_visible(lyrify_chrome)) chrome_before = 1;
+	if (lyrify_chrome != NULL) {
+		int show = 0;
+		if (lyrify_settings.show_title == 2) show = 1;
+		else if (lyrify_settings.show_title == 1 && lyrify_pointer_inside) show = 1;
+		if (show) gtk_widget_show(lyrify_chrome);
+		else gtk_widget_hide(lyrify_chrome);
+	}
+	int chrome_after = 0;
+	if (lyrify_chrome != NULL && gtk_widget_get_visible(lyrify_chrome)) chrome_after = 1;
+	// Solo redimensionar si cambió el chrome (título/controles), no por los iconos.
+	if (chrome_before != chrome_after) {
+		lyrify_apply_size();
+	}
 }
 
 static gboolean lyrify_on_draw(GtkWidget *widget, cairo_t *cr, gpointer data) {
@@ -685,14 +777,20 @@ static void lyrify_persist_settings(void) {
 		lyrify_tray_mode,
 		lyrify_lyrics_lang,
 		lyrify_lyrics_offset_ms,
-		lyrify_ui_lang
+		lyrify_ui_lang,
+		lyrify_settings.multiline
 	);
 	lyrify_commit_settings_saved();
+	lyrify_sync_translate_btn();
 }
 
 static void lyrify_apply_visual(void) {
 	lyrify_apply_css();
+	lyrify_apply_lyric_wrap();
 	lyrify_update_chrome_visibility();
+	if (lyrify_settings.size_mode == 0) {
+		lyrify_apply_size();
+	}
 	if (lyrify_window != NULL) {
 		gtk_widget_queue_draw(lyrify_window);
 	}
@@ -714,6 +812,9 @@ static void lyrify_read_dialog_into_settings(void) {
 	lyrify_settings.size_mode = gtk_combo_box_get_active(GTK_COMBO_BOX(dlg_size));
 	lyrify_settings.fixed_w = (int)gtk_spin_button_get_value(GTK_SPIN_BUTTON(dlg_fixed_w));
 	lyrify_settings.fixed_h = (int)gtk_spin_button_get_value(GTK_SPIN_BUTTON(dlg_fixed_h));
+	if (dlg_multiline != NULL) {
+		lyrify_settings.multiline = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(dlg_multiline)) ? 1 : 0;
+	}
 	lyrify_tray_mode = gtk_combo_box_get_active(GTK_COMBO_BOX(dlg_tray));
 	if (lyrify_tray_mode < 0) lyrify_tray_mode = 0;
 	lyrify_lyrics_lang = gtk_combo_box_get_active(GTK_COMBO_BOX(dlg_lyrics_lang));
@@ -888,6 +989,25 @@ static void lyrify_on_both_op_changed(GtkRange *range, gpointer data) {
 static void lyrify_on_settings_widget_changed(GtkWidget *w, gpointer data) {
 	(void)w; (void)data;
 	lyrify_mark_settings_dirty();
+}
+
+// Tamaño de letra: preview en vivo (CSS + auto-size) al girar el spin.
+static void lyrify_on_font_changed(GtkWidget *w, gpointer data) {
+	(void)w; (void)data;
+	if (dlg_font == NULL) return;
+	int v = (int)gtk_spin_button_get_value(GTK_SPIN_BUTTON(dlg_font));
+	if (v < 14) v = 14;
+	if (v > 72) v = 72;
+	if (v == lyrify_settings.font_size) return;
+	lyrify_settings.font_size = v;
+	lyrify_mark_settings_dirty();
+	lyrify_apply_css();
+	if (lyrify_settings.size_mode == 0) {
+		lyrify_apply_size();
+	}
+	if (lyrify_window != NULL) {
+		gtk_widget_queue_draw(lyrify_window);
+	}
 }
 
 static GtkWidget* add_labeled_row(GtkWidget *grid, int row, const char *label, GtkWidget *child) {
@@ -1129,6 +1249,11 @@ static void lyrify_on_report_bug(GtkButton *b, gpointer data) {
 	goLyrifyReportBug();
 }
 
+static void lyrify_on_launch_window(GtkButton *b, gpointer data) {
+	(void)b; (void)data;
+	goLyrifyLaunchWindow();
+}
+
 static void lyrify_clear_settings_dialog_refs(void) {
 	lyrify_settings_dialog = NULL;
 	dlg_font = NULL;
@@ -1141,6 +1266,7 @@ static void lyrify_clear_settings_dialog_refs(void) {
 	dlg_tray = NULL;
 	dlg_lyrics_lang = NULL;
 	dlg_lyrics_offset = NULL;
+	dlg_multiline = NULL;
 	dlg_ui_lang = NULL;
 	dlg_deps_label = NULL;
 	dlg_fixed_w = NULL;
@@ -1264,6 +1390,11 @@ static void lyrify_build_settings_dialog(void) {
 	dlg_lyrics_offset = gtk_spin_button_new_with_range(-5000, 5000, 50);
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_lyrics_offset), lyrify_lyrics_offset_ms);
 	add_labeled_row(grid_lyr, 1, tr("Desfase letra (ms)", "Lyrics offset (ms)"), dlg_lyrics_offset);
+	dlg_multiline = gtk_check_button_new_with_label(tr("Letra en varias líneas", "Multi-line lyrics"));
+	gtk_widget_set_tooltip_text(dlg_multiline,
+		tr("Desactivado: una sola línea y el overlay se ajusta al ancho.",
+		   "Off: single line; overlay width follows the lyric."));
+	gtk_grid_attach(GTK_GRID(grid_lyr), dlg_multiline, 0, 2, 2, 1);
 
 	GtkWidget *grid_sys = lyrify_new_settings_grid();
 	gtk_notebook_append_page(GTK_NOTEBOOK(notebook), grid_sys,
@@ -1277,20 +1408,27 @@ static void lyrify_build_settings_dialog(void) {
 	gtk_label_set_line_wrap(GTK_LABEL(dlg_deps_label), TRUE);
 	gtk_label_set_xalign(GTK_LABEL(dlg_deps_label), 0.0);
 	gtk_grid_attach(GTK_GRID(grid_sys), dlg_deps_label, 0, 1, 2, 1);
+	GtkWidget *btn_window = gtk_button_new_with_label(tr("Abrir modo ventana", "Open window mode"));
+	gtk_widget_set_tooltip_text(btn_window,
+		tr("Abre Lyrify en ventana dedicada (binario lyrify-window).",
+		   "Opens Lyrify in the dedicated window (lyrify-window binary)."));
+	gtk_style_context_add_class(gtk_widget_get_style_context(btn_window), "lyrify-dialog-close");
+	g_signal_connect(btn_window, "clicked", G_CALLBACK(lyrify_on_launch_window), NULL);
+	gtk_grid_attach(GTK_GRID(grid_sys), btn_window, 0, 2, 2, 1);
 	GtkWidget *btn_report = gtk_button_new_with_label(tr("Reportar un error", "Report a bug"));
 	gtk_style_context_add_class(gtk_widget_get_style_context(btn_report), "lyrify-dialog-close");
 	g_signal_connect(btn_report, "clicked", G_CALLBACK(lyrify_on_report_bug), NULL);
-	gtk_grid_attach(GTK_GRID(grid_sys), btn_report, 0, 2, 2, 1);
+	gtk_grid_attach(GTK_GRID(grid_sys), btn_report, 0, 3, 2, 1);
 	GtkWidget *btn_reset = gtk_button_new_with_label(tr("Restablecer preferencias", "Reset preferences"));
 	gtk_style_context_add_class(gtk_widget_get_style_context(btn_reset), "lyrify-dialog-close");
 	g_signal_connect(btn_reset, "clicked", G_CALLBACK(lyrify_on_reset_prefs), NULL);
-	gtk_grid_attach(GTK_GRID(grid_sys), btn_reset, 0, 3, 2, 1);
+	gtk_grid_attach(GTK_GRID(grid_sys), btn_reset, 0, 4, 2, 1);
 
 	dlg_lyric_op_handler = g_signal_connect(dlg_lyric_op, "value-changed", G_CALLBACK(lyrify_on_lyric_op_changed), NULL);
 	dlg_bg_op_handler = g_signal_connect(dlg_bg_op, "value-changed", G_CALLBACK(lyrify_on_bg_op_changed), NULL);
 	g_signal_connect(dlg_both_op, "value-changed", G_CALLBACK(lyrify_on_both_op_changed), NULL);
 	g_signal_connect(dlg_link, "toggled", G_CALLBACK(lyrify_on_link_toggled), NULL);
-	g_signal_connect(dlg_font, "value-changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
+	g_signal_connect(dlg_font, "value-changed", G_CALLBACK(lyrify_on_font_changed), NULL);
 	g_signal_connect(dlg_show, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_size, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_fixed_w, "value-changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
@@ -1298,6 +1436,7 @@ static void lyrify_build_settings_dialog(void) {
 	g_signal_connect(dlg_tray, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_lyrics_lang, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_lyrics_offset, "value-changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
+	g_signal_connect(dlg_multiline, "toggled", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_ui_lang, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 
 	GtkWidget *actions = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
@@ -1350,6 +1489,10 @@ static void lyrify_settings_to_ui(void) {
 	gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_size), lyrify_settings.size_mode);
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_fixed_w), lyrify_settings.fixed_w);
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_fixed_h), lyrify_settings.fixed_h);
+	if (dlg_multiline != NULL) {
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(dlg_multiline),
+			lyrify_settings.multiline ? TRUE : FALSE);
+	}
 	if (dlg_tray != NULL) gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_tray), lyrify_tray_mode);
 	if (dlg_lyrics_lang != NULL) gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_lyrics_lang), lyrify_lyrics_lang);
 	if (dlg_lyrics_offset != NULL) gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_lyrics_offset), lyrify_lyrics_offset_ms);
@@ -1406,7 +1549,8 @@ void lyrify_overlay_set_settings(
 	int tray_mode,
 	int lyrics_lang,
 	int lyrics_offset_ms,
-	int ui_lang
+	int ui_lang,
+	int multiline
 ) {
 	memset(&lyrify_settings, 0, sizeof(lyrify_settings));
 	lyrify_settings.font_size = font_size > 0 ? font_size : 30;
@@ -1417,6 +1561,7 @@ void lyrify_overlay_set_settings(
 	lyrify_settings.size_mode = size_mode;
 	lyrify_settings.fixed_w = fixed_w > 0 ? fixed_w : 720;
 	lyrify_settings.fixed_h = fixed_h > 0 ? fixed_h : 120;
+	lyrify_settings.multiline = multiline ? 1 : 0;
 	lyrify_tray_mode = tray_mode;
 	if (lyrify_tray_mode < 0 || lyrify_tray_mode > 2) lyrify_tray_mode = 0;
 	lyrify_lyrics_lang = lyrics_lang;
@@ -1444,6 +1589,8 @@ void lyrify_overlay_set_settings(
 	lyrify_lyrics_offset_saved = lyrify_lyrics_offset_ms;
 	lyrify_ui_lang_saved = lyrify_ui_lang;
 	lyrify_settings_dirty = 0;
+	lyrify_apply_lyric_wrap();
+	lyrify_sync_translate_btn();
 }
 
 void lyrify_overlay_set_deps_notice(const char *notice) {
@@ -1539,27 +1686,13 @@ void lyrify_overlay_init(void) {
 	g_signal_connect(lyrify_window, "delete-event", G_CALLBACK(lyrify_on_delete), NULL);
 	g_signal_connect(lyrify_window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
-	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 2);
-	gtk_container_set_border_width(GTK_CONTAINER(box), 4);
-	gtk_container_add(GTK_CONTAINER(lyrify_window), box);
+	// Overlay: contenido centrado; iconos encima sin desplazar la letra.
+	GtkWidget *root = gtk_overlay_new();
+	gtk_container_add(GTK_CONTAINER(lyrify_window), root);
 
-	GtkWidget *top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
-	gtk_box_pack_start(GTK_BOX(box), top, FALSE, FALSE, 0);
-	GtkWidget *spacer = gtk_label_new("");
-	gtk_widget_set_hexpand(spacer, TRUE);
-	gtk_box_pack_start(GTK_BOX(top), spacer, TRUE, TRUE, 0);
-	GtkWidget *gear = gtk_button_new_from_icon_name("preferences-system-symbolic", GTK_ICON_SIZE_MENU);
-	gtk_style_context_add_class(gtk_widget_get_style_context(gear), "lyrify-gear");
-	gtk_widget_set_focus_on_click(gear, FALSE);
-	gtk_widget_set_tooltip_text(gear, "Configuracion");
-	g_signal_connect(gear, "clicked", G_CALLBACK(lyrify_open_settings), NULL);
-	GtkWidget *btn_quit = gtk_button_new_from_icon_name("window-close-symbolic", GTK_ICON_SIZE_MENU);
-	gtk_style_context_add_class(gtk_widget_get_style_context(btn_quit), "lyrify-close");
-	gtk_widget_set_focus_on_click(btn_quit, FALSE);
-	gtk_widget_set_tooltip_text(btn_quit, "Cerrar");
-	g_signal_connect(btn_quit, "clicked", G_CALLBACK(lyrify_on_close_clicked), NULL);
-	gtk_box_pack_end(GTK_BOX(top), btn_quit, FALSE, FALSE, 0);
-	gtk_box_pack_end(GTK_BOX(top), gear, FALSE, FALSE, 0);
+	GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+	gtk_container_set_border_width(GTK_CONTAINER(box), 2);
+	gtk_container_add(GTK_CONTAINER(root), box);
 
 	lyrify_chrome = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
 	gtk_widget_set_halign(lyrify_chrome, GTK_ALIGN_CENTER);
@@ -1584,17 +1717,46 @@ void lyrify_overlay_init(void) {
 	lyrify_lyric = gtk_label_new("—");
 	gtk_style_context_add_class(gtk_widget_get_style_context(lyrify_lyric), "lyrify-lyric");
 	gtk_label_set_xalign(GTK_LABEL(lyrify_lyric), 0.5);
+	gtk_label_set_yalign(GTK_LABEL(lyrify_lyric), 0.5);
 	gtk_label_set_line_wrap(GTK_LABEL(lyrify_lyric), FALSE);
 	gtk_label_set_justify(GTK_LABEL(lyrify_lyric), GTK_JUSTIFY_CENTER);
 	gtk_label_set_ellipsize(GTK_LABEL(lyrify_lyric), PANGO_ELLIPSIZE_NONE);
 	gtk_widget_set_halign(lyrify_lyric, GTK_ALIGN_CENTER);
-	gtk_widget_set_hexpand(lyrify_lyric, FALSE);
-	gtk_box_pack_start(GTK_BOX(box), lyrify_lyric, FALSE, FALSE, 0);
+	gtk_widget_set_valign(lyrify_lyric, GTK_ALIGN_CENTER);
+	gtk_widget_set_hexpand(lyrify_lyric, TRUE);
+	gtk_widget_set_vexpand(lyrify_lyric, TRUE);
+	gtk_box_pack_start(GTK_BOX(box), lyrify_lyric, TRUE, TRUE, 0);
+
+	lyrify_top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 2);
+	gtk_widget_set_halign(lyrify_top, GTK_ALIGN_END);
+	gtk_widget_set_valign(lyrify_top, GTK_ALIGN_START);
+	gtk_widget_set_margin_top(lyrify_top, 1);
+	gtk_widget_set_margin_end(lyrify_top, 2);
+	lyrify_btn_translate = gtk_button_new_with_label("文A");
+	gtk_style_context_add_class(gtk_widget_get_style_context(lyrify_btn_translate), "lyrify-translate");
+	gtk_widget_set_focus_on_click(lyrify_btn_translate, FALSE);
+	g_signal_connect(lyrify_btn_translate, "clicked", G_CALLBACK(lyrify_on_translate_clicked), NULL);
+	GtkWidget *gear = gtk_button_new_from_icon_name("preferences-system-symbolic", GTK_ICON_SIZE_BUTTON);
+	gtk_style_context_add_class(gtk_widget_get_style_context(gear), "lyrify-gear");
+	gtk_widget_set_focus_on_click(gear, FALSE);
+	gtk_widget_set_tooltip_text(gear, tr("Configuración", "Settings"));
+	g_signal_connect(gear, "clicked", G_CALLBACK(lyrify_open_settings), NULL);
+	GtkWidget *btn_quit = gtk_button_new_from_icon_name("window-close-symbolic", GTK_ICON_SIZE_BUTTON);
+	gtk_style_context_add_class(gtk_widget_get_style_context(btn_quit), "lyrify-close");
+	gtk_widget_set_focus_on_click(btn_quit, FALSE);
+	gtk_widget_set_tooltip_text(btn_quit, tr("Cerrar", "Close"));
+	g_signal_connect(btn_quit, "clicked", G_CALLBACK(lyrify_on_close_clicked), NULL);
+	gtk_box_pack_end(GTK_BOX(lyrify_top), btn_quit, FALSE, FALSE, 0);
+	gtk_box_pack_end(GTK_BOX(lyrify_top), gear, FALSE, FALSE, 0);
+	gtk_box_pack_end(GTK_BOX(lyrify_top), lyrify_btn_translate, FALSE, FALSE, 0);
+	gtk_overlay_add_overlay(GTK_OVERLAY(root), lyrify_top);
 
 	lyrify_apply_visual();
+	lyrify_sync_translate_btn();
 	lyrify_setup_tray();
 	// show_all + present: Go decide luego si ocultar (sin Spotify).
 	gtk_widget_show_all(lyrify_window);
+	lyrify_pointer_inside = 0;
 	lyrify_update_chrome_visibility();
 	gtk_window_present(GTK_WINDOW(lyrify_window));
 	lyrify_place_initial(GTK_WINDOW(lyrify_window));
@@ -1612,6 +1774,10 @@ static gboolean lyrify_apply_update(gpointer data) {
 		gtk_label_set_text(GTK_LABEL(lyrify_track), u->track);
 	}
 	if (lyrify_lyric != NULL && u->lyric != NULL) {
+		if (!lyrify_settings.multiline) {
+			lyrify_flatten_newlines(u->lyric);
+		}
+		lyrify_apply_lyric_wrap();
 		gtk_label_set_text(GTK_LABEL(lyrify_lyric), u->lyric);
 	}
 	if (lyrify_btn_play != NULL) {

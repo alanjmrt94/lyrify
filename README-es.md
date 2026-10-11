@@ -36,7 +36,7 @@ Más detalle: [`docs/playback-sources.md`](docs/playback-sources.md).
 |------|------|-------------|
 | Overlay flotante | *(default)* / `--overlay` | Always-on-top, sin bordes, sobre otras ventanas |
 | Terminal (CLI) | `--cli` | Letras en consola |
-| Ventana dedicada | `--window` | Pendiente |
+| Ventana dedicada | `--window` | Wails: letra, controles, ajustes ([`docs/window.md`](docs/window.md)) |
 
 - Playback: `--source=auto|mpris|smtc|webapi|stub`
 - Letras: `--lyrics=auto|lrclib|stub` (`auto` = LRCLIB)
@@ -59,8 +59,8 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Letras reales vía **LRCLIB** (sin extensión Spicetify)
 - [x] Overlay always-on-top en Linux (GTK)
 - [-] Daemon/tray + D-Bus + extensión GNOME Shell
-- [-] Cliente SMTC (Windows) — código listo; smoke pendiente
-- [-] Ventana dedicada Wails (`--window`) — scaffold; polish pendiente
+- [-] Cliente SMTC (Windows) — WinRT listo; smoke en Windows real pendiente
+- [x] Ventana dedicada Wails (`--window`) — controles, i18n, ajustes, autoajuste
 - [ ] Web API opcional
 
 Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
