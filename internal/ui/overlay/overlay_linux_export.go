@@ -4,6 +4,7 @@ package overlay
 
 /*
 #include <stdint.h>
+void lyrify_overlay_set_position(int x, int y, int user_placed);
 */
 import "C"
 
@@ -151,6 +152,24 @@ func goLyrifyReportBug() {
 	mail := "mailto:" + version.AuthorEmail + "?subject=Lyrify%20bug%20" + version.Version
 	_ = exec.Command("xdg-open", issue).Start()
 	_ = exec.Command("xdg-open", mail).Start()
+}
+
+//export goLyrifyResetPreferences
+func goLyrifyResetPreferences() C.int {
+	cfg, err := config.Reset()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "lyrify: reset preferencias: %v\n", err)
+		return 0
+	}
+	i18n.SetLanguage(cfg.Overlay.UILanguage)
+	applySettingsToC(cfg.Overlay)
+	C.lyrify_overlay_set_position(0, 0, 0)
+	updateHideToTray(cfg.Overlay.TrayMode)
+	if overlayEngine != nil {
+		overlayEngine.SetLanguage(cfg.Overlay.LyricsLanguage)
+		overlayEngine.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
+	}
+	return 1
 }
 
 //export goLyrifySavePosition

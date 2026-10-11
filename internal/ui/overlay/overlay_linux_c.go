@@ -40,6 +40,7 @@ extern void goLyrifySaveSettings(
 );
 extern void goLyrifySavePosition(int x, int y, int user_placed);
 extern void goLyrifyReportBug(void);
+extern int goLyrifyResetPreferences(void);
 
 typedef struct {
 	double bg_r, bg_g, bg_b, bg_a;
@@ -1100,6 +1101,63 @@ static void lyrify_on_report_bug(GtkButton *b, gpointer data) {
 	goLyrifyReportBug();
 }
 
+static void lyrify_clear_settings_dialog_refs(void) {
+	lyrify_settings_dialog = NULL;
+	dlg_font = NULL;
+	dlg_lyric_op = NULL;
+	dlg_bg_op = NULL;
+	dlg_both_op = NULL;
+	dlg_link = NULL;
+	dlg_show = NULL;
+	dlg_size = NULL;
+	dlg_tray = NULL;
+	dlg_lyrics_lang = NULL;
+	dlg_lyrics_offset = NULL;
+	dlg_ui_lang = NULL;
+	dlg_deps_label = NULL;
+	dlg_fixed_w = NULL;
+	dlg_fixed_h = NULL;
+	dlg_lyric_color = NULL;
+	dlg_bg_color = NULL;
+	dlg_lyric_swatch = NULL;
+	dlg_bg_swatch = NULL;
+	dlg_lyric_op_handler = 0;
+	dlg_bg_op_handler = 0;
+}
+
+static void lyrify_on_reset_prefs(GtkButton *b, gpointer data) {
+	(void)b; (void)data;
+	GtkWidget *md = gtk_message_dialog_new(
+		GTK_WINDOW(lyrify_settings_dialog),
+		GTK_DIALOG_MODAL,
+		GTK_MESSAGE_WARNING,
+		GTK_BUTTONS_NONE,
+		"%s",
+		tr("¿Restablecer todas las preferencias?", "Reset all preferences?"));
+	gtk_message_dialog_format_secondary_text(
+		GTK_MESSAGE_DIALOG(md),
+		"%s",
+		tr("Se volverá a los valores por defecto (idioma de interfaz según el sistema). Esta acción guarda de inmediato.",
+		   "This restores defaults (UI language from the OS) and saves immediately."));
+	gtk_dialog_add_buttons(
+		GTK_DIALOG(md),
+		tr("Cancelar", "Cancel"), GTK_RESPONSE_CANCEL,
+		tr("Restablecer", "Reset"), GTK_RESPONSE_ACCEPT,
+		NULL);
+	gtk_window_set_keep_above(GTK_WINDOW(md), TRUE);
+	int resp = gtk_dialog_run(GTK_DIALOG(md));
+	gtk_widget_destroy(md);
+	if (resp != GTK_RESPONSE_ACCEPT) return;
+	if (!goLyrifyResetPreferences()) {
+		return;
+	}
+	lyrify_apply_visual();
+	if (lyrify_settings_dialog != NULL) {
+		gtk_widget_destroy(lyrify_settings_dialog);
+		lyrify_clear_settings_dialog_refs();
+	}
+}
+
 static void lyrify_build_settings_dialog(void) {
 	if (lyrify_settings_dialog != NULL) return;
 
@@ -1195,6 +1253,10 @@ static void lyrify_build_settings_dialog(void) {
 	gtk_style_context_add_class(gtk_widget_get_style_context(btn_report), "lyrify-dialog-close");
 	g_signal_connect(btn_report, "clicked", G_CALLBACK(lyrify_on_report_bug), NULL);
 	gtk_grid_attach(GTK_GRID(grid_sys), btn_report, 0, 2, 2, 1);
+	GtkWidget *btn_reset = gtk_button_new_with_label(tr("Restablecer preferencias", "Reset preferences"));
+	gtk_style_context_add_class(gtk_widget_get_style_context(btn_reset), "lyrify-dialog-close");
+	g_signal_connect(btn_reset, "clicked", G_CALLBACK(lyrify_on_reset_prefs), NULL);
+	gtk_grid_attach(GTK_GRID(grid_sys), btn_reset, 0, 3, 2, 1);
 
 	dlg_lyric_op_handler = g_signal_connect(dlg_lyric_op, "value-changed", G_CALLBACK(lyrify_on_lyric_op_changed), NULL);
 	dlg_bg_op_handler = g_signal_connect(dlg_bg_op, "value-changed", G_CALLBACK(lyrify_on_bg_op_changed), NULL);

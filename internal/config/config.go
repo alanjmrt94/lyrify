@@ -5,8 +5,8 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 
+	"github.com/alanjmrt94/lyrify/internal/i18n"
 	"github.com/alanjmrt94/lyrify/internal/translate"
 )
 
@@ -83,10 +83,19 @@ func Default() File {
 			PosY:           0,
 			UserPlaced:     false,
 			LyricsOffsetMs: 0,
-			UILanguage:     "es",
+			UILanguage:     i18n.DetectOSLanguage(), // SO; si no se detecta → en
 			HideDepHints:   false,
 		},
 	}
+}
+
+// Reset returns factory defaults (re-detects OS UI language) and writes them to disk.
+func Reset() (File, error) {
+	cfg := Default()
+	if err := Save(cfg); err != nil {
+		return cfg, err
+	}
+	return cfg, nil
 }
 
 // Path returns ~/.config/lyrify/config.json (or OS equivalent).
@@ -167,12 +176,7 @@ func normalize(o Overlay) Overlay {
 		o.TrayMode = TrayAuto
 	}
 	o.LyricsLanguage = translate.NormalizeLang(o.LyricsLanguage)
-	switch strings.ToLower(strings.TrimSpace(o.UILanguage)) {
-	case "en", "en-us", "en_us":
-		o.UILanguage = "en"
-	default:
-		o.UILanguage = "es"
-	}
+	o.UILanguage = i18n.NormalizeUILang(o.UILanguage)
 	if o.LyricsOffsetMs < -10_000 {
 		o.LyricsOffsetMs = -10_000
 	}

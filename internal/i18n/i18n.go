@@ -10,15 +10,31 @@ const (
 	EN Lang = "en"
 )
 
-var current = ES
+var current = EN
 
-// SetLanguage sets the active UI language.
+// SetLanguage sets the active UI language (es|en). Unknown → English.
 func SetLanguage(lang string) {
 	switch strings.ToLower(strings.TrimSpace(lang)) {
-	case "en", "en-us", "en_us":
+	case "es", "es-es", "es_es", "es-ar", "es_ar", "spanish", "español":
+		current = ES
+	case "en", "en-us", "en_us", "english":
 		current = EN
 	default:
-		current = ES
+		current = EN
+	}
+}
+
+// NormalizeUILang maps a value to es|en (default English).
+func NormalizeUILang(lang string) string {
+	switch strings.ToLower(strings.TrimSpace(lang)) {
+	case "es", "es-es", "es_es", "es-ar", "es_ar", "spanish", "español":
+		return "es"
+	case "en", "en-us", "en_us", "english":
+		return "en"
+	case "":
+		return DetectOSLanguage()
+	default:
+		return "en"
 	}
 }
 
@@ -62,6 +78,7 @@ var catalogs = map[Lang]map[string]string{
 		"apply":          "Aplicar y guardar",
 		"close":          "Cerrar",
 		"report":         "Reportar un error",
+		"reset":          "Restablecer preferencias",
 		"deps.warning":   "Avisos del sistema",
 		"deps.none":      "Sin avisos pendientes.",
 	},
@@ -86,6 +103,7 @@ var catalogs = map[Lang]map[string]string{
 		"apply":          "Apply and save",
 		"close":          "Close",
 		"report":         "Report a bug",
+		"reset":          "Reset preferences",
 		"deps.warning":   "System notices",
 		"deps.none":      "No pending notices.",
 	},
