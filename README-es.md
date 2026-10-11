@@ -1,0 +1,174 @@
+# Lyrify
+
+<small>por [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · <a href="README.md"><img src="https://flagcdn.com/w20/us.png" width="20" alt="Read in English" /> Read in English</a></small>
+
+Aplicación de escritorio **open source** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
+
+Optimizada para **Ubuntu (Linux)** y **Windows**. Escrita en **Go** (binarios nativos) con UI desktop vía **Wails**.
+
+## Concepto
+
+Lyrify detecta la canción y el segundo exacto de reproducción en Spotify, obtiene letras sincronizadas y las desplaza de forma fluida. Puede vivir como overlay sobre juegos u otras apps, como ventana dedicada, o como cliente en terminal.
+
+## Características
+
+- **Sincronización exacta** — alinea la letra con el progreso real de la pista.
+- **Multiplataforma** — Ubuntu (GNOME y similares) y Windows.
+- **Open source** — código público y abierto a contribuciones.
+- **Ligera** — Go compilado a binario; sin Electron.
+- **Tres modos** — overlay, ventana o CLI.
+
+## Fuentes de reproducción
+
+| Prioridad | Fuente | Cuándo |
+|-----------|--------|--------|
+| 1 | **MPRIS** (D-Bus) | Ubuntu — Spotify de escritorio *(MVP)* |
+| 2 | **SMTC** | Windows — sesión multimedia local |
+| 3 | **Web API** | Opcional — Spotify Connect / otro dispositivo |
+
+En Linux no hace falta OAuth para el caso normal: se lee el cliente local, igual que extensiones GNOME basadas en MPRIS ([ejemplo de patrón](https://github.com/Sonath21/spotify-controls)).
+
+Más detalle: [`docs/playback-sources.md`](docs/playback-sources.md).
+
+## Modos de interfaz
+
+| Modo | Flag | Descripción |
+|------|------|-------------|
+| Overlay flotante | *(default)* / `--overlay` | Always-on-top, sin bordes, sobre otras ventanas |
+| Terminal (CLI) | `--cli` | Letras en consola |
+| Ventana dedicada | `--window` | Pendiente |
+
+- Playback: `--source=auto|mpris|smtc|webapi|stub`
+- Letras: `--lyrics=auto|lrclib|stub` (`auto` = LRCLIB)
+- Idioma: `--lyrics-lang=original|es` (también en ajustes del overlay; EN→ES con Google Translate + cache)
+
+Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/lyrics.md`](docs/lyrics.md).
+
+## Stack
+
+- **Go** — núcleo, sincronización y CLI
+- **GTK3 (Linux)** — overlay always-on-top
+- Frontend/`Wails` — reservado para evolucionar la UI
+
+## Estado del proyecto
+
+- [x] Estructura de módulos y entrypoint
+- [x] Stubs de Spotify/letras + motor de sync + CLI
+- [x] Factory de fuentes (MPRIS / SMTC / Web API) y docs en `.cursor/`
+- [x] Cliente MPRIS real (Ubuntu) — lee tema/posición del Spotify de escritorio
+- [x] Letras reales vía **LRCLIB** (sin extensión Spicetify)
+- [x] Overlay always-on-top en Linux (GTK)
+- [-] Daemon/tray + D-Bus + extensión GNOME Shell
+- [ ] Cliente SMTC (Windows)
+- [ ] Ventana dedicada / pulido UI
+- [ ] Web API opcional
+
+Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
+
+## Requisitos
+
+- Go 1.22+
+- Ubuntu: Spotify de escritorio (para MPRIS) + tools de build habituales
+- Dependencias de build del overlay: GTK3, X11 y una lib de bandeja (auto con `make build`):
+  - Ubuntu **25.10+**: `libayatana-appindicator-glib-dev` (preferido)
+  - Ubuntu **21.04–25.04**: `libayatana-appindicator3-dev`
+  - Ubuntu **20.04**: `libappindicator3-dev`
+  - Forzar: `make build TRAY=glib|ayatana3|legacy|none`
+- GUI (próximamente): [Wails](https://wails.io) + WebView del sistema / WebView2
+- Web API (opcional, más adelante): app en [Spotify Developer](https://developer.spotify.com/)
+
+## Inicio rápido
+
+Con Spotify de escritorio abierto en Ubuntu — overlay siempre visible:
+
+```bash
+cd Lyrify
+make run
+# o: go run ./cmd/lyrify --overlay
+```
+
+CLI:
+
+```bash
+make run-cli
+```
+
+Sin Spotify (datos de ejemplo):
+
+```bash
+make run-cli-stub
+```
+
+Compilar:
+
+```bash
+make build
+./bin/lyrify          # overlay (default)
+./bin/lyrify --cli
+```
+
+En Linux el overlay imita el **Picture-in-Picture / top-view de Firefox**: ventana `UTILITY` + `keep_above` + EWMH `_NET_WM_STATE_ABOVE`/`STICKY` sobre **XWayland** (`GDK_BACKEND=x11`). Así sigue visible al clickear otras ventanas.
+
+Lyrify **detecta** la sesión (`wayland` / `x11`) y elige el backend solo; **ignora** un `GDK_BACKEND` heredado (Cursor/VS Code lo fijan a `wayland` y rompen el apilado). Overrides: `LYRIFY_GDK_BACKEND=x11|wayland`, `LYRIFY_WAYLAND=1`, `LYRIFY_X11=1`. Detalle técnico: [`.cursor/docs/overlay-linux.md`](.cursor/docs/overlay-linux.md).
+
+**Daemon + tray:** al cerrar el overlay con Spotify abierto va al **área de estado**; sin Spotify, sale. Se muestra al abrir Spotify (MPRIS). D-Bus: `org.lyrify.Daemon`. Extensión GNOME companion (always-on-top en Wayland + menú): [`extensions/gnome/lyrify@lyrify`](extensions/gnome/lyrify@lyrify/).
+
+- Por defecto solo se ve la **letra** (engranaje y cerrar compactos).
+- Click en el engranaje → menú: opacidad letra/fondo (vinculables), colores, tamaño de letra, título, tamaño del recuadro, idioma de letra (original / español).
+- Título + controles: nunca / al hover / siempre (también `--controls`).
+- Config guardada en `~/.config/lyrify/config.json`.
+- Tamaño **auto**: pegado al borde izquierdo → crece/encoge por la derecha; pegado al derecho → por la izquierda; en cualquier otra posición → reajuste centrado.
+- Arrastrá con el botón izquierdo (fuera de botones) para mover.
+
+### Extensión GNOME (opcional)
+
+```bash
+cp -a extensions/gnome/lyrify@lyrify ~/.local/share/gnome-shell/extensions/
+gnome-extensions enable lyrify@lyrify
+# En Wayland: cerrar sesión la primera vez
+make pack-gnome-ext   # zip para extensions.gnome.org
+```
+
+## Estructura
+
+```
+Lyrify/
+├── .cursor/              # Reglas, docs técnicas, planes
+├── cmd/lyrify/
+├── internal/
+│   ├── spotify/          # mpris | smtc | webapi | stub
+│   ├── lyrics/
+│   ├── translate/        # EN→ES (Google) + cache
+
+│   ├── sync/
+│   └── ui/{cli,overlay,window}/
+├── extensions/gnome/     # Extensión Shell companion
+├── packaging/            # autostart .desktop, etc.
+├── frontend/
+├── docs/
+├── Makefile
+├── README.md             # English
+└── README-es.md          # Español
+```
+
+## Desarrollo
+
+```bash
+make tidy && make test && make build
+```
+
+- Código: **inglés** · UI/docs de producto: **español** (este archivo) · Commits: Conventional Commits
+- Agentes Cursor: reglas en `.cursor/rules/`, docs en `.cursor/docs/`, planes en `.cursor/plans/`
+
+## Roadmap (resumen)
+
+1. MPRIS Ubuntu + CLI con tema real  
+2. Letras sincronizadas vía LRCLIB  
+3. SMTC Windows  
+4. Wails overlay / ventana  
+5. Web API opcional  
+6. Empaquetado y preferencias  
+
+## Licencia
+
+[MIT](LICENSE)

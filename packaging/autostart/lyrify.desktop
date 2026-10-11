@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lyrify
+Comment=Letras de Spotify en overlay (tray)
+Exec=lyrify
+Icon=multimedia-player
+Terminal=false
+Categories=AudioVideo;Player;
+X-GNOME-Autostart-enabled=true
+StartupNotify=false

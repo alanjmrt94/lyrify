@@ -1,0 +1,173 @@
+//go:build lyrify_bltest
+
+package lyrics
+
+// LOCAL TEST ONLY — do not commit this file as bltest_live.go
+//
+// Setup:
+//   1. cp internal/lyrics/bltest_live.go.example internal/lyrics/bltest_live.go
+//   2. export LYRIFY_BL_TEST=1
+//   3. export LYRIFY_BL_BASE_URL="https://YOUR-PRIVATE-HOST"   # no trailing path
+//   4. go run -tags lyrify_bltest ./cmd/lyrify --cli --lyrics=bltest
+//
+// Expected HTTP shape (Beautiful Lyrics–style community API):
+//   GET {LYRIFY_BL_BASE_URL}/lyrics/{spotifyTrackID}
+//   Header: Authorization: Bearer <any>
+//   JSON with Type: Static | Line | Syllable
+//
+// This exists only to compare coverage against LRCLIB. Production default is LRCLIB.
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+)
+
+type blTestProvider struct {
+	base   string
+	client *http.Client
+}
+
+func newBLTestProvider() (Provider, error) {
+	base := strings.TrimRight(strings.TrimSpace(os.Getenv("LYRIFY_BL_BASE_URL")), "/")
+	if base == "" {
+		return nil, fmt.Errorf("bltest: falta LYRIFY_BL_BASE_URL")
+	}
+	return &blTestProvider{
+		base: base,
+		client: &http.Client{
+			Timeout: 15 * time.Second,
+		},
+	}, nil
+}
+
+func (p *blTestProvider) Name() string { return "bltest" }
+
+func (p *blTestProvider) Fetch(ctx context.Context, q Query) (*SongLyrics, error) {
+	if q.TrackID == "" || strings.Contains(q.TrackID, "|") {
+		return nil, fmt.Errorf("%w: bltest requiere Spotify Track ID", ErrNotFound)
+	}
+	url := p.base + "/lyrics/" + q.TrackID
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Authorization", "Bearer lyrify-local-test")
+	req.Header.Set("Accept", "application/json")
+
+	res, err := p.client.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("bltest: %w", err)
+	}
+	defer res.Body.Close()
+	body, err := io.ReadAll(io.LimitReader(res.Body, 4<<20))
+	if err != nil {
+		return nil, err
+	}
+	if res.StatusCode == http.StatusNotFound || len(body) == 0 {
+		return nil, ErrNotFound
+	}
+	if res.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("bltest: status %d", res.StatusCode)
+	}
+
+	var payload struct {
+		Type    string `json:"Type"`
+		Content []struct {
+			Type string `json:"Type"`
+			Text string `json:"Text"`
+			Lead *struct {
+				StartTime float64 `json:"StartTime"`
+				EndTime   float64 `json:"EndTime"`
+				Syllables []struct {
+					Text          string  `json:"Text"`
+					IsPartOfWord  bool    `json:"IsPartOfWord"`
+				} `json:"Syllables"`
+			} `json:"Lead"`
+			StartTime float64 `json:"StartTime"`
+			EndTime   float64 `json:"EndTime"`
+		} `json:"Content"`
+		Lines []struct {
+			Text string `json:"Text"`
+		} `json:"Lines"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil {
+		return nil, fmt.Errorf("bltest: json: %w", err)
+	}
+
+	song := &SongLyrics{TrackID: q.TrackID, Source: "bltest"}
+	switch payload.Type {
+	case "Static":
+		for _, line := range payload.Lines {
+			if t := strings.TrimSpace(line.Text); t != "" {
+				song.Lines = append(song.Lines, Line{Text: t})
+			}
+		}
+	case "Line":
+		song.Synced = true
+		for _, item := range payload.Content {
+			if item.Type != "Vocal" {
+				continue
+			}
+			text := strings.TrimSpace(item.Text)
+			start := item.StartTime
+			end := item.EndTime
+			if item.Lead != nil {
+				if text == "" {
+					var b strings.Builder
+					for _, s := range item.Lead.Syllables {
+						b.WriteString(s.Text)
+						if !s.IsPartOfWord {
+							b.WriteByte(' ')
+						}
+					}
+					text = strings.TrimSpace(b.String())
+				}
+				start = item.Lead.StartTime
+				end = item.Lead.EndTime
+			}
+			if text == "" {
+				continue
+			}
+			song.Lines = append(song.Lines, Line{
+				Text:    text,
+				StartMs: int(start * 1000),
+				EndMs:   int(end * 1000),
+			})
+		}
+	case "Syllable":
+		song.Synced = true
+		for _, item := range payload.Content {
+			if item.Type != "Vocal" || item.Lead == nil {
+				continue
+			}
+			var b strings.Builder
+			for _, s := range item.Lead.Syllables {
+				b.WriteString(s.Text)
+				if !s.IsPartOfWord {
+					b.WriteByte(' ')
+				}
+			}
+			text := strings.TrimSpace(b.String())
+			if text == "" {
+				continue
+			}
+			song.Lines = append(song.Lines, Line{
+				Text:    text,
+				StartMs: int(item.Lead.StartTime * 1000),
+				EndMs:   int(item.Lead.EndTime * 1000),
+			})
+		}
+	default:
+		return nil, fmt.Errorf("bltest: Type %q no soportado", payload.Type)
+	}
+	if len(song.Lines) == 0 {
+		return nil, ErrNotFound
+	}
+	return song, nil
+}

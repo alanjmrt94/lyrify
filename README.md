@@ -1,0 +1,173 @@
+# Lyrify
+
+<small>by [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · <a href="README-es.md"><img src="https://flagcdn.com/w20/ar.png" width="20" alt="Leer versión en Español" /> Leer en Español</a></small>
+
+Open-source desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
+
+Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (planned).
+
+## Concept
+
+Lyrify detects the current track and playback position in Spotify, fetches synced lyrics, and scrolls them smoothly. It can sit as an overlay on top of games or other apps, as a dedicated window, or as a terminal client.
+
+## Features
+
+- **Exact sync** — aligns lyrics with real track progress.
+- **Cross-platform** — Ubuntu (GNOME and similar) and Windows.
+- **Open source** — public code, open to contributions.
+- **Lightweight** — compiled Go binary; no Electron.
+- **Three modes** — overlay, window, or CLI.
+
+## Playback sources
+
+| Priority | Source | When |
+|----------|--------|------|
+| 1 | **MPRIS** (D-Bus) | Ubuntu — desktop Spotify *(MVP)* |
+| 2 | **SMTC** | Windows — local media session |
+| 3 | **Web API** | Optional — Spotify Connect / other device |
+
+On Linux, OAuth is not required for the normal case: the local client is read, same idea as MPRIS-based GNOME extensions ([pattern example](https://github.com/Sonath21/spotify-controls)).
+
+More detail: [`docs/playback-sources.md`](docs/playback-sources.md) (Spanish).
+
+## UI modes
+
+| Mode | Flag | Description |
+|------|------|-------------|
+| Floating overlay | *(default)* / `--overlay` | Always-on-top, borderless, above other windows |
+| Terminal (CLI) | `--cli` | Lyrics in the console |
+| Dedicated window | `--window` | Pending |
+
+- Playback: `--source=auto|mpris|smtc|webapi|stub`
+- Lyrics: `--lyrics=auto|lrclib|stub` (`auto` = LRCLIB)
+- Language: `--lyrics-lang=original|es` (also in overlay settings; EN→ES via Google Translate + cache)
+
+Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyrics.md`](docs/lyrics.md) (Spanish).
+
+## Stack
+
+- **Go** — core, sync, and CLI
+- **GTK3 (Linux)** — always-on-top overlay
+- Frontend / **Wails** — reserved for evolving the UI
+
+## Project status
+
+- [x] Module layout and entrypoint
+- [x] Spotify/lyrics stubs + sync engine + CLI
+- [x] Playback source factory (MPRIS / SMTC / Web API) and `.cursor/` docs
+- [x] Real MPRIS client (Ubuntu) — track/position from desktop Spotify
+- [x] Real lyrics via **LRCLIB** (no Spicetify extension)
+- [x] Always-on-top overlay on Linux (GTK)
+- [-] Daemon/tray + D-Bus + GNOME Shell extension
+- [ ] SMTC client (Windows)
+- [ ] Dedicated window / UI polish
+- [ ] Optional Web API
+
+Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
+
+## Requirements
+
+- Go 1.22+
+- Ubuntu: desktop Spotify (for MPRIS) + usual build tools
+- Overlay build deps: GTK3, X11, and a tray library (auto-detected by `make build`):
+  - Ubuntu **25.10+**: `libayatana-appindicator-glib-dev` (preferred)
+  - Ubuntu **21.04–25.04**: `libayatana-appindicator3-dev`
+  - Ubuntu **20.04**: `libappindicator3-dev`
+  - Override: `make build TRAY=glib|ayatana3|legacy|none`
+- GUI (upcoming): [Wails](https://wails.io) + system WebView / WebView2
+- Web API (optional, later): app on [Spotify Developer](https://developer.spotify.com/)
+
+## Quick start
+
+With desktop Spotify open on Ubuntu — floating overlay:
+
+```bash
+cd Lyrify
+make run
+# or: go run ./cmd/lyrify --overlay
+```
+
+CLI:
+
+```bash
+make run-cli
+```
+
+Without Spotify (sample data):
+
+```bash
+make run-cli-stub
+```
+
+Build:
+
+```bash
+make build
+./bin/lyrify          # overlay (default)
+./bin/lyrify --cli
+```
+
+On Linux the overlay mimics **Firefox Picture-in-Picture / top view**: `UTILITY` window + `keep_above` + EWMH `_NET_WM_STATE_ABOVE`/`STICKY` on **XWayland** (`GDK_BACKEND=x11`). It stays visible when focusing other windows.
+
+Lyrify **detects** the session (`wayland` / `x11`) and picks the backend itself; it **ignores** an inherited `GDK_BACKEND` (Cursor/VS Code set it to `wayland` and break stacking). Overrides: `LYRIFY_GDK_BACKEND=x11|wayland`, `LYRIFY_WAYLAND=1`, `LYRIFY_X11=1`. Technical notes: [`.cursor/docs/overlay-linux.md`](.cursor/docs/overlay-linux.md) (Spanish).
+
+**Daemon + tray:** closing the overlay while Spotify is open sends it to the **status area**; without Spotify, it quits. It shows again when Spotify opens (MPRIS). D-Bus: `org.lyrify.Daemon`. Companion GNOME extension (always-on-top on Wayland + menu): [`extensions/gnome/lyrify@lyrify`](extensions/gnome/lyrify@lyrify/).
+
+- By default only the **lyric line** is shown (compact gear and close).
+- Gear → settings: lyric/background opacity (linkable), colors, font size, title mode, box size.
+- Title + controls: never / on hover / always (also `--controls`).
+- Config saved in `~/.config/lyrify/config.json`.
+- **Auto** size: snapped to left edge → grows/shrinks on the right; right edge → on the left; otherwise centered resize.
+- Drag with the left button (outside buttons) to move.
+
+### GNOME extension (optional)
+
+```bash
+cp -a extensions/gnome/lyrify@lyrify ~/.local/share/gnome-shell/extensions/
+gnome-extensions enable lyrify@lyrify
+# On Wayland: log out once the first time
+make pack-gnome-ext   # zip for extensions.gnome.org
+```
+
+## Layout
+
+```
+Lyrify/
+├── .cursor/              # Agent rules, technical docs, plans
+├── cmd/lyrify/
+├── internal/
+│   ├── spotify/          # mpris | smtc | webapi | stub
+│   ├── lyrics/
+│   ├── translate/        # EN→ES (Google) + cache
+│   ├── sync/
+│   └── ui/{cli,overlay,window}/
+├── extensions/gnome/     # Companion Shell extension
+├── packaging/            # autostart .desktop, etc.
+├── frontend/
+├── docs/
+├── Makefile
+├── README.md             # English
+└── README-es.md          # Spanish
+```
+
+## Development
+
+```bash
+make tidy && make test && make build
+```
+
+- Code identifiers: **English** · Product UI / Spanish docs: **Spanish** (`README-es.md`) · Commits: Conventional Commits
+- Cursor agents: rules in `.cursor/rules/`, docs in `.cursor/docs/`, plans in `.cursor/plans/`
+
+## Roadmap (summary)
+
+1. MPRIS Ubuntu + CLI with real track  
+2. Synced lyrics via LRCLIB  
+3. SMTC Windows  
+4. Wails overlay / window  
+5. Optional Web API  
+6. Packaging and preferences  
+
+## License
+
+[MIT](LICENSE)

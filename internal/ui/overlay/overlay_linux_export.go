@@ -1,0 +1,117 @@
+//go:build linux
+
+package overlay
+
+/*
+#include <stdint.h>
+*/
+import "C"
+
+import (
+	"context"
+	"fmt"
+	"os"
+
+	"github.com/alanjmrt94/lyrify/internal/config"
+	"github.com/alanjmrt94/lyrify/internal/spotify"
+	lyrsync "github.com/alanjmrt94/lyrify/internal/sync"
+	"github.com/alanjmrt94/lyrify/internal/translate"
+)
+
+var overlayController spotify.Controller
+var overlayEngine *lyrsync.Engine
+
+//export goLyrifyCloseRequest
+func goLyrifyCloseRequest() C.int {
+	// Con Spotify abierto → tray (1). Sin Spotify → salir (0).
+	if spotifyPresent.Load() {
+		overlayVisible.Store(false)
+		if daemonProps != nil {
+			daemonProps.SetMust(daemonInterface, "Visible", false)
+		}
+		return 1
+	}
+	return 0
+}
+
+//export goLyrifyTrayAction
+func goLyrifyTrayAction(action C.int) {
+	switch int(action) {
+	case 0:
+		setOverlayVisible(true)
+	case 1:
+		setOverlayVisible(false)
+	case 2:
+		requestOverlayQuit()
+	}
+}
+
+//export goLyrifyControl
+func goLyrifyControl(action C.int) {
+	if overlayController == nil {
+		return
+	}
+	ctx := context.Background()
+	var err error
+	switch int(action) {
+	case 0:
+		err = overlayController.Previous(ctx)
+	case 1:
+		err = overlayController.PlayPause(ctx)
+	case 2:
+		err = overlayController.Next(ctx)
+	}
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "lyrify: control: %v\n", err)
+	}
+}
+
+//export goLyrifySaveSettings
+func goLyrifySaveSettings(
+	fontSize C.int,
+	lyricColor *C.char,
+	bgColor *C.char,
+	lyricOpacity C.double,
+	bgOpacity C.double,
+	linkOpacity C.int,
+	showTitle C.int,
+	sizeMode C.int,
+	fixedW C.int,
+	fixedH C.int,
+	trayMode C.int,
+	lyricsLang C.int,
+) {
+	cfg, err := config.Load()
+	if err != nil {
+		cfg = config.Default()
+	}
+	cfg.Overlay.FontSize = int(fontSize)
+	cfg.Overlay.LyricColor = C.GoString(lyricColor)
+	cfg.Overlay.BgColor = C.GoString(bgColor)
+	cfg.Overlay.LyricOpacity = float64(lyricOpacity)
+	cfg.Overlay.BgOpacity = float64(bgOpacity)
+	cfg.Overlay.LinkOpacity = linkOpacity != 0
+	cfg.Overlay.FixedWidth = int(fixedW)
+	cfg.Overlay.FixedHeight = int(fixedH)
+	cfg.Overlay.TrayMode = config.TrayModeFromIndex(int(trayMode))
+	cfg.Overlay.LyricsLanguage = translate.LangFromIndex(int(lyricsLang))
+	switch int(showTitle) {
+	case 0:
+		cfg.Overlay.ShowTitle = config.ShowTitleNever
+	case 2:
+		cfg.Overlay.ShowTitle = config.ShowTitleAlways
+	default:
+		cfg.Overlay.ShowTitle = config.ShowTitleHover
+	}
+	if int(sizeMode) == 1 {
+		cfg.Overlay.SizeMode = config.SizeFixed
+	} else {
+		cfg.Overlay.SizeMode = config.SizeAuto
+	}
+	if err := config.Save(cfg); err != nil {
+		fmt.Fprintf(os.Stderr, "lyrify: no se pudo guardar config: %v\n", err)
+	}
+	if overlayEngine != nil {
+		overlayEngine.SetLanguage(cfg.Overlay.LyricsLanguage)
+	}
+}

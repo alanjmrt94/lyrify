@@ -1,0 +1,55 @@
+:root {
+  --bg: rgba(12, 14, 18, 0.72);
+  --fg: #f4f6f8;
+  --muted: #9aa3ad;
+  --accent: #1db954;
+  --font: "Segoe UI", "Ubuntu", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: transparent;
+  color: var(--fg);
+  font-family: var(--font);
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+#app {
+  width: min(42rem, 92vw);
+  padding: 1.25rem 1.5rem;
+  border-radius: 1rem;
+  background: var(--bg);
+  backdrop-filter: blur(10px);
+  text-align: center;
+}
+
+.brand {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.track {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.lyric {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  line-height: 1.35;
+  font-weight: 600;
+}

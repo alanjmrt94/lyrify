@@ -1,0 +1,20 @@
+# Fuentes de reproducción
+
+Resumen para contribuidores. Detalle técnico: [`.cursor/docs/playback-sources.md`](../.cursor/docs/playback-sources.md).
+
+| Prioridad | Fuente | Plataforma | Notas |
+|-----------|--------|------------|-------|
+| 1 | MPRIS / D-Bus | Ubuntu / Linux | Default local; sin OAuth |
+| 2 | SMTC | Windows | Default local; sin OAuth |
+| 3 | Spotify Web API | Cuenta / Connect | Opcional; requiere OAuth |
+
+En Linux, el cliente Spotify publica `org.mpris.MediaPlayer2.spotify` (mismo enfoque que extensiones GNOME como [spotify-controls](https://github.com/Sonath21/spotify-controls)).
+
+```bash
+# Probar metadata con Spotify abierto
+dbus-send --print-reply --dest=org.mpris.MediaPlayer2.spotify \
+  /org/mpris/MediaPlayer2 org.freedesktop.DBus.Properties.Get \
+  string:org.mpris.MediaPlayer2.Player string:Metadata
+```
+
+Flag de desarrollo: `--source=auto|mpris|smtc|webapi|stub`.

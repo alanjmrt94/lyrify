@@ -1,0 +1,48 @@
+# Binarios y build
+/build/
+/bin/
+/dist/
+/release/
+*.exe
+/lyrify
+*.deb
+*.rpm
+*.AppImage
+*.tar.gz
+*.zip
+*.asc
+*.sig
+
+# Dependencias y caché
+vendor/
+*.test
+*.out
+coverage.*
+*.coverprofile
+
+# Frontend (Wails)
+frontend/dist/
+frontend/node_modules/
+
+# IDE, agente Cursor y SO (no publicar)
+.cursor/
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Entorno local
+.env
+.env.*
+!.env.example
+
+# Provider de prueba privado (Beautiful Lyrics–style). Nunca subir la copia live.
+internal/lyrics/bltest_live.go
+
+# Wails
+wailsjs/
+
+# Traducciones / cache local del usuario (por si se genera en el árbol)
+.cache/
