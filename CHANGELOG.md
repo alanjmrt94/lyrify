@@ -2,6 +2,11 @@
 
 Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
+## [0.3.1] — 2026-10-11
+
+### Añadido
+- Iconos en `assets/` (+ `make icons`) y embebidos para la bandeja.
+
 ## [0.3.0] — 2026-10-11
 
 ### Añadido
@@ -42,6 +47,7 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.3.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.3.1
 [0.3.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.3.0
 [0.2.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.2.1
 [0.2.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.2.0

@@ -44,15 +44,17 @@ void lyrify_setup_tray(void) {
 		return;
 	}
 
+	const char *icon = g_getenv("LYRIFY_TRAY_ICON");
+	if (icon == NULL || icon[0] == 0) icon = "multimedia-player";
 	lyrify_indicator = app_indicator_new(
 		"lyrify",
-		"multimedia-player",
+		icon,
 		APP_INDICATOR_CATEGORY_APPLICATION_STATUS);
 	app_indicator_set_status(lyrify_indicator, APP_INDICATOR_STATUS_ACTIVE);
 	app_indicator_set_title(lyrify_indicator, "Lyrify");
-	app_indicator_set_icon(lyrify_indicator, "multimedia-player", "Lyrify");
-	app_indicator_set_attention_icon(lyrify_indicator, "multimedia-player", "Lyrify");
-	app_indicator_set_tooltip(lyrify_indicator, "multimedia-player", "Lyrify", "Letras de Spotify");
+	app_indicator_set_icon(lyrify_indicator, icon, "Lyrify");
+	app_indicator_set_attention_icon(lyrify_indicator, icon, "Lyrify");
+	app_indicator_set_tooltip(lyrify_indicator, icon, "Lyrify", "Letras de Spotify");
 
 	GMenu *menu = g_menu_new();
 	GSimpleActionGroup *actions = g_simple_action_group_new();

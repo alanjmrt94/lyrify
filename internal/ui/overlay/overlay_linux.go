@@ -39,6 +39,7 @@ import (
 	"os/signal"
 	"unsafe"
 
+	"github.com/alanjmrt94/lyrify/internal/appicon"
 	"github.com/alanjmrt94/lyrify/internal/config"
 	"github.com/alanjmrt94/lyrify/internal/deps"
 	"github.com/alanjmrt94/lyrify/internal/i18n"
@@ -92,6 +93,10 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 		placed = 1
 	}
 	C.lyrify_overlay_set_position(C.int(cfg.Overlay.PosX), C.int(cfg.Overlay.PosY), placed)
+
+	if p := appicon.MustTrayPath(); p != "" {
+		_ = os.Setenv("LYRIFY_TRAY_ICON", p)
+	}
 
 	C.lyrify_overlay_init()
 	logTrayBackend()

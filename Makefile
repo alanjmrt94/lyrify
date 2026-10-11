@@ -21,7 +21,10 @@ endif
 
 GO_TAGS=$(TRAY_TAG)
 
-.PHONY: build run run-overlay run-cli run-cli-stub test tidy pack-gnome-ext tray-info
+.PHONY: build run run-overlay run-cli run-cli-stub test tidy pack-gnome-ext tray-info icons
+
+icons:
+	python3 scripts/gen_icons.py
 
 tray-info:
 	@echo "TRAY=$(TRAY) GO_TAGS=$(GO_TAGS)"
