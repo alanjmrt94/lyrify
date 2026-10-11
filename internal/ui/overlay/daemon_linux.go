@@ -3,7 +3,6 @@
 package overlay
 
 import (
-	"errors"
 	"fmt"
 	"os"
 	"sync"
@@ -19,9 +18,6 @@ const (
 	daemonObjectPath = "/org/lyrify/Daemon"
 	daemonInterface  = "org.lyrify.Daemon"
 )
-
-// ErrAlreadyRunning means another Lyrify daemon owns the session bus name.
-var ErrAlreadyRunning = errors.New("ya hay una instancia de Lyrify en ejecución")
 
 type daemonAPI struct {
 	mu sync.Mutex

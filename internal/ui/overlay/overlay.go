@@ -1,9 +1,14 @@
 package overlay
 
 import (
+	"errors"
+
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
 )
+
+// ErrAlreadyRunning means another Lyrify instance already owns the session.
+var ErrAlreadyRunning = errors.New("ya hay una instancia de Lyrify en ejecución")
 
 // Options configures the floating overlay startup.
 type Options struct {
