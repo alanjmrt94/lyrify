@@ -1,11 +1,39 @@
-# Debian / Launchpad (futuro)
+# Debian / `.deb`
 
-**Estado:** esqueleto. Hoy Ubuntu se instala con el [script de usuario](../ubuntu/README.md).
+**Estado:** paquete local usable. Los archivos Debian están en [`../../debian/`](../../debian/) (raíz del repo). Esta carpeta solo documenta y dispara el build.
 
-Cuando se autorice el trabajo de empaquetado:
+## Construir (local)
 
-1. Completar `debian/rules`, `changelog`, `copyright` (además del `control` ya presente).
-2. `debuild -S` y `dput` al PPA [`~alanjmrt94`](https://launchpad.net/~alanjmrt94).
-3. Adjuntar el `.deb` a GitHub Releases (además del tarball de `packaging/release.sh`).
+```bash
+make deb
+# o: bash packaging/debian/build.sh
+```
 
-No se sube nada a Launchpad ni a remoto sin pedido explícito.
+Artefactos en `dist/deb/` (`*.deb`, `.changes`, `.buildinfo`). No se llama a `dput`.
+
+El build usa el `go` del `PATH` (en esta máquina, `/usr/local/go`). Hace falta `debhelper`, GTK3/X11 y `libayatana-appindicator-glib-dev` en Ubuntu 25.10+.
+
+## Instalar (local)
+
+```bash
+sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb
+lyrify --version
+```
+
+Sin root se puede inspeccionar el payload:
+
+```bash
+dpkg-deb -c dist/deb/lyrify_*.deb
+dpkg-deb -x dist/deb/lyrify_*.deb /tmp/lyrify-deb-root
+```
+
+El script de usuario [`../ubuntu/install.sh`](../ubuntu/install.sh) sigue válido para `~/.local`.
+
+## Después (bloqueado)
+
+Solo con confirmación explícita de release:
+
+- `debuild -S` y `dput` a `ppa:alanjmrt94/ubuntu-tools`.
+- Adjuntar el `.deb` a GitHub Releases.
+
+La licencia PolyForm Noncommercial no es DFSG: un PPA personal puede aceptarla; Debian main no. No se sube nada a Launchpad ni a remoto sin pedido explícito.

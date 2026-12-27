@@ -59,7 +59,9 @@ Cliente WinRT sin CGo (`smtc_windows.go` + `smtc_winrt_windows.go`):
 - Requiere **Windows 10 1809+** y Spotify de escritorio abierto (con SMTC activo).
 - Limitaciones: no hay URI de track (ID sintético); otras apps con “spotify” en el AppUserModelID podrían coincidir; la precisión del timeline depende de Spotify/Windows.
 
-Prueba: `lyrify.exe --cli` con Spotify reproduciendo.
+Prueba local (primer filtro, 2026-12-26, Wine 12 Staging): `wine lyrify.exe --version` y `--cli --source=stub --lyrics=stub` OK; ZIP y NSIS `/S` OK. `--source=smtc` falla: Wine no registra SMTC (`0x80040154`). Plan: [`.cursor/plans/02-smtc-windows.md`](../../.cursor/plans/02-smtc-windows.md).
+
+Prueba en PC Windows real (residual): `lyrify.exe --cli` con Spotify reproduciendo.
 
 Win7/8/XP quedan fuera de alcance.
 

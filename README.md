@@ -1,6 +1,6 @@
 # Lyrify
 
-<small>by [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · <a href="README-es.md"><img src="https://flagcdn.com/w20/ar.png" width="20" alt="Leer versión en Español" /> Leer en Español</a></small>
+<small>by [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · PPA destino: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · <a href="README-es.md"><img src="https://flagcdn.com/w20/ar.png" width="20" alt="Leer versión en Español" /> Leer en Español</a></small>
 
 Source-available desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
 
@@ -58,12 +58,14 @@ Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyri
 - [x] Real MPRIS client (Ubuntu) — track/position from desktop Spotify
 - [x] Real lyrics via **LRCLIB** (no Spicetify extension)
 - [x] Always-on-top overlay on Linux (GTK)
-- [-] Daemon/tray + D-Bus + GNOME Shell extension
-- [-] SMTC client (Windows) — WinRT implemented; smoke on real Windows pending
+- [-] Daemon/tray + D-Bus + GNOME Shell extension — local Ubuntu smoke done; Shell loads a new extension after logout; e.g.o after an explicit release
+- [-] SMTC client (Windows) — WinRT implemented; Wine smoke: exe/CLI/ZIP/NSIS OK, SMTC not available under Wine; real Windows PC later
 - [x] Dedicated Wails window (`--window`) — controls, i18n, settings, tight auto-fit
+- [x] Local `.deb` — packaging ready (`make deb`); PPA later
 - [ ] Optional Web API
+- [ ] Publish v0.6.1 — blocked until explicit confirmation (no remote yet)
 
-Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
+Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · close-out: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
 
 ## Requirements
 
@@ -165,12 +167,11 @@ make tidy && make test && make build
 
 ## Roadmap (summary)
 
-1. MPRIS Ubuntu + CLI with real track  
-2. Synced lyrics via LRCLIB  
-3. SMTC Windows  
-4. Wails overlay / window  
-5. Optional Web API  
-6. Packaging and preferences  
+1. Ubuntu local close — done (extension needs logout to load)  
+2. Windows smoke with Wine — done (SMTC not in Wine)  
+3. Local `.deb` built; install with `sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb`  
+4. Publish v0.6.1 only after explicit confirmation  
+5. Optional Web API, Wails unification, real Windows PC smoke  
 
 ## Contributors
 

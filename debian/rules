@@ -1,0 +1,40 @@
+#!/usr/bin/make -f
+# Paquete local. El Go del sistema puede no existir: se usa el `go` del PATH
+# (en esta máquina, /usr/local/go). No se descarga nada al PPA desde acá.
+
+export DH_VERBOSE = 1
+export GOFLAGS = -mod=readonly
+export CGO_ENABLED = 1
+
+ifneq ($(wildcard /usr/local/go/bin/go),)
+export PATH := /usr/local/go/bin:$(PATH)
+endif
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+	command -v go >/dev/null || { echo "lyrify: falta 'go' en PATH (p. ej. /usr/local/go/bin)" >&2; exit 1; }
+	go version
+
+override_dh_auto_build:
+	$(MAKE) build
+
+override_dh_auto_test:
+	$(MAKE) test
+
+override_dh_auto_install:
+	install -D -m 755 bin/lyrify debian/lyrify/usr/bin/lyrify
+	install -D -m 644 debian/lyrify.desktop debian/lyrify/usr/share/applications/lyrify.desktop
+	install -D -m 644 LICENSE debian/lyrify/usr/share/doc/lyrify/LICENSE
+	set -e; for size in 16 32 48 64 128 256 512; do \
+		install -D -m 644 assets/icon-$$size.png \
+			debian/lyrify/usr/share/icons/hicolor/$${size}x$${size}/apps/lyrify.png; \
+	done
+
+override_dh_auto_clean:
+	rm -f bin/lyrify
+	dh_auto_clean
+
+# dwz no aplica bien a binarios Go.
+override_dh_dwz:

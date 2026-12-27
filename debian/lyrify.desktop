@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lyrify
+Comment=Letras de Spotify en overlay (tray)
+Exec=lyrify
+Icon=lyrify
+Terminal=false
+Categories=AudioVideo;Player;
+StartupNotify=false

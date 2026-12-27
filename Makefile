@@ -21,7 +21,7 @@ endif
 
 GO_TAGS=$(TRAY_TAG)
 
-.PHONY: build build-window run run-overlay run-window run-cli run-cli-stub test tidy pack-gnome-ext tray-info icons install-icons uninstall-icons install uninstall dist-windows release
+.PHONY: build build-window run run-overlay run-window run-cli run-cli-stub test tidy pack-gnome-ext tray-info icons install-icons uninstall-icons install uninstall dist-windows release deb
 
 icons:
 	python3 scripts/gen_icons.py
@@ -46,6 +46,10 @@ dist-windows:
 
 release:
 	bash packaging/release.sh
+
+# .deb local (sin PPA). Artefactos en dist/deb/
+deb:
+	bash packaging/debian/build.sh
 
 
 tray-info:

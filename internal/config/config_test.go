@@ -18,11 +18,40 @@ func TestNormalize(t *testing.T) {
 	if o.FontSize != 14 || o.LyricOpacity != 1 || o.BgOpacity != 0 {
 		t.Fatalf("%+v", o)
 	}
-	if o.ShowTitle != ShowTitleHover || o.SizeMode != SizeAuto {
+	if o.ShowTitle != ShowTitleNever || o.SizeMode != SizeAuto {
 		t.Fatalf("%+v", o)
 	}
 	if o.UILanguage != "en" {
 		t.Fatalf("ui=%s", o.UILanguage)
+	}
+}
+
+func TestDefaultInstallAppearance(t *testing.T) {
+	cfg := Default()
+	o := cfg.Overlay
+	if o.FontSize != 25 {
+		t.Fatalf("fontSize=%d", o.FontSize)
+	}
+	if o.LyricColor != "#E7FF00" || o.BgColor != "#4B006B" {
+		t.Fatalf("colors lyric=%s bg=%s", o.LyricColor, o.BgColor)
+	}
+	if o.LyricOpacity != 1.0 || o.BgOpacity != 0.45 {
+		t.Fatalf("opacity lyric=%v bg=%v", o.LyricOpacity, o.BgOpacity)
+	}
+	if o.ShowTitle != ShowTitleNever || o.SizeMode != SizeAuto {
+		t.Fatalf("title=%s size=%s", o.ShowTitle, o.SizeMode)
+	}
+	if o.FixedWidth != 260 || o.FixedHeight != 36 {
+		t.Fatalf("fixed %dx%d", o.FixedWidth, o.FixedHeight)
+	}
+	if o.TrayMode != TrayAuto || o.LyricsLanguage != LyricsLangOriginal {
+		t.Fatalf("tray=%s lyrics=%s", o.TrayMode, o.LyricsLanguage)
+	}
+	if o.LyricsOffsetMs != 350 {
+		t.Fatalf("offset=%d", o.LyricsOffsetMs)
+	}
+	if o.UILanguage != "en" {
+		t.Fatalf("default ui=%s (Q1: autodetectar SO)", o.UILanguage)
 	}
 }
 
@@ -33,10 +62,6 @@ func TestDefaultUILanguageFromOS(t *testing.T) {
 	t.Setenv("LANGUAGE", "")
 	if i18n.DetectOSLanguage() != "es" {
 		t.Fatalf("detect=%s", i18n.DetectOSLanguage())
-	}
-	cfg := Default()
-	if cfg.Overlay.UILanguage != "es" {
-		t.Fatalf("default ui=%s", cfg.Overlay.UILanguage)
 	}
 	t.Setenv("LC_ALL", "C")
 	t.Setenv("LC_MESSAGES", "C")

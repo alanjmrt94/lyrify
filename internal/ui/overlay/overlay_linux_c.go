@@ -160,12 +160,12 @@ static GtkWidget *lyrify_new_settings_grid(void) {
 	return grid;
 }
 
-#define LYRIFY_DEFAULT_LYRIC_COLOR "#F4F6F8"
-#define LYRIFY_DEFAULT_BG_COLOR    "#080A0E"
+#define LYRIFY_DEFAULT_LYRIC_COLOR "#E7FF00"
+#define LYRIFY_DEFAULT_BG_COLOR    "#4B006B"
 static gulong dlg_lyric_op_handler = 0;
 static gulong dlg_bg_op_handler = 0;
 static double link_anchor_lyric = 1.0;
-static double link_anchor_bg = 0.72;
+static double link_anchor_bg = 0.45;
 static double link_master = 0.0;
 
 static double clamp01(double v) {
@@ -1553,14 +1553,14 @@ void lyrify_overlay_set_settings(
 	int multiline
 ) {
 	memset(&lyrify_settings, 0, sizeof(lyrify_settings));
-	lyrify_settings.font_size = font_size > 0 ? font_size : 30;
+	lyrify_settings.font_size = font_size > 0 ? font_size : 25;
 	lyrify_settings.fg_a = clamp01(lyric_opacity);
 	lyrify_settings.bg_a = clamp01(bg_opacity);
 	lyrify_settings.link_opacity = link_opacity ? 1 : 0;
 	lyrify_settings.show_title = show_title;
 	lyrify_settings.size_mode = size_mode;
-	lyrify_settings.fixed_w = fixed_w > 0 ? fixed_w : 720;
-	lyrify_settings.fixed_h = fixed_h > 0 ? fixed_h : 120;
+	lyrify_settings.fixed_w = fixed_w > 0 ? fixed_w : 260;
+	lyrify_settings.fixed_h = fixed_h > 0 ? fixed_h : 36;
 	lyrify_settings.multiline = multiline ? 1 : 0;
 	lyrify_tray_mode = tray_mode;
 	if (lyrify_tray_mode < 0 || lyrify_tray_mode > 2) lyrify_tray_mode = 0;
@@ -1573,8 +1573,8 @@ void lyrify_overlay_set_settings(
 	if (lyrify_ui_lang < 0 || lyrify_ui_lang > 1) lyrify_ui_lang = 0;
 	// auto/on → tray; off → sin icono (sigue el daemon D-Bus).
 	lyrify_tray_set_wanted(lyrify_tray_mode == 2 ? 0 : 1);
-	strncpy(lyrify_settings.lyric_color, lyric_color ? lyric_color : "#F4F6F8", sizeof(lyrify_settings.lyric_color) - 1);
-	strncpy(lyrify_settings.bg_color, bg_color ? bg_color : "#080A0E", sizeof(lyrify_settings.bg_color) - 1);
+	strncpy(lyrify_settings.lyric_color, lyric_color ? lyric_color : "#E7FF00", sizeof(lyrify_settings.lyric_color) - 1);
+	strncpy(lyrify_settings.bg_color, bg_color ? bg_color : "#4B006B", sizeof(lyrify_settings.bg_color) - 1);
 	lyrify_settings.lyric_color[sizeof(lyrify_settings.lyric_color) - 1] = 0;
 	lyrify_settings.bg_color[sizeof(lyrify_settings.bg_color) - 1] = 0;
 	if (!parse_hex_color(lyrify_settings.lyric_color, &lyrify_settings.fg_r, &lyrify_settings.fg_g, &lyrify_settings.fg_b)) {

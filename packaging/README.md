@@ -1,9 +1,11 @@
 # Empaquetado Lyrify
 
-| Plataforma | Ahora | Más adelante |
-|------------|-------|-------------|
-| **Windows** | Setup **NSIS** + ZIP portable | Firma Authenticode |
-| **Ubuntu** | Script de instalación de usuario | Paquete **`.deb`** + PPA **Launchpad** |
+| Plataforma | Ahora | Siguiente (local) | Más adelante |
+|------------|-------|-------------------|-------------|
+| **Windows** | Setup **NSIS** + ZIP portable | Smoke de `.exe`/ZIP con **Wine** | Firma Authenticode; PC Windows real |
+| **Ubuntu** | Script de instalación de usuario | **`.deb` local** (`make deb`) | PPA [`ubuntu-tools`](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) |
+
+Cierre acordado: [`.cursor/plans/10-cierre-local.md`](../.cursor/plans/10-cierre-local.md). Nada se sube a remoto, PPA ni Releases hasta confirmación explícita.
 
 ## Windows
 
@@ -30,12 +32,23 @@ make uninstall
 
 Detalle: [`packaging/ubuntu/README.md`](ubuntu/README.md).
 
-## Debian / Launchpad (futuro)
+## Debian / `.deb` (local)
 
-Esqueleto en [`packaging/debian/`](debian/). Cuando se complete:
+Archivos en [`debian/`](../debian/) (raíz del repo). Build:
 
-1. `debian/rules`, `changelog`, `copyright`
-2. `debuild -S` + `dput` al PPA [`~alanjmrt94`](https://launchpad.net/~alanjmrt94)
-3. Releases en GitHub con el `.deb` además del tarball (`packaging/release.sh`)
+```bash
+make deb
+# → dist/deb/lyrify_0.6.1-1_amd64.deb
+```
+
+Instalar en el sistema (pide root):
+
+```bash
+sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb
+```
+
+Detalle: [`packaging/debian/README.md`](debian/README.md).
+
+Launchpad (`dput` a `ppa:alanjmrt94/ubuntu-tools`) y GitHub Releases quedan para cuando se confirme la publicación de v0.6.1. Lyrify no vive en el repo paraguas; el PPA destino es el mismo.
 
 No se publica nada a Launchpad ni remoto sin pedido explícito.

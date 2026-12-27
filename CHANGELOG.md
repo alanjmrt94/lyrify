@@ -4,6 +4,15 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.6.1] — 2026-12-27
+
+### Añadido
+- Paquete Debian local (`make deb` → `dist/deb/lyrify_0.6.1-1_amd64.deb`): binario, iconos hicolor y `.desktop`. Sin PPA.
+
+### Cambiado
+- Cierre local 2026-12-26: smoke Ubuntu (CLI/overlay/tray/ventana/`make install`) y smoke Windows con Wine (exe/CLI stub/ZIP/NSIS). SMTC no está disponible bajo Wine. Publicación remota queda para confirmación explícita (hoy no hay remoto).
+- Defaults de instalación: letra 25 px, `#E7FF00` / `#4B006B`, opacidades 100/45, título nunca, recuadro auto (fijo 260×36), bandeja auto, letra original, desfase 350 ms, UI English (autodetectar SO en Q1). No pisa un `config.json` ya guardado.
+
 ## [0.6.0] — 2026-10-11
 
 ### Añadido
@@ -96,6 +105,7 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.6.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.1
 [0.6.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.0
 [0.5.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.5.0
 [0.4.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.4.0

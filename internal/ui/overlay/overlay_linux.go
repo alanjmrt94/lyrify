@@ -181,10 +181,10 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 }
 
 func applySettingsToC(o config.Overlay) {
-	showTitle := C.int(1)
+	showTitle := C.int(0) // never = default de instalación
 	switch o.ShowTitle {
-	case config.ShowTitleNever:
-		showTitle = 0
+	case config.ShowTitleHover:
+		showTitle = 1
 	case config.ShowTitleAlways:
 		showTitle = 2
 	}

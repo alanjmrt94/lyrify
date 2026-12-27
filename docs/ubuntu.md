@@ -21,6 +21,6 @@ make install            # ~/.local/bin + iconos + menú
 # make install AUTOSTART=1
 ```
 
-Detalle de empaquetado: [`packaging/README.md`](../packaging/README.md) (script ahora; `.deb` / Launchpad más adelante).
+Detalle de empaquetado: [`packaging/README.md`](../packaging/README.md) (script de usuario; `.deb` local con `make deb`; PPA `ubuntu-tools` después de confirmar el release). Lyrify es multi-OS: el repo queda fuera del paraguas ubuntu-tools; el `.deb` irá al mismo PPA.
 
 Al arrancar, si faltan piezas no críticas se muestra un aviso (se puede ocultar). Lo crítico (GTK) se reporta siempre en la pestaña Sistema.

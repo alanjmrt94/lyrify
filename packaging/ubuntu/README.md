@@ -1,6 +1,6 @@
 # Ubuntu — instalación por script
 
-Canal **actual** de instalación en Ubuntu (sin `.deb` todavía).
+Canal de instalación de usuario en Ubuntu. El `.deb` local se construye con `make deb`; el PPA espera confirmación de release.
 
 ## Usuario (`~/.local`)
 
@@ -36,14 +36,22 @@ sudo bash packaging/ubuntu/install.sh --prefix /usr
 sudo bash packaging/ubuntu/install.sh --prefix /usr --uninstall
 ```
 
-Preferible a futuro vía **`.deb`** (ver abajo).
+Cuando exista el `.deb` local, este script sigue válido para `~/.local` sin root.
 
-## Futuro: `.deb` + Launchpad
+## `.deb` local
 
-Cuando se complete el esqueleto en [`../debian/`](../debian/):
+```bash
+make deb
+sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb
+```
 
-1. Empaquetado nativo Debian (`debuild`)
-2. Publicación en PPA Launchpad [`~alanjmrt94`](https://launchpad.net/~alanjmrt94)
-3. `sudo apt install lyrify` desde el PPA
+Detalle: [`packaging/debian/README.md`](../debian/README.md).
 
-Hasta entonces, este script es el instalador soportado en Ubuntu.
+## Después: Launchpad (bloqueado)
+
+Solo con confirmación explícita de release:
+
+1. Publicación en `ppa:alanjmrt94/ubuntu-tools`
+2. `sudo apt install lyrify` desde ese PPA
+
+Hasta entonces, este script es el instalador soportado para el usuario.

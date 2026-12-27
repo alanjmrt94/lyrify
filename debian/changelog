@@ -1,0 +1,6 @@
+lyrify (0.6.1-1) resolute; urgency=medium
+
+  * Lyrify 0.6.1: paquete Debian local, defaults de instalación y cierre Ubuntu/Wine.
+  * Sin publicación en PPA ni GitHub Releases.
+
+ -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 15:51:00 -0300

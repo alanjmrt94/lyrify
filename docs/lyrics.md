@@ -17,7 +17,7 @@ En ajustes («Idioma de letra», «Desfase letra») o con `--lyrics-lang=…`:
 
 - **Original** — texto de LRCLIB.
 - **es / en / zh / it / fr / de** — se traduce toda la letra (Google, sin API key), con segmentos CJK separados; cache en `~/.cache/lyrify/translations/`.
-- **Desfase (ms)** — negativo = mostrar la línea un poco antes.
+- **Desfase (ms)** — negativo = mostrar la línea un poco antes. Default de instalación: **350**.
 
 Persistencia: `lyricsLanguage`, `lyricsOffsetMs` en `~/.config/lyrify/config.json`.
 

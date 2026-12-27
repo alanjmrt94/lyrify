@@ -7,7 +7,16 @@
 *.syso
 /lyrify
 *.deb
+*.ddeb
 *.rpm
+# Artefactos de dpkg-buildpackage (el árbol debian/ sí se versiona)
+/debian/.debhelper/
+/debian/lyrify/
+/debian/files
+/debian/*.substvars
+/debian/*.debhelper
+/debian/debhelper-build-stamp
+/debian/*.log
 *.AppImage
 *.tar.gz
 *.zip

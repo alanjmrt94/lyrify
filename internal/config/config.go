@@ -68,30 +68,31 @@ type File struct {
 func Default() File {
 	return File{
 		Overlay: Overlay{
-			FontSize:       30,
-			LyricColor:     "#F4F6F8",
-			BgColor:        "#080A0E",
+			FontSize:       25,
+			LyricColor:     "#E7FF00",
+			BgColor:        "#4B006B",
 			LyricOpacity:   1.0,
-			BgOpacity:      0.72,
+			BgOpacity:      0.45,
 			LinkOpacity:    false,
-			ShowTitle:      ShowTitleHover,
+			ShowTitle:      ShowTitleNever,
 			SizeMode:       SizeAuto,
-			FixedWidth:     720,
-			FixedHeight:    120,
+			FixedWidth:     260,
+			FixedHeight:    36,
 			TrayMode:       TrayAuto,
 			LyricsLanguage: LyricsLangOriginal,
 			PosX:           0,
 			PosY:           0,
 			UserPlaced:     false,
-			LyricsOffsetMs: 0,
-			UILanguage:     i18n.DetectOSLanguage(), // SO; si no se detecta → en
+			LyricsOffsetMs: 350,
+			UILanguage:     "en", // Q1: autodetectar SO; hoy inglés
 			Multiline:      false,
 			HideDepHints:   false,
 		},
 	}
 }
 
-// Reset returns factory defaults (re-detects OS UI language) and writes them to disk.
+// Reset returns factory defaults and writes them to disk.
+// UI language is English until Q1 adds OS autodetect (`uiLanguage=auto`).
 func Reset() (File, error) {
 	cfg := Default()
 	if err := Save(cfg); err != nil {
@@ -157,15 +158,15 @@ func normalize(o Overlay) Overlay {
 	o.LyricOpacity = clamp01(o.LyricOpacity)
 	o.BgOpacity = clamp01(o.BgOpacity)
 	if o.LyricColor == "" {
-		o.LyricColor = "#F4F6F8"
+		o.LyricColor = "#E7FF00"
 	}
 	if o.BgColor == "" {
-		o.BgColor = "#080A0E"
+		o.BgColor = "#4B006B"
 	}
 	switch o.ShowTitle {
 	case ShowTitleNever, ShowTitleHover, ShowTitleAlways:
 	default:
-		o.ShowTitle = ShowTitleHover
+		o.ShowTitle = ShowTitleNever
 	}
 	switch o.SizeMode {
 	case SizeAuto, SizeFixed:

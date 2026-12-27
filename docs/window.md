@@ -29,6 +29,8 @@ make run-window
 
 El tag Wails `dev` intercepta flags; usar el binario de producción como arriba.
 
+En Windows, el primer humo previsto es Wine en Ubuntu; WebView2 puede no estar disponible ahí. El smoke en PC Windows real queda residual.
+
 ## Relacionado
 
 - Plan: [`.cursor/plans/09-wails-window.md`](../.cursor/plans/09-wails-window.md)

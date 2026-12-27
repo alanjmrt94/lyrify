@@ -1,0 +1,21 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: lyrify
+Upstream-Contact: alanjmrt94 <alanjamrtinez94@gmail.com>
+Source: https://github.com/alanjmrt94/lyrify
+
+Files: *
+Copyright: 2026 alanjmrt94 <alanjamrtinez94@gmail.com>
+License: PolyForm-Noncommercial-1.0.0
+ You may use, compile, modify and share this software for noncommercial
+ purposes, always keeping the original author notice. Selling this
+ software (or works based on it) is not allowed.
+ .
+ Full terms: https://polyformproject.org/licenses/noncommercial/1.0.0
+ .
+ On Debian systems, the complete text of the PolyForm Noncommercial
+ License 1.0.0 is reproduced in /usr/share/doc/lyrify/LICENSE.
+
+Files: assets/*
+Copyright: 2026 alanjmrt94 <alanjamrtinez94@gmail.com>
+           Ideas and art: Laura Vedda
+License: PolyForm-Noncommercial-1.0.0

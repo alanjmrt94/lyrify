@@ -1,6 +1,6 @@
 # Lyrify
 
-<small>por [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · <a href="README.md"><img src="https://flagcdn.com/w20/us.png" width="20" alt="Read in English" /> Read in English</a></small>
+<small>por [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · PPA destino: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · <a href="README.md"><img src="https://flagcdn.com/w20/us.png" width="20" alt="Read in English" /> Read in English</a></small>
 
 Aplicación de escritorio de **código público** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
 
@@ -58,12 +58,14 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Cliente MPRIS real (Ubuntu) — lee tema/posición del Spotify de escritorio
 - [x] Letras reales vía **LRCLIB** (sin extensión Spicetify)
 - [x] Overlay always-on-top en Linux (GTK)
-- [-] Daemon/tray + D-Bus + extensión GNOME Shell
-- [-] Cliente SMTC (Windows) — WinRT listo; smoke en Windows real pendiente
+- [-] Daemon/tray + D-Bus + extensión GNOME Shell — smoke local Ubuntu hecho; Shell carga una extensión nueva tras cerrar sesión; e.g.o después de un release explícito
+- [-] Cliente SMTC (Windows) — WinRT listo; smoke Wine: exe/CLI/ZIP/NSIS OK, SMTC no está en Wine; PC Windows real más adelante
 - [x] Ventana dedicada Wails (`--window`) — controles, i18n, ajustes, autoajuste
+- [x] `.deb` local — empaquetado listo (`make deb`); PPA después
 - [ ] Web API opcional
+- [ ] Publicar v0.6.1 — bloqueado hasta confirmación explícita (aún no hay remoto)
 
-Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md).
+Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
 
 ## Requisitos
 
@@ -166,12 +168,11 @@ make tidy && make test && make build
 
 ## Roadmap (resumen)
 
-1. MPRIS Ubuntu + CLI con tema real  
-2. Letras sincronizadas vía LRCLIB  
-3. SMTC Windows  
-4. Wails overlay / ventana  
-5. Web API opcional  
-6. Empaquetado y preferencias  
+1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
+2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
+3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb`  
+4. Publicar v0.6.1 solo con confirmación explícita  
+5. Web API opcional, unificación Wails, smoke en PC Windows real  
 
 ## Contribuidores
 

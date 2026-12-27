@@ -183,7 +183,7 @@
     if (lyricEl) {
       var lcs = window.getComputedStyle(lyricEl);
       var lh = parseFloat(lcs.lineHeight);
-      if (isNaN(lh)) lh = (parseFloat(lcs.fontSize) || 30) * 1.35;
+      if (isNaN(lh)) lh = (parseFloat(lcs.fontSize) || 25) * 1.35;
       h += Math.ceil(lh);
     }
     if (controlsEl) {
@@ -333,8 +333,8 @@
   function applySettingsForm(s) {
     if (!s) return;
     lyricsLangEl.value = s.lyricsLanguage || "original";
-    uiLangEl.value = s.uiLanguage || "es";
-    offsetEl.value = String(s.lyricsOffsetMs || 0);
+    uiLangEl.value = s.uiLanguage || "en";
+    offsetEl.value = String(s.lyricsOffsetMs ?? 350);
     if (s.fontSize) {
       fontSizeEl.value = String(s.fontSize);
       applyFontSize(s.fontSize);
@@ -444,7 +444,7 @@
       lyricsLanguage: lyricsLangEl.value,
       uiLanguage: uiLangEl.value,
       lyricsOffsetMs: parseInt(offsetEl.value, 10) || 0,
-      fontSize: parseInt(fontSizeEl.value, 10) || 30,
+      fontSize: parseInt(fontSizeEl.value, 10) || 25,
       multiline: !!(multilineEl && multilineEl.checked),
     };
     applyFontSize(payload.fontSize);
