@@ -3,6 +3,7 @@
 package overlay
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"sync"
@@ -18,6 +19,8 @@ const (
 	daemonObjectPath = "/org/lyrify/Daemon"
 	daemonInterface  = "org.lyrify.Daemon"
 )
+
+var errDaemonMissing = errors.New("daemon: Lyrify no está en ejecución")
 
 type daemonAPI struct {
 	mu sync.Mutex
@@ -38,6 +41,47 @@ func (d *daemonAPI) Hide() *dbus.Error {
 func (d *daemonAPI) Quit() *dbus.Error {
 	requestOverlayQuit()
 	return nil
+}
+
+func (d *daemonAPI) OpenSettings() *dbus.Error {
+	openOverlaySettings()
+	return nil
+}
+
+func openOverlaySettings() {
+	setOverlayVisible(true)
+	COpenSettings()
+}
+
+func daemonCall(method string) error {
+	conn, err := dbus.ConnectSessionBus()
+	if err != nil {
+		return fmt.Errorf("daemon: bus: %w", err)
+	}
+	defer conn.Close()
+
+	var hasOwner bool
+	if err := conn.BusObject().Call("org.freedesktop.DBus.NameHasOwner", 0, daemonBusName).Store(&hasOwner); err != nil {
+		return fmt.Errorf("daemon: NameHasOwner: %w", err)
+	}
+	if !hasOwner {
+		return errDaemonMissing
+	}
+	return conn.Object(daemonBusName, daemonObjectPath).Call(daemonInterface+"."+method, 0).Err
+}
+
+// RequestQuit asks a running daemon to exit. No-op if Lyrify is not running.
+func RequestQuit() error {
+	err := daemonCall("Quit")
+	if errors.Is(err, errDaemonMissing) {
+		return nil
+	}
+	return err
+}
+
+// TryOpenSettings asks a running daemon to open Options. False if none is running.
+func TryOpenSettings() bool {
+	return daemonCall("OpenSettings") == nil
 }
 
 var (
@@ -125,6 +169,7 @@ func claimDaemonBus() (*dbus.Conn, error) {
 					{Name: "Show"},
 					{Name: "Hide"},
 					{Name: "Quit"},
+					{Name: "OpenSettings"},
 				},
 				Properties: props.Introspection(daemonInterface),
 			},

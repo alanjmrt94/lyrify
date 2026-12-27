@@ -91,9 +91,18 @@ write_desktop() {
     echo "Terminal=false"
     echo "Categories=AudioVideo;Player;"
     echo "StartupNotify=false"
+    echo "Actions=Settings;Quit;"
     if [[ "$for_autostart" -eq 1 ]]; then
       echo "X-GNOME-Autostart-enabled=true"
     fi
+    echo
+    echo "[Desktop Action Settings]"
+    echo "Name=Settings"
+    echo "Exec=${BIN_DEST} --settings"
+    echo
+    echo "[Desktop Action Quit]"
+    echo "Name=Salir"
+    echo "Exec=${BIN_DEST} --quit"
   } >"$dest"
   chmod 644 "$dest"
 }

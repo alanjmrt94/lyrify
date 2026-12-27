@@ -12,10 +12,8 @@ import (
 // RecommendedTrayPackage suggests an apt package for the running Ubuntu (20–26).
 func RecommendedTrayPackage() string {
 	ver := ubuntuVersionID()
-	major, minor := parseUbuntuVersion(ver)
+	major, _ := parseUbuntuVersion(ver)
 	switch {
-	case major > 25 || (major == 25 && minor >= 10):
-		return "libayatana-appindicator-glib2"
 	case major >= 21:
 		return "libayatana-appindicator3-1"
 	case major == 20:
@@ -28,10 +26,8 @@ func RecommendedTrayPackage() string {
 // RecommendedTrayDevPackage is the -dev package needed to rebuild with tray support.
 func RecommendedTrayDevPackage() string {
 	ver := ubuntuVersionID()
-	major, minor := parseUbuntuVersion(ver)
+	major, _ := parseUbuntuVersion(ver)
 	switch {
-	case major > 25 || (major == 25 && minor >= 10):
-		return "libayatana-appindicator-glib-dev"
 	case major >= 21:
 		return "libayatana-appindicator3-dev"
 	case major == 20:

@@ -7,6 +7,7 @@ package overlay
 void lyrify_overlay_show(void);
 void lyrify_overlay_hide(void);
 void lyrify_overlay_quit(void);
+void lyrify_overlay_open_settings(void);
 int lyrify_overlay_is_visible(void);
 */
 import "C"
@@ -21,6 +22,10 @@ func CHideOverlay() {
 
 func CQuitOverlay() {
 	C.lyrify_overlay_quit()
+}
+
+func COpenSettings() {
+	C.lyrify_overlay_open_settings()
 }
 
 func COverlayIsVisible() bool {

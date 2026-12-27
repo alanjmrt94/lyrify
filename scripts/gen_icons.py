@@ -229,7 +229,7 @@ def save_tray_sizes(white: Image.Image, black: Image.Image) -> None:
 
 def sync_embed() -> None:
     APPICON.mkdir(parents=True, exist_ok=True)
-    for name in ("tray.png", "icon.png"):
+    for name in ("tray.png", "icon.png", "icon.ico"):
         (APPICON / name).write_bytes((ASSETS / name).read_bytes())
 
 

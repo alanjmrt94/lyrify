@@ -5,9 +5,12 @@ Ejecutá lyrify.exe. No requiere instalación.
 
 Uso rápido
 ----------
-  lyrify.exe              Overlay (cuando esté disponible en Windows)
+  lyrify.exe              Letras en la consola + icono en la bandeja
   lyrify.exe --cli        Letras en la consola
+  lyrify.exe --window     Ventana (si el binario se compiló con Wails)
   lyrify.exe --version    Versión
+
+Clic derecho en el icono de la bandeja: Opciones / Salir.
 
 Requisitos
 ----------

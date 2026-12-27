@@ -30,6 +30,10 @@ static void lyrify_tray_quit(GtkMenuItem *item, gpointer data) {
 	(void)item; (void)data;
 	goLyrifyTrayAction(2);
 }
+static void lyrify_tray_options(GtkMenuItem *item, gpointer data) {
+	(void)item; (void)data;
+	goLyrifyTrayAction(3);
+}
 
 static GLogFunc lyrify_prev_log_handler = NULL;
 
@@ -95,14 +99,11 @@ void lyrify_setup_tray(void) {
 	app_indicator_set_attention_icon_full(lyrify_indicator, icon_name, "Lyrify");
 
 	GtkWidget *menu = gtk_menu_new();
-	GtkWidget *show_item = gtk_menu_item_new_with_label("Mostrar letras");
-	GtkWidget *hide_item = gtk_menu_item_new_with_label("Ocultar");
+	GtkWidget *options_item = gtk_menu_item_new_with_label("Settings");
 	GtkWidget *quit_item = gtk_menu_item_new_with_label("Salir");
-	g_signal_connect(show_item, "activate", G_CALLBACK(lyrify_tray_show), NULL);
-	g_signal_connect(hide_item, "activate", G_CALLBACK(lyrify_tray_hide), NULL);
+	g_signal_connect(options_item, "activate", G_CALLBACK(lyrify_tray_options), NULL);
 	g_signal_connect(quit_item, "activate", G_CALLBACK(lyrify_tray_quit), NULL);
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu), show_item);
-	gtk_menu_shell_append(GTK_MENU_SHELL(menu), hide_item);
+	gtk_menu_shell_append(GTK_MENU_SHELL(menu), options_item);
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu), gtk_separator_menu_item_new());
 	gtk_menu_shell_append(GTK_MENU_SHELL(menu), quit_item);
 	gtk_widget_show_all(menu);

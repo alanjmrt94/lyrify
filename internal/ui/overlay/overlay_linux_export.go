@@ -72,6 +72,8 @@ func goLyrifyTrayAction(action C.int) {
 		setOverlayVisible(false)
 	case 2:
 		requestOverlayQuit()
+	case 3:
+		openOverlaySettings()
 	}
 }
 

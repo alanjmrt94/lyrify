@@ -16,12 +16,14 @@
  *
  * - make_above / stick en ventanas Lyrify (necesario en Wayland)
  * - Al aparecer Spotify MPRIS: Show del daemon o spawn de `lyrify`
- * - El icono y el menú viven en la bandeja de la app (sin indicador propio)
+ * - Icono en el panel: clic derecho → Opciones / Salir
  */
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const DAEMON_NAME = 'org.lyrify.Daemon';
@@ -52,9 +54,15 @@ export default class LyrifyExtension extends Extension {
             this._onNameOwnerChanged.bind(this));
 
         this._ensureDaemonForSpotify();
+        this._addIndicator();
     }
 
     disable() {
+        if (this._indicator) {
+            this._indicator.destroy();
+            this._indicator = null;
+        }
+
         if (this._windowCreatedId) {
             global.display.disconnect(this._windowCreatedId);
             this._windowCreatedId = 0;
@@ -213,6 +221,64 @@ export default class LyrifyExtension extends Extension {
                 console.error(`Lyrify: no se pudo lanzar lyrify: ${e}`);
                 Main.notify('Lyrify', 'No se pudo lanzar lyrify. Revisá la instalación.');
             }
+        });
+    }
+
+    _addIndicator() {
+        this._indicator = new PanelMenu.Button(0.0, 'Lyrify', false);
+        const icon = new St.Icon({
+            gicon: Gio.icon_new_for_string(`${this.path}/icon.png`),
+            style_class: 'system-status-icon',
+        });
+        this._indicator.add_child(icon);
+        this._indicator.menu.addAction('Settings', () => this._openSettings());
+        this._indicator.menu.addAction('Salir', () => this._quitApp());
+        Main.panel.addToStatusArea('lyrify-extension', this._indicator);
+    }
+
+    _openSettings() {
+        this._daemonPing().then(() => {
+            return Gio.DBus.session.call(
+                DAEMON_NAME,
+                DAEMON_PATH,
+                DAEMON_IFACE,
+                'OpenSettings',
+                null,
+                null,
+                Gio.DBusCallFlags.NONE,
+                -1,
+                null
+            );
+        }).catch(() => {
+            const bin = this._lyrifyBin();
+            if (!bin) {
+                Main.notify('Lyrify', 'Instalá el binario lyrify (~/.local/bin o /usr/bin) y volvé a intentar.');
+                return;
+            }
+            try {
+                GLib.spawn_command_line_async(`${GLib.shell_quote(bin)} --settings`);
+            } catch (e) {
+                console.error(`Lyrify: no se pudo abrir opciones: ${e}`);
+                Main.notify('Lyrify', 'No se pudieron abrir las opciones.');
+            }
+        });
+    }
+
+    _quitApp() {
+        this._daemonPing().then(() => {
+            return Gio.DBus.session.call(
+                DAEMON_NAME,
+                DAEMON_PATH,
+                DAEMON_IFACE,
+                'Quit',
+                null,
+                null,
+                Gio.DBusCallFlags.NONE,
+                -1,
+                null
+            );
+        }).catch(() => {
+            // Sin daemon no hay proceso que cerrar.
         });
     }
 

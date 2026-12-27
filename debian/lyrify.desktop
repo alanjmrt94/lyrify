@@ -7,3 +7,12 @@ Icon=lyrify
 Terminal=false
 Categories=AudioVideo;Player;
 StartupNotify=false
+Actions=Settings;Quit;
+
+[Desktop Action Settings]
+Name=Settings
+Exec=lyrify --settings
+
+[Desktop Action Quit]
+Name=Salir
+Exec=lyrify --quit

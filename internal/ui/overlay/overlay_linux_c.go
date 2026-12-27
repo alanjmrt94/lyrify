@@ -1554,6 +1554,19 @@ static void lyrify_open_settings(GtkButton *b, gpointer data) {
 	}
 }
 
+static gboolean lyrify_idle_open_settings(gpointer data) {
+	(void)data;
+	if (lyrify_window != NULL && !gtk_widget_get_visible(lyrify_window)) {
+		lyrify_overlay_show_win();
+	}
+	lyrify_open_settings(NULL, NULL);
+	return G_SOURCE_REMOVE;
+}
+
+void lyrify_overlay_open_settings(void) {
+	g_idle_add(lyrify_idle_open_settings, NULL);
+}
+
 void lyrify_overlay_set_os_ui_lang(int os_lang) {
 	lyrify_ui_os = (os_lang == 0) ? 0 : 1;
 	lyrify_resolve_ui_lang();

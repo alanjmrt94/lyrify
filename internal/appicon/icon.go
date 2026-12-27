@@ -7,8 +7,17 @@ import (
 	"path/filepath"
 )
 
-//go:embed tray.png icon.png
+//go:embed tray.png icon.png icon.ico
 var files embed.FS
+
+// ICOBytes returns the Windows .ico embedded in the binary.
+func ICOBytes() []byte {
+	b, err := files.ReadFile("icon.ico")
+	if err != nil {
+		return nil
+	}
+	return b
+}
 
 // EnsureUserIcons writes bundled icons under ~/.local/share/lyrify/icons.
 func EnsureUserIcons() (trayPath string, err error) {

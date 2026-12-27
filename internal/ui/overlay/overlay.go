@@ -16,6 +16,8 @@ type Options struct {
 	ShowControls bool
 	// LyricsLanguage overrides config when non-empty (original|es).
 	LyricsLanguage string
+	// OpenSettings opens the overlay settings dialog after startup.
+	OpenSettings bool
 }
 
 // Run starts the always-on-top floating lyrics overlay.

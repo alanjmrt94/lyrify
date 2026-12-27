@@ -36,5 +36,5 @@ frontend/           UI Wails
 
 - Overlay Linux: GTK3 (`--overlay`, default).
 - Ventana dedicada: Wails (`--window`); ver [`docs/window.md`](./window.md).
-- CLI: terminal, ideal para desarrollo y usuarios avanzados en Ubuntu.
+- CLI: terminal, ideal para desarrollo y usuarios avanzados en Ubuntu. En Windows el `.exe` por defecto usa CLI + icono de bandeja (**Opciones** / **Salir**).
 - Extensión GNOME (opcional): `extensions/gnome/lyrify@alanjmrt94.github.io/`, Shell **45–51**. La app muestra las letras; la extensión refuerza always-on-top en Wayland, abre Lyrify con Spotify y habla con el daemon.

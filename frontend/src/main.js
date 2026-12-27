@@ -589,6 +589,9 @@
       runtime.EventsOn("frame", function (data) {
         applyFrame(data);
       });
+      runtime.EventsOn("open-settings", function () {
+        openSettings();
+      });
     }
 
     bindControls(app);

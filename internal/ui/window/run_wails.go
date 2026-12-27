@@ -3,14 +3,18 @@
 package window
 
 import (
+	"context"
+
 	"github.com/alanjmrt94/lyrify/frontend"
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
+	"github.com/alanjmrt94/lyrify/internal/ui/wintray"
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
 	"github.com/wailsapp/wails/v2/pkg/options/linux"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
 // Run starts the dedicated Wails window.
@@ -28,8 +32,23 @@ func Run(client spotify.Client, provider lyrics.Provider, opts Options) error {
 		AssetServer: &assetserver.Options{
 			Assets: frontend.Assets,
 		},
-		OnStartup: app.startup,
-		OnDomReady: app.domReady,
+		OnStartup: func(ctx context.Context) {
+			app.startup(ctx)
+			wintray.SetWindowOptions(func() {
+				runtime.WindowShow(ctx)
+				runtime.EventsEmit(ctx, "open-settings", nil)
+			})
+		},
+		OnShutdown: func(ctx context.Context) {
+			_ = ctx
+			wintray.SetWindowOptions(nil)
+		},
+		OnDomReady: func(ctx context.Context) {
+			app.domReady(ctx)
+			if opts.OpenSettings {
+				runtime.EventsEmit(ctx, "open-settings", nil)
+			}
+		},
 		Bind:       []interface{}{app},
 		Windows: &windows.Options{
 			WebviewIsTransparent: true,

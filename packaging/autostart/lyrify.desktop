@@ -8,3 +8,12 @@ Terminal=false
 Categories=AudioVideo;Player;
 X-GNOME-Autostart-enabled=true
 StartupNotify=false
+Actions=Settings;Quit;
+
+[Desktop Action Settings]
+Name=Settings
+Exec=lyrify --settings
+
+[Desktop Action Quit]
+Name=Salir
+Exec=lyrify --quit

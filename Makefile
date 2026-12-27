@@ -1,11 +1,12 @@
 APP=lyrify
 CMD=./cmd/lyrify
 
-# Tray backend: newest available on this machine (Ubuntu 20–26).
+# Tray backend: GNOME AppIndicators lee com.canonical.dbusmenu.
+# ayatana3 (GtkMenu) lo exporta; glib (GMenu) no, y el clic derecho no abre nada.
 # Override: make build TRAY=glib|ayatana3|legacy|none
 TRAY ?= $(shell \
-	if pkg-config --exists ayatana-appindicator-glib 2>/dev/null; then echo glib; \
-	elif pkg-config --exists ayatana-appindicator3-0.1 2>/dev/null; then echo ayatana3; \
+	if pkg-config --exists ayatana-appindicator3-0.1 2>/dev/null; then echo ayatana3; \
+	elif pkg-config --exists ayatana-appindicator-glib 2>/dev/null; then echo glib; \
 	elif pkg-config --exists appindicator3-0.1 2>/dev/null; then echo legacy; \
 	else echo none; fi)
 

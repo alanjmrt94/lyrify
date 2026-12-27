@@ -8,6 +8,7 @@ Build-Depends:
  pkg-config,
  libgtk-3-dev,
  libx11-dev,
+ libayatana-appindicator3-dev,
  libayatana-appindicator-glib-dev,
  libwebkit2gtk-4.1-dev
 Standards-Version: 4.7.0

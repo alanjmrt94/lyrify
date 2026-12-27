@@ -4,6 +4,17 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.10.1] — 2026-12-27
+
+Versión: **+2 minor** (menú de icono en Linux/GNOME y bandeja Windows) y **+1 patch** (el menú de GNOME no se veía con el backend glib). Base: 0.8.19.
+
+### Añadido
+- Clic derecho en el icono de la app (bandeja o dock) y en el icono de la extensión GNOME: menú con **Settings** y **Salir**. Settings abre el mismo diálogo del engranaje del overlay.
+- Windows: icono en la bandeja del sistema; clic derecho abre **Settings** y **Salir**.
+
+### Corregido
+- Bandeja en GNOME: se usa Ayatana AppIndicator3 (`dbusmenu`) para que el menú del icono se vea. El backend glib exporta `org.gtk.Menus` y AppIndicators no lo muestra.
+
 ## [0.8.19] — 2026-12-27
 
 Versión: **+3 patch** (correcciones). Base: 0.8.16.
@@ -164,6 +175,7 @@ Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correccio
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.10.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.1
 [0.8.19]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.19
 [0.8.16]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.16
 [0.7.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.7.0

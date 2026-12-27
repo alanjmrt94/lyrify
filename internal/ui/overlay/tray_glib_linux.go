@@ -72,11 +72,9 @@ void lyrify_setup_tray(void) {
 
 	GMenu *menu = g_menu_new();
 	GSimpleActionGroup *actions = g_simple_action_group_new();
-	lyrify_tray_add_action(actions, "show", 0);
-	lyrify_tray_add_action(actions, "hide", 1);
+	lyrify_tray_add_action(actions, "options", 3);
 	lyrify_tray_add_action(actions, "quit", 2);
-	g_menu_append(menu, "Mostrar letras", "indicator.show");
-	g_menu_append(menu, "Ocultar", "indicator.hide");
+	g_menu_append(menu, "Settings", "indicator.options");
 	GMenu *quit_section = g_menu_new();
 	g_menu_append(quit_section, "Salir", "indicator.quit");
 	g_menu_append_section(menu, NULL, G_MENU_MODEL(quit_section));

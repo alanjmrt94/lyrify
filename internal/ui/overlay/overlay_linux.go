@@ -106,6 +106,9 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 	logTrayBackend()
 	updateHideToTray(cfg.Overlay.TrayMode)
 	runDepsCheck(cfg)
+	if opts.OpenSettings {
+		openOverlaySettings()
+	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

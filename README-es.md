@@ -67,7 +67,7 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Ventana dedicada Wails (`--window`) — controles, i18n, ajustes, autoajuste
 - [x] `.deb` local — empaquetado listo (`make deb`); PPA después
 - [ ] Web API opcional
-- [x] Publicar v0.8.19 — GitHub Releases, PPA y artefactos de Windows
+- [x] Publicar v0.10.1 — GitHub Releases, PPA y artefactos de Windows
 - [x] Extensión en [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/)
 
 Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
@@ -77,10 +77,10 @@ Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cur
 - Go 1.25+
 - Ubuntu: Spotify de escritorio (para MPRIS) + tools de build habituales
 - Dependencias de build del overlay: GTK3, X11 y una lib de bandeja (auto con `make build`):
-  - Ubuntu **25.10+**: `libayatana-appindicator-glib-dev` (preferido)
-  - Ubuntu **21.04–25.04**: `libayatana-appindicator3-dev`
+  - Ubuntu **21.04+**: `libayatana-appindicator3-dev` (preferido: GNOME lee `dbusmenu`)
   - Ubuntu **20.04**: `libappindicator3-dev`
-  - Forzar: `make build TRAY=glib|ayatana3|legacy|none`
+  - Fallback: `libayatana-appindicator-glib-dev` (`TRAY=glib`; el menú de GNOME no aparece)
+  - Forzar: `make build TRAY=ayatana3|glib|legacy|none`
 - Ventana Wails: `libgtk-3-dev` + `libwebkit2gtk-4.1-dev` (o 4.0) → `make build-window`
 - Web API (opcional, más adelante): app en [Spotify Developer](https://developer.spotify.com/)
 
@@ -126,6 +126,7 @@ Lyrify **detecta** la sesión (`wayland` / `x11`) y elige el backend solo; **ign
 
 - Por defecto solo se ve la **letra** (engranaje y cerrar compactos).
 - Click en el engranaje → menú: opacidad letra/fondo (vinculables), colores, tamaño de letra, título, tamaño del recuadro, idioma de letra (original / español).
+- Clic derecho en el icono de la bandeja o del dock: **Opciones** y **Salir**. En Windows el mismo menú está en el icono del área de notificación.
 - Título + controles: nunca / al hover / siempre (también `--controls`).
 - Config guardada en `~/.config/lyrify/config.json`.
 - Tamaño **auto**: pegado al borde izquierdo → crece/encoge por la derecha; pegado al derecho → por la izquierda; en cualquier otra posición → reajuste centrado.
@@ -191,8 +192,8 @@ make tidy && make test && make build
 
 1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
 2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
-3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.8.19-1_amd64.deb`  
-4. Publicar v0.8.19 — GitHub Releases y PPA; extensión en [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
+3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.10.1-1_amd64.deb`  
+4. Publicar v0.10.1 — GitHub Releases y PPA; extensión en [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
 5. Web API opcional, unificación Wails, smoke en PC Windows real  
 
 ## Contribuidores

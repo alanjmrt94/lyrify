@@ -50,6 +50,10 @@ signtool sign /fd SHA256 /a /tr http://timestamp.digicert.com \
 
 Sin certificado el `.exe` funciona; SmartScreen puede avisar en PCs ajenas.
 
+## Bandeja
+
+Al ejecutar `lyrify.exe` aparece un icono en el área de notificación. Clic derecho: **Opciones** y **Salir**.
+
 ## SMTC
 
 Cliente WinRT sin CGo (`smtc_windows.go` + `smtc_winrt_windows.go`):
