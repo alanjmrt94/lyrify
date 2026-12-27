@@ -1,3 +1,10 @@
+lyrify (0.8.16-1) resolute; urgency=medium
+
+  * Lyrify 0.8.16: lyrify-window en el .deb; correcciones de overlay, MPRIS, SMTC, LRCLIB y GNOME.
+  * Publicación: GitHub Releases y PPA ubuntu-tools. Extensión e.g.o a cargo del autor.
+
+ -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 16:45:00 -0300
+
 lyrify (0.7.0-1) resolute; urgency=medium
 
   * Lyrify 0.7.0: idioma de interfaz auto, caché de letras, señales MPRIS e icono de bandeja.

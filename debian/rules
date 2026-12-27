@@ -19,12 +19,14 @@ override_dh_auto_configure:
 
 override_dh_auto_build:
 	$(MAKE) build
+	$(MAKE) build-window
 
 override_dh_auto_test:
 	$(MAKE) test
 
 override_dh_auto_install:
 	install -D -m 755 bin/lyrify debian/lyrify/usr/bin/lyrify
+	install -D -m 755 bin/lyrify-window debian/lyrify/usr/bin/lyrify-window
 	install -D -m 644 debian/lyrify.desktop debian/lyrify/usr/share/applications/lyrify.desktop
 	install -D -m 644 LICENSE debian/lyrify/usr/share/doc/lyrify/LICENSE
 	set -e; for size in 16 32 48 64 128 256 512; do \
@@ -33,7 +35,7 @@ override_dh_auto_install:
 	done
 
 override_dh_auto_clean:
-	rm -f bin/lyrify
+	rm -f bin/lyrify bin/lyrify-window
 	dh_auto_clean
 
 # dwz no aplica bien a binarios Go.

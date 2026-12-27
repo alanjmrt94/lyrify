@@ -15,6 +15,18 @@ License: PolyForm-Noncommercial-1.0.0
  On Debian systems, the complete text of the PolyForm Noncommercial
  License 1.0.0 is reproduced in /usr/share/doc/lyrify/LICENSE.
 
+Files: extensions/gnome/*
+       extensions/gnome/*/*
+Copyright: 2026 alanjmrt94 <alanjamrtinez94@gmail.com>
+License: GPL-2+
+ This GNOME Shell extension is free software; you can redistribute it
+ and/or modify it under the terms of the GNU General Public License as
+ published by the Free Software Foundation; either version 2 of the
+ License, or (at your option) any later version.
+ .
+ On Debian systems, the complete text of the GNU General Public License
+ version 2 is reproduced in /usr/share/common-licenses/GPL-2.
+
 Files: assets/*
 Copyright: 2026 alanjmrt94 <alanjamrtinez94@gmail.com>
            Ideas and art: Laura Vedda

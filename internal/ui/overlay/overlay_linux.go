@@ -39,6 +39,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"syscall"
 	"unsafe"
 
 	"github.com/alanjmrt94/lyrify/internal/appicon"
@@ -106,7 +107,7 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 	updateHideToTray(cfg.Overlay.TrayMode)
 	runDepsCheck(cfg)
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	if client.Name() == "stub" {

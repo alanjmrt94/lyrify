@@ -917,6 +917,25 @@ func (v *IGlobalSystemMediaTransportControlsSessionTimelineProperties) GetEndTim
 	return v.getTimeSpan(v.VTable().GetEndTime)
 }
 
+func (v *IGlobalSystemMediaTransportControlsSessionTimelineProperties) GetLastUpdatedTime() (time.Time, error) {
+	var ticks int64
+	hr, _, _ := syscall.SyscallN(
+		v.VTable().GetLastUpdatedTime,
+		uintptr(unsafe.Pointer(v)),
+		uintptr(unsafe.Pointer(&ticks)),
+	)
+	if hr != 0 {
+		return time.Time{}, ole.NewError(hr)
+	}
+	if ticks <= 0 {
+		return time.Time{}, nil
+	}
+	// WinRT DateTime: intervalos de 100 ns desde 1601-01-01 UTC.
+	const epochDiff = 116444736000000000
+	nsec := (ticks - epochDiff) * 100
+	return time.Unix(0, nsec).UTC(), nil
+}
+
 type IGlobalSystemMediaTransportControlsSessionPlaybackInfo struct {
 	ole.IInspectable
 }
@@ -996,11 +1015,13 @@ func requestSessionManager() (*IGlobalSystemMediaTransportControlsSessionManager
 	if err != nil {
 		return nil, err
 	}
+	defer ins.Release()
 	statics := (*IGlobalSystemMediaTransportControlsSessionManagerStatics)(unsafe.Pointer(ins))
 	op, err := statics.RequestAsync()
 	if err != nil {
 		return nil, err
 	}
+	defer op.Release()
 	return op.WaitResult("10F0074E-923D-5510-8F4A-DDE37754CA0E")
 }
 
@@ -1018,12 +1039,13 @@ func findSpotifySession(manager *IGlobalSystemMediaTransportControlsSessionManag
 				s := (*IGlobalSystemMediaTransportControlsSession)(p)
 				id, err := s.GetSourceAppUserModelId()
 				if err != nil {
+					s.Release()
 					continue
 				}
 				if isSpotifyAppID(id) {
-					s.AddRef()
 					return s, nil
 				}
+				s.Release()
 			}
 		}
 	}
@@ -1045,6 +1067,7 @@ func smtcReadPlayback() (*PlaybackState, error) {
 	if err != nil {
 		return nil, fmt.Errorf("smtc: %w", wrapHRESULT(err))
 	}
+	defer manager.Release()
 	session, err := findSpotifySession(manager)
 	if err != nil {
 		return nil, wrapHRESULT(err)
@@ -1055,10 +1078,12 @@ func smtcReadPlayback() (*PlaybackState, error) {
 	if err != nil {
 		return nil, fmt.Errorf("smtc: metadata: %w", wrapHRESULT(err))
 	}
+	defer propsOp.Release()
 	props, err := propsOp.WaitResult("84593A3D-951A-55B6-8353-5205E577797B")
 	if err != nil {
 		return nil, fmt.Errorf("smtc: metadata: %w", wrapHRESULT(err))
 	}
+	defer props.Release()
 
 	title, _ := props.GetTitle()
 	artist, _ := props.GetArtist()
@@ -1071,14 +1096,21 @@ func smtcReadPlayback() (*PlaybackState, error) {
 	if err != nil {
 		return nil, fmt.Errorf("smtc: timeline: %w", wrapHRESULT(err))
 	}
+	defer timeline.Release()
 	pos, _ := timeline.GetPosition()
 	end, _ := timeline.GetEndTime()
+	updated, _ := timeline.GetLastUpdatedTime()
 
 	info, err := session.GetPlaybackInfo()
 	if err != nil {
 		return nil, fmt.Errorf("smtc: playback: %w", wrapHRESULT(err))
 	}
+	defer info.Release()
 	status, _ := info.GetPlaybackStatus()
+
+	playing := status == smtcStatusPlaying
+	durationMs := int(end / time.Millisecond)
+	progressMs := interpolateProgressMs(int(pos/time.Millisecond), updated, time.Now(), playing, durationMs)
 
 	trackID := "smtc:" + artist + "|" + title
 	return &PlaybackState{
@@ -1086,9 +1118,9 @@ func smtcReadPlayback() (*PlaybackState, error) {
 		Title:      title,
 		Artist:     artist,
 		Album:      album,
-		DurationMs: int(end / time.Millisecond),
-		ProgressMs: int(pos / time.Millisecond),
-		IsPlaying:  status == smtcStatusPlaying,
+		DurationMs: durationMs,
+		ProgressMs: progressMs,
+		IsPlaying:  playing,
 	}, nil
 }
 
@@ -1097,6 +1129,7 @@ func smtcControl(action string) error {
 	if err != nil {
 		return fmt.Errorf("smtc: %w", wrapHRESULT(err))
 	}
+	defer manager.Release()
 	session, err := findSpotifySession(manager)
 	if err != nil {
 		return wrapHRESULT(err)

@@ -26,3 +26,9 @@ Detalle de empaquetado: [`packaging/README.md`](../packaging/README.md) (script 
 Al arrancar, si faltan piezas no críticas se muestra un aviso (se puede ocultar). Lo crítico (GTK) se reporta siempre en la pestaña Sistema.
 
 Idioma de interfaz: `auto` (locale del SO; si no es español ni inglés → inglés), `es` o `en`. Default de fábrica: `auto`.
+
+## Extensión GNOME (opcional)
+
+Companion: [`extensions/gnome/lyrify@alanjmrt94.github.io`](../extensions/gnome/lyrify@alanjmrt94.github.io/). Compatible con **GNOME Shell 45, 46, 47, 48, 49, 50 y 51**. No carga en GNOME 44 o anterior (hace falta ESM). En esta máquina se probó Shell **50.1**.
+
+En Wayland, GNOME no lista una UUID nueva hasta **cerrar sesión**. La extensión pide el binario `lyrify` en `~/.local/bin` o `/usr/bin`.

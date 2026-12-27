@@ -127,24 +127,32 @@ func (p *LRCLIBProvider) searchBest(ctx context.Context, q Query) (*lrclibRecord
 	}
 
 	want := durationSeconds(q.DurationMs)
-	best := &records[0]
-	bestScore := durationScore(want, best.Duration)
-	for i := 1; i < len(records); i++ {
-		score := durationScore(want, records[i].Duration)
-		if score < bestScore {
-			best = &records[i]
-			bestScore = score
-		}
-	}
-	// Prefer records that actually have lyrics text.
-	if !hasLyricsText(best) {
-		for i := range records {
-			if hasLyricsText(&records[i]) {
-				return &records[i], nil
-			}
-		}
+	best := pickSearchRecord(records, want)
+	if best == nil {
+		return nil, ErrNotFound
 	}
 	return best, nil
+}
+
+func pickSearchRecord(records []lrclibRecord, wantSec int) *lrclibRecord {
+	if len(records) == 0 {
+		return nil
+	}
+	best := &records[0]
+	bestScore := durationScore(wantSec, best.Duration)
+	bestHas := hasLyricsText(best)
+	for i := 1; i < len(records); i++ {
+		rec := &records[i]
+		has := hasLyricsText(rec)
+		score := durationScore(wantSec, rec.Duration)
+		switch {
+		case has && !bestHas:
+			best, bestScore, bestHas = rec, score, true
+		case has == bestHas && score < bestScore:
+			best, bestScore = rec, score
+		}
+	}
+	return best
 }
 
 func (p *LRCLIBProvider) doJSON(ctx context.Context, rawURL string, dest any) (int, error) {
@@ -242,9 +250,6 @@ func durationSeconds(ms int) int {
 	sec := ms / 1000
 	if sec < 1 {
 		return 1
-	}
-	if sec > 3600 {
-		return 3600
 	}
 	return sec
 }

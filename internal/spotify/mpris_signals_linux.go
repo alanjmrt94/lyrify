@@ -14,12 +14,23 @@ func (c *mprisClient) ensureWatch() {
 	if c == nil {
 		return
 	}
-	c.watchOnce.Do(func() {
-		go c.watchPlayerSignals()
-	})
+	c.mu.Lock()
+	if c.watching {
+		c.mu.Unlock()
+		return
+	}
+	c.watching = true
+	c.mu.Unlock()
+	go c.watchPlayerSignals()
 }
 
 func (c *mprisClient) watchPlayerSignals() {
+	defer func() {
+		c.mu.Lock()
+		c.watching = false
+		c.mu.Unlock()
+	}()
+
 	conn, err := dbus.ConnectSessionBus()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "lyrify: mpris signals: bus: %v\n", err)

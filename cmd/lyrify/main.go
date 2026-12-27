@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
@@ -55,8 +56,23 @@ func main() {
 			fatal(err)
 		}
 	case *modeOverlay:
-		fallthrough
+		if err := overlay.Run(client, provider, overlay.Options{
+			ShowControls:   *showControls,
+			LyricsLanguage: lang,
+		}); err != nil {
+			if errors.Is(err, overlay.ErrAlreadyRunning) {
+				return
+			}
+			fatal(err)
+		}
 	default:
+		// Windows: el overlay GTK no está; el .exe publicado usa CLI/SMTC.
+		if runtime.GOOS == "windows" {
+			if err := cli.RunWithOptions(client, provider, cli.Options{LyricsLanguage: lang}); err != nil {
+				fatal(err)
+			}
+			return
+		}
 		if err := overlay.Run(client, provider, overlay.Options{
 			ShowControls:   *showControls,
 			LyricsLanguage: lang,

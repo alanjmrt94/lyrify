@@ -4,6 +4,35 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.16] — 2026-12-27
+
+Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correcciones). Base: 0.7.0.
+
+### Añadido
+- El paquete Debian instala también `lyrify-window` (modo ventana Wails).
+
+### Corregido
+- El overlay y el CLI siguen vivos si LRCLIB o MPRIS fallan de forma transitoria (antes un error de red cerraba la app).
+- Si no hay letras, el motor ya no borra el mensaje de error (la UI no queda en `—` sin explicación).
+- La ventana Wails muestra letras no sincronizadas.
+- El CLI imprime el bloque estático completo.
+- En Windows, `lyrify.exe` sin flags abre el CLI/SMTC (el overlay GTK sigue siendo solo Linux).
+- SMTC: se liberan las sesiones COM en cada poll.
+- SMTC: la posición se interpola con `LastUpdatedTime`.
+- MPRIS: cada ~1 s se relee metadata, no solo `Position`.
+- MPRIS: si fallan las señales D-Bus se reintenta el watcher.
+- LRCLIB: el fallback de búsqueda elige por duración entre resultados con letra.
+- LRCLIB: ya no recorta a 3600 s los temas de más de una hora.
+- `config.json` se guarda de forma atómica.
+- SIGTERM cierra overlay y CLI.
+- User-Agent de traducción usa la versión actual.
+- La extensión GNOME lanza `~/.local/bin/lyrify` o `/usr/bin/lyrify` con `--overlay`.
+- Extensión GNOME: `disable()` desconecta también las señales `unmanaged` de las ventanas.
+
+### Cambiado
+- Extensión GNOME: UUID `lyrify@alanjmrt94.github.io`, licencia **GPL-2.0-or-later**, metadata lista para extensions.gnome.org y zip sin `README.md`.
+- Docs y planes: GNOME Shell **45–51**. El zip de e.g.o lo sube el autor a mano.
+
 ## [0.7.0] — 2026-12-27
 
 ### Añadido
@@ -123,6 +152,7 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.8.16]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.16
 [0.7.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.7.0
 [0.6.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.1
 [0.6.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.0

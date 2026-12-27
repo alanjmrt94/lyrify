@@ -1,0 +1,7 @@
+{
+  "uuid": "lyrify@alanjmrt94.github.io",
+  "name": "Lyrify",
+  "description": "Integra Lyrify con GNOME: mantiene el overlay siempre encima (Wayland) y lo muestra al abrir Spotify. Requiere el binario lyrify instalado (~/.local/bin o /usr/bin).",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "url": "https://github.com/alanjmrt94/lyrify"
+}

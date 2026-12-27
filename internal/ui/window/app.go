@@ -182,6 +182,8 @@ func (a *App) frameToDTO(frame lyrsync.Frame) FrameDTO {
 		dto.Lyric = frame.ActiveLine
 	} else if frame.LyricsErr != "" {
 		dto.Lyric = frame.LyricsErr
+	} else if frame.Lyrics != nil && !frame.Lyrics.Synced && len(frame.Lyrics.Lines) > 0 {
+		dto.Lyric = frame.Lyrics.Lines[0].Text
 	}
 	return dto
 }

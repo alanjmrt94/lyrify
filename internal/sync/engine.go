@@ -157,10 +157,11 @@ func (e *Engine) Run(ctx context.Context, out chan<- Frame) error {
 		case <-ticker.C:
 			state, err := e.Spotify.CurrentPlayback(ctx)
 			if err != nil {
-				if errors.Is(err, spotify.ErrUnavailable) {
-					continue
+				if ctx.Err() != nil {
+					return ctx.Err()
 				}
-				return err
+				// Spotify cerrado u error transitorio de MPRIS/SMTC: no tumbar la UI.
+				continue
 			}
 			if state == nil {
 				continue
@@ -181,12 +182,12 @@ func (e *Engine) Run(ctx context.Context, out chan<- Frame) error {
 				lyricsErr = ""
 				e.clearReady()
 				if err != nil {
+					original = nil
+					display = nil
 					if errors.Is(err, lyrics.ErrNotFound) {
-						original = nil
-						display = nil
 						lyricsErr = "sin letras para este tema"
 					} else {
-						return err
+						lyricsErr = "no se pudieron cargar las letras"
 					}
 				} else {
 					original = song
@@ -199,7 +200,11 @@ func (e *Engine) Run(ctx context.Context, out chan<- Frame) error {
 
 			if needLang {
 				lastLang = lang
-				display, lyricsErr = e.resolveDisplay(ctx, original, lang, state.TrackID)
+				if original == nil {
+					display = nil
+				} else {
+					display, lyricsErr = e.resolveDisplay(ctx, original, lang, state.TrackID)
+				}
 			} else if lang != translate.LangOriginal {
 				if song, errMsg, ok := e.takeReady(state.TrackID); ok {
 					if song != nil {

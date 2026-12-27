@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"syscall"
 
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
 	"github.com/alanjmrt94/lyrify/internal/spotify"
@@ -32,7 +33,7 @@ func RunWithOptions(client spotify.Client, provider lyrics.Provider, opts Option
 		provider = lyrics.StubProvider{}
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	engine := sync.NewEngine(client, provider)
@@ -76,16 +77,8 @@ func RunWithOptions(client spotify.Client, provider lyrics.Provider, opts Option
 				}
 				fmt.Printf("  letras %s vía %s (%d líneas)\n", kind, frame.Lyrics.Source, len(frame.Lyrics.Lines))
 				if !frame.Lyrics.Synced {
-					// Show a short preview for unsynced lyrics.
-					max := 4
-					if len(frame.Lyrics.Lines) < max {
-						max = len(frame.Lyrics.Lines)
-					}
-					for i := 0; i < max; i++ {
-						fmt.Printf("  · %s\n", frame.Lyrics.Lines[i].Text)
-					}
-					if len(frame.Lyrics.Lines) > max {
-						fmt.Printf("  · …\n")
+					for _, line := range frame.Lyrics.Lines {
+						fmt.Printf("  · %s\n", line.Text)
 					}
 				}
 			}

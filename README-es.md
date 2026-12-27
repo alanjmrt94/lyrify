@@ -58,12 +58,13 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Cliente MPRIS real (Ubuntu) — lee tema/posición del Spotify de escritorio
 - [x] Letras reales vía **LRCLIB** (sin extensión Spicetify)
 - [x] Overlay always-on-top en Linux (GTK)
-- [-] Daemon/tray + D-Bus + extensión GNOME Shell — smoke local Ubuntu hecho; Shell carga una extensión nueva tras cerrar sesión; e.g.o después de un release explícito
+- [-] Daemon/tray + D-Bus + extensión GNOME Shell — smoke local Ubuntu hecho; compatible con GNOME Shell **45–51**; Shell carga una UUID nueva tras cerrar sesión; e.g.o pendiente
 - [-] Cliente SMTC (Windows) — WinRT listo; smoke Wine: exe/CLI/ZIP/NSIS OK, SMTC no está en Wine; PC Windows real más adelante
 - [x] Ventana dedicada Wails (`--window`) — controles, i18n, ajustes, autoajuste
 - [x] `.deb` local — empaquetado listo (`make deb`); PPA después
 - [ ] Web API opcional
-- [x] Publicar v0.7.0 — GitHub Releases, PPA y artefactos de Windows
+- [x] Publicar v0.8.16 — GitHub Releases, PPA y artefactos de Windows
+- [ ] extensions.gnome.org — zip local listo; lo sube el autor
 
 Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
 
@@ -117,7 +118,7 @@ En Linux el overlay imita el **Picture-in-Picture / top-view de Firefox**: venta
 
 Lyrify **detecta** la sesión (`wayland` / `x11`) y elige el backend solo; **ignora** un `GDK_BACKEND` heredado (Cursor/VS Code lo fijan a `wayland` y rompen el apilado). Overrides: `LYRIFY_GDK_BACKEND=x11|wayland`, `LYRIFY_WAYLAND=1`, `LYRIFY_X11=1`. Detalle técnico: [`.cursor/docs/overlay-linux.md`](.cursor/docs/overlay-linux.md).
 
-**Daemon + tray:** al cerrar el overlay con Spotify abierto va al **área de estado**; sin Spotify, sale. Se muestra al abrir Spotify (MPRIS). D-Bus: `org.lyrify.Daemon`. Extensión GNOME companion (always-on-top en Wayland; el icono queda en la bandeja): [`extensions/gnome/lyrify@lyrify`](extensions/gnome/lyrify@lyrify/).
+**Daemon + tray:** al cerrar el overlay con Spotify abierto va al **área de estado**; sin Spotify, sale. Se muestra al abrir Spotify (MPRIS). D-Bus: `org.lyrify.Daemon`. Extensión GNOME companion (always-on-top en Wayland; el icono queda en la bandeja): [`extensions/gnome/lyrify@alanjmrt94.github.io`](extensions/gnome/lyrify@alanjmrt94.github.io/).
 
 - Por defecto solo se ve la **letra** (engranaje y cerrar compactos).
 - Click en el engranaje → menú: opacidad letra/fondo (vinculables), colores, tamaño de letra, título, tamaño del recuadro, idioma de letra (original / español).
@@ -128,9 +129,14 @@ Lyrify **detecta** la sesión (`wayland` / `x11`) y elige el backend solo; **ign
 
 ### Extensión GNOME (opcional)
 
+Compatible con **GNOME Shell 45–51**. UUID: `lyrify@alanjmrt94.github.io`. Licencia GPL-2.0-or-later.
+
 ```bash
-cp -a extensions/gnome/lyrify@lyrify ~/.local/share/gnome-shell/extensions/
-gnome-extensions enable lyrify@lyrify
+UUID=lyrify@alanjmrt94.github.io
+mkdir -p ~/.local/share/gnome-shell/extensions/$UUID
+cp -a extensions/gnome/$UUID/{metadata.json,extension.js,icon.png,LICENSE} \
+  ~/.local/share/gnome-shell/extensions/$UUID/
+gnome-extensions enable $UUID
 # En Wayland: cerrar sesión la primera vez
 make pack-gnome-ext   # zip para extensions.gnome.org
 ```
@@ -170,8 +176,8 @@ make tidy && make test && make build
 
 1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
 2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
-3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.7.0-1_amd64.deb`  
-4. Publicar v0.7.0 — GitHub Releases, PPA y Windows  
+3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.8.16-1_amd64.deb`  
+4. Publicar v0.8.16 — GitHub Releases y PPA; e.g.o lo sube el autor  
 5. Web API opcional, unificación Wails, smoke en PC Windows real  
 
 ## Contribuidores
@@ -180,6 +186,10 @@ make tidy && make test && make build
 
 ## Licencia
 
-[PolyForm Noncommercial 1.0.0](LICENSE) — podés usar, compilar, modificar y
-compartir con fines **no comerciales**, siempre incluyendo al autor original.
-**No se permite vender** este software ni obras derivadas con fines comerciales.
+La app se distribuye bajo [PolyForm Noncommercial 1.0.0](LICENSE): podés usar,
+compilar, modificar y compartir con fines **no comerciales**, siempre incluyendo
+al autor original. **No se permite vender** este software ni obras derivadas
+con fines comerciales.
+
+La extensión de GNOME Shell (`extensions/gnome/`) va bajo
+**GPL-2.0-or-later**, para ser compatible con GNOME Shell y extensions.gnome.org.

@@ -1,6 +1,7 @@
 package config
 
 import (
+	"os"
 	"runtime"
 	"testing"
 
@@ -77,5 +78,29 @@ func TestDefaultUILanguageFromOS(t *testing.T) {
 	}
 	if got != "en" && got != "es" {
 		t.Fatalf("fallback want es|en, got %s", got)
+	}
+}
+
+func TestSaveAtomicRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", dir)
+	cfg := Default()
+	cfg.Overlay.FontSize = 30
+	if err := Save(cfg); err != nil {
+		t.Fatal(err)
+	}
+	path, err := Path()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(path + ".tmp"); !os.IsNotExist(err) {
+		t.Fatalf("tmp leftover: %v", err)
+	}
+	got, err := Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Overlay.FontSize != 30 {
+		t.Fatalf("fontSize=%d", got.Overlay.FontSize)
 	}
 }

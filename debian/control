@@ -7,7 +7,8 @@ Build-Depends:
  pkg-config,
  libgtk-3-dev,
  libx11-dev,
- libayatana-appindicator-glib-dev
+ libayatana-appindicator-glib-dev,
+ libwebkit2gtk-4.1-dev
 Standards-Version: 4.7.0
 Homepage: https://github.com/alanjmrt94/lyrify
 Rules-Requires-Root: no
@@ -21,3 +22,4 @@ Recommends: spotify-client
 Description: Letras de Spotify en tiempo real
  Lyrify lee el tema y la posición del cliente de escritorio de Spotify
  (MPRIS en Linux) y muestra la letra sincronizada en un overlay GTK.
+ Incluye también lyrify-window (modo ventana).

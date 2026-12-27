@@ -72,7 +72,7 @@ build-window:
 	go build -tags '$(WAILS_TAGS)' -o bin/$(APP)-window $(CMD)
 
 pack-gnome-ext:
-	cd extensions/gnome/lyrify@lyrify && gnome-extensions pack --force
+	bash scripts/pack_gnome_ext.sh
 
 # Default: overlay always-on-top (solo letra; hover = tema + controles)
 run run-overlay:

@@ -5,7 +5,7 @@
 | **Windows** | Setup **NSIS** + ZIP portable | Smoke de `.exe`/ZIP con **Wine** | Firma Authenticode; PC Windows real |
 | **Ubuntu** | Script de instalación de usuario | **`.deb` local** (`make deb`) | PPA [`ubuntu-tools`](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) |
 
-Cierre acordado: [`.cursor/plans/10-cierre-local.md`](../.cursor/plans/10-cierre-local.md). La publicación de v0.7.0 incluye remoto, PPA y Releases.
+Cierre acordado: [`.cursor/plans/10-cierre-local.md`](../.cursor/plans/10-cierre-local.md). v0.8.16 se publica en GitHub Releases y en el PPA. El zip de extensions.gnome.org queda compilado para que lo suba el autor. La extensión GNOME declara Shell 45–51.
 
 ## Windows
 
@@ -38,17 +38,17 @@ Archivos en [`debian/`](../debian/) (raíz del repo). Build:
 
 ```bash
 make deb
-# → dist/deb/lyrify_0.7.0-1_amd64.deb
+# → dist/deb/lyrify_0.8.16-1_amd64.deb
 ```
 
 Instalar en el sistema (pide root):
 
 ```bash
-sudo apt install ./dist/deb/lyrify_0.7.0-1_amd64.deb
+sudo apt install ./dist/deb/lyrify_0.8.16-1_amd64.deb
 ```
 
 Si el home es `750`, `apt` puede avisar `_apt` / `Permission denied`. Copiá el `.deb` a `/tmp` e instalá desde ahí. Detalle en [`debian/README.md`](debian/README.md).
 
 Detalle: [`packaging/debian/README.md`](debian/README.md).
 
-Launchpad (`dput` a `ppa:alanjmrt94/ubuntu-tools`) y GitHub Releases: canal de publicación de v0.7.0. Lyrify no vive en el repo paraguas; el PPA destino es el mismo.
+GitHub Releases y Launchpad (`dput` a `ppa:alanjmrt94/ubuntu-tools`) publican v0.8.16. Lyrify no vive en el repo paraguas; el PPA destino es el mismo. El `.deb` incluye `lyrify` y `lyrify-window`.

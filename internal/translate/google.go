@@ -9,14 +9,23 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/alanjmrt94/lyrify/internal/version"
 )
 
 const (
 	googleTranslateURL = "https://clients5.google.com/translate_a/t"
-	googleUA           = "Lyrify/0.1 (https://github.com/alanjmrt94/lyrify)"
 	// Keep each GET well under typical URL limits.
 	maxBatchRunes = 1400
 )
+
+func googleUA() string {
+	v := version.Version
+	if v == "" {
+		v = "dev"
+	}
+	return "Lyrify v" + v + " (" + version.GitHubURL + ")"
+}
 
 // GoogleTranslator uses the public Chrome dictionary translate endpoint (no API key).
 type GoogleTranslator struct {
@@ -108,7 +117,7 @@ func (g *GoogleTranslator) translateBatch(ctx context.Context, texts []string, s
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", googleUA)
+	req.Header.Set("User-Agent", googleUA())
 	req.Header.Set("Accept", "application/json")
 
 	client := g.HTTPClient

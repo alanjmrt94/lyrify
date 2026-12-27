@@ -24,11 +24,11 @@ type mprisClient struct {
 	conn *dbus.Conn
 	obj  dbus.BusObject
 
-	watchOnce sync.Once
 	mu        sync.Mutex
 	raw       mprisRaw
 	haveRaw   bool
 	sampledAt time.Time
+	watching  bool
 }
 
 func (c *mprisClient) Name() string { return "mpris" }
@@ -80,40 +80,17 @@ func (c *mprisClient) CurrentPlayback(ctx context.Context) (*PlaybackState, erro
 		c.mu.Unlock()
 		return state, err
 	}
-	have := c.haveRaw
 	c.mu.Unlock()
 
-	if !have {
-		full, err := c.readFull()
-		if err != nil {
-			return nil, err
-		}
-		c.mu.Lock()
-		c.raw = full
-		c.haveRaw = true
-		c.sampledAt = time.Now()
-		state, err := c.snapshotLocked(c.sampledAt)
-		c.mu.Unlock()
-		return state, err
-	}
-
-	posUs, err := c.readPositionUs()
+	// Cada ~1 s se relee metadata + Position. Las señales D-Bus adelantan seek/pausa,
+	// pero un skip de tema no depende solo de PropertiesChanged.
+	full, err := c.readFull()
 	if err != nil {
 		return nil, err
 	}
 	c.mu.Lock()
-	if !c.haveRaw {
-		c.mu.Unlock()
-		full, err := c.readFull()
-		if err != nil {
-			return nil, err
-		}
-		c.mu.Lock()
-		c.raw = full
-		c.haveRaw = true
-	} else {
-		c.raw.PositionUs = posUs
-	}
+	c.raw = full
+	c.haveRaw = true
 	c.sampledAt = time.Now()
 	state, err := c.snapshotLocked(c.sampledAt)
 	c.mu.Unlock()

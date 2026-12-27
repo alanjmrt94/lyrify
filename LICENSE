@@ -12,6 +12,9 @@ is not permitted.
 Full terms: https://polyformproject.org/licenses/noncommercial/1.0.0
 SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
+The GNOME Shell extension under extensions/gnome/ is licensed separately
+under GPL-2.0-or-later (see extensions/gnome/lyrify@alanjmrt94.github.io/LICENSE).
+
 ---
 
 # PolyForm Noncommercial License 1.0.0

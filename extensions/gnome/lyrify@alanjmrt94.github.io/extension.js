@@ -1,5 +1,19 @@
 /*
- * Lyrify — GNOME Shell extension
+ * Lyrify — extensión de GNOME Shell
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ *
+ * Copyright (C) 2026 alanjmrt94
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
  * - make_above / stick en ventanas Lyrify (necesario en Wayland)
  * - Al aparecer Spotify MPRIS: Show del daemon o spawn de `lyrify`
  * - El icono y el menú viven en la bandeja de la app (sin indicador propio)
@@ -17,7 +31,7 @@ const SPOTIFY_MPRIS = 'org.mpris.MediaPlayer2.spotify';
 
 export default class LyrifyExtension extends Extension {
     enable() {
-        this._windows = [];
+        this._windows = new Map();
         this._windowCreatedId = global.display.connect(
             'window-created', this._onWindowCreated.bind(this));
 
@@ -45,20 +59,12 @@ export default class LyrifyExtension extends Extension {
             global.display.disconnect(this._windowCreatedId);
             this._windowCreatedId = 0;
         }
-        for (const win of this._windows) {
-            if (win._lyrifyNotifyId) {
-                win.disconnect(win._lyrifyNotifyId);
-                win._lyrifyNotifyId = 0;
-            }
-            if (win._lyrifyManaged) {
-                if (win.above)
-                    win.unmake_above();
-                if (win.on_all_workspaces)
-                    win.unstick();
-                win._lyrifyManaged = false;
-            }
+
+        if (this._windows) {
+            for (const win of [...this._windows.keys()])
+                this._unwatchWindow(win, true);
+            this._windows = null;
         }
-        this._windows = [];
 
         if (this._spotifyWatch) {
             Gio.DBus.session.signal_unsubscribe(this._spotifyWatch);
@@ -72,17 +78,37 @@ export default class LyrifyExtension extends Extension {
     }
 
     _watchWindow(win) {
-        if (!win || win._lyrifyNotifyId)
+        if (!win || !this._windows || this._windows.has(win))
             return;
-        win._lyrifyNotifyId = win.connect_after(
+
+        const notifyId = win.connect_after(
             'notify::title', () => this._raiseIfLyrify(win));
-        win.connect('unmanaged', () => {
-            const idx = this._windows.indexOf(win);
-            if (idx >= 0)
-                this._windows.splice(idx, 1);
-        });
-        this._windows.push(win);
+        const unmanagedId = win.connect(
+            'unmanaged', () => this._unwatchWindow(win, false));
+        this._windows.set(win, {notifyId, unmanagedId, managed: false});
         this._raiseIfLyrify(win);
+    }
+
+    _unwatchWindow(win, restore) {
+        const rec = this._windows?.get(win);
+        if (!rec)
+            return;
+
+        if (rec.notifyId) {
+            win.disconnect(rec.notifyId);
+            rec.notifyId = 0;
+        }
+        if (rec.unmanagedId) {
+            win.disconnect(rec.unmanagedId);
+            rec.unmanagedId = 0;
+        }
+        if (restore && rec.managed) {
+            if (win.above)
+                win.unmake_above();
+            if (win.on_all_workspaces)
+                win.unstick();
+        }
+        this._windows.delete(win);
     }
 
     _isLyrify(win) {
@@ -95,7 +121,9 @@ export default class LyrifyExtension extends Extension {
     _raiseIfLyrify(win) {
         if (!win || !this._isLyrify(win))
             return;
-        win._lyrifyManaged = true;
+        const rec = this._windows?.get(win);
+        if (rec)
+            rec.managed = true;
         if (!win.above)
             win.make_above();
         if (!win.on_all_workspaces)
@@ -174,12 +202,31 @@ export default class LyrifyExtension extends Extension {
         }).catch(() => {
             if (!spawnIfMissing)
                 return;
+            const bin = this._lyrifyBin();
+            if (!bin) {
+                Main.notify('Lyrify', 'Instalá el binario lyrify (~/.local/bin o /usr/bin) y volvé a intentar.');
+                return;
+            }
             try {
-                GLib.spawn_command_line_async('lyrify');
+                GLib.spawn_command_line_async(`${GLib.shell_quote(bin)} --overlay`);
             } catch (e) {
                 console.error(`Lyrify: no se pudo lanzar lyrify: ${e}`);
-                Main.notify('Lyrify', 'Instalá el binario lyrify en PATH y volvé a intentar.');
+                Main.notify('Lyrify', 'No se pudo lanzar lyrify. Revisá la instalación.');
             }
         });
+    }
+
+    _lyrifyBin() {
+        const home = GLib.get_home_dir();
+        const candidates = [
+            GLib.build_filenamev([home, '.local', 'bin', 'lyrify']),
+            '/usr/bin/lyrify',
+            '/usr/local/bin/lyrify',
+        ];
+        for (const path of candidates) {
+            if (GLib.file_test(path, GLib.FileTest.IS_EXECUTABLE))
+                return path;
+        }
+        return GLib.find_program_in_path('lyrify');
     }
 }

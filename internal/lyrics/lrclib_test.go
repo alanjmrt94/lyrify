@@ -83,3 +83,26 @@ func TestLRCLIBNotFoundThenSearch(t *testing.T) {
 		t.Fatalf("%+v", song)
 	}
 }
+
+func TestPickSearchRecordPrefersLyricsAndDuration(t *testing.T) {
+	plain := "letra"
+	synced := "[00:01.00] hola"
+	records := []lrclibRecord{
+		{TrackName: "wrong-empty", Duration: 180, PlainLyrics: nil, SyncedLyrics: nil},
+		{TrackName: "far", Duration: 240, PlainLyrics: &plain},
+		{TrackName: "close", Duration: 181, SyncedLyrics: &synced},
+	}
+	got := pickSearchRecord(records, 180)
+	if got == nil || got.TrackName != "close" {
+		t.Fatalf("got %+v", got)
+	}
+}
+
+func TestDurationSecondsNoHourCap(t *testing.T) {
+	if durationSeconds(3_661_000) != 3661 {
+		t.Fatalf("got %d", durationSeconds(3_661_000))
+	}
+	if durationSeconds(400) != 1 {
+		t.Fatalf("sub-second got %d", durationSeconds(400))
+	}
+}
