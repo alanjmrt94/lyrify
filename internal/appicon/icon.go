@@ -40,6 +40,7 @@ func EnsureUserIcons() (trayPath string, err error) {
 		}
 	}
 	_ = dir
+	// Bandeja: círculo verde recortado con glifo negro (mejor contraste a ~22 px).
 	return filepath.Join(iconDir, "tray.png"), nil
 }
 

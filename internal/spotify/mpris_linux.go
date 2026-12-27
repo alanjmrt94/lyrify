@@ -7,13 +7,15 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/godbus/dbus/v5"
 )
 
 const (
-	mprisBusName    = "org.mpris.MediaPlayer2.spotify"
-	mprisObjectPath = "/org/mpris/MediaPlayer2"
+	mprisBusName     = "org.mpris.MediaPlayer2.spotify"
+	mprisObjectPath  = "/org/mpris/MediaPlayer2"
 	mprisPlayerIface = "org.mpris.MediaPlayer2.Player"
 )
 
@@ -21,6 +23,12 @@ const (
 type mprisClient struct {
 	conn *dbus.Conn
 	obj  dbus.BusObject
+
+	watchOnce sync.Once
+	mu        sync.Mutex
+	raw       mprisRaw
+	haveRaw   bool
+	sampledAt time.Time
 }
 
 func (c *mprisClient) Name() string { return "mpris" }
@@ -58,44 +66,119 @@ func (c *mprisClient) CurrentPlayback(ctx context.Context) (*PlaybackState, erro
 	if c == nil || c.conn == nil {
 		return nil, fmt.Errorf("mpris: %w", ErrUnavailable)
 	}
+	c.ensureWatch()
 	if !SpotifyPresent(c.conn) {
+		c.clearSnapshot()
 		return nil, fmt.Errorf("%w: Spotify no está abierto o no expone MPRIS", ErrUnavailable)
 	}
 	c.obj = c.conn.Object(mprisBusName, dbus.ObjectPath(mprisObjectPath))
 
+	now := time.Now()
+	c.mu.Lock()
+	if c.haveRaw && now.Sub(c.sampledAt) < mprisPositionRefresh {
+		state, err := c.snapshotLocked(now)
+		c.mu.Unlock()
+		return state, err
+	}
+	have := c.haveRaw
+	c.mu.Unlock()
+
+	if !have {
+		full, err := c.readFull()
+		if err != nil {
+			return nil, err
+		}
+		c.mu.Lock()
+		c.raw = full
+		c.haveRaw = true
+		c.sampledAt = time.Now()
+		state, err := c.snapshotLocked(c.sampledAt)
+		c.mu.Unlock()
+		return state, err
+	}
+
+	posUs, err := c.readPositionUs()
+	if err != nil {
+		return nil, err
+	}
+	c.mu.Lock()
+	if !c.haveRaw {
+		c.mu.Unlock()
+		full, err := c.readFull()
+		if err != nil {
+			return nil, err
+		}
+		c.mu.Lock()
+		c.raw = full
+		c.haveRaw = true
+	} else {
+		c.raw.PositionUs = posUs
+	}
+	c.sampledAt = time.Now()
+	state, err := c.snapshotLocked(c.sampledAt)
+	c.mu.Unlock()
+	return state, err
+}
+
+func (c *mprisClient) snapshotLocked(now time.Time) (*PlaybackState, error) {
+	state, err := playbackFromMPRIS(c.raw)
+	if err != nil {
+		return nil, err
+	}
+	state.ProgressMs = interpolateProgressMs(state.ProgressMs, c.sampledAt, now, state.IsPlaying, state.DurationMs)
+	return state, nil
+}
+
+func (c *mprisClient) clearSnapshot() {
+	c.mu.Lock()
+	c.haveRaw = false
+	c.raw = mprisRaw{}
+	c.sampledAt = time.Time{}
+	c.mu.Unlock()
+}
+
+func (c *mprisClient) readFull() (mprisRaw, error) {
 	metaVar, err := c.obj.GetProperty(mprisPlayerIface + ".Metadata")
 	if err != nil {
-		return nil, wrapMPRISUnavailable(err)
+		return mprisRaw{}, wrapMPRISUnavailable(err)
 	}
 	statusVar, err := c.obj.GetProperty(mprisPlayerIface + ".PlaybackStatus")
 	if err != nil {
-		return nil, wrapMPRISUnavailable(err)
+		return mprisRaw{}, wrapMPRISUnavailable(err)
 	}
-	posVar, err := c.obj.GetProperty(mprisPlayerIface + ".Position")
+	posUs, err := c.readPositionUs()
 	if err != nil {
-		return nil, wrapMPRISUnavailable(err)
+		return mprisRaw{}, err
 	}
-
 	metaMap, ok := metaVar.Value().(map[string]dbus.Variant)
 	if !ok {
-		return nil, fmt.Errorf("mpris: Metadata con tipo inesperado")
+		return mprisRaw{}, fmt.Errorf("mpris: Metadata con tipo inesperado")
 	}
-
-	raw := mprisRaw{
+	return mprisRaw{
 		Title:      variantString(valueOf(metaMap["xesam:title"])),
 		Artists:    variantStrings(valueOf(metaMap["xesam:artist"])),
 		Album:      variantString(valueOf(metaMap["xesam:album"])),
 		TrackID:    variantString(valueOf(metaMap["mpris:trackid"])),
 		LengthUs:   variantInt64(valueOf(metaMap["mpris:length"])),
-		PositionUs: variantInt64(posVar.Value()),
+		PositionUs: posUs,
 		Status:     variantString(statusVar.Value()),
-	}
+	}, nil
+}
 
-	state, err := playbackFromMPRIS(raw)
+func (c *mprisClient) readPositionUs() (int64, error) {
+	posVar, err := c.obj.GetProperty(mprisPlayerIface + ".Position")
 	if err != nil {
-		return nil, err
+		return 0, wrapMPRISUnavailable(err)
 	}
-	return state, nil
+	return variantInt64(posVar.Value()), nil
+}
+
+func (c *mprisClient) applyMetadataMap(metaMap map[string]dbus.Variant) {
+	c.raw.Title = variantString(valueOf(metaMap["xesam:title"]))
+	c.raw.Artists = variantStrings(valueOf(metaMap["xesam:artist"]))
+	c.raw.Album = variantString(valueOf(metaMap["xesam:album"]))
+	c.raw.TrackID = variantString(valueOf(metaMap["mpris:trackid"]))
+	c.raw.LengthUs = variantInt64(valueOf(metaMap["mpris:length"]))
 }
 
 func valueOf(v dbus.Variant) any {

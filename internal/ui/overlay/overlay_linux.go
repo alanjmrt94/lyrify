@@ -5,6 +5,7 @@ package overlay
 /*
 #include <stdlib.h>
 
+void lyrify_overlay_set_os_ui_lang(int os_lang);
 void lyrify_overlay_set_settings(
 	int font_size,
 	const char *lyric_color,
@@ -19,7 +20,7 @@ void lyrify_overlay_set_settings(
 	int tray_mode,
 	int lyrics_lang,
 	int lyrics_offset_ms,
-	int ui_lang,
+	int ui_pref,
 	int multiline
 );
 void lyrify_overlay_set_position(int x, int y, int user_placed);
@@ -204,6 +205,7 @@ func applySettingsToC(o config.Overlay) {
 	if o.Multiline {
 		multi = 1
 	}
+	C.lyrify_overlay_set_os_ui_lang(C.int(uiOSIndex()))
 	C.lyrify_overlay_set_settings(
 		C.int(o.FontSize),
 		lc,
@@ -218,16 +220,28 @@ func applySettingsToC(o config.Overlay) {
 		C.int(config.TrayModeIndex(o.TrayMode)),
 		C.int(translate.LangIndex(o.LyricsLanguage)),
 		C.int(o.LyricsOffsetMs),
-		C.int(uiLangIndex(o.UILanguage)),
+		C.int(uiLangPrefIndex(o.UILanguage)),
 		multi,
 	)
 }
 
-func uiLangIndex(lang string) int {
-	if lang == "en" {
+// uiLangPrefIndex: 0 auto, 1 es, 2 en.
+func uiLangPrefIndex(pref string) int {
+	switch i18n.NormalizeUIPref(pref) {
+	case "es":
 		return 1
+	case "en":
+		return 2
+	default:
+		return 0
 	}
-	return 0
+}
+
+func uiOSIndex() int {
+	if i18n.DetectOSLanguage() == "es" {
+		return 0
+	}
+	return 1
 }
 
 func runDepsCheck(cfg config.File) {

@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.22.x"
+          go-version: "1.25.x"
       - name: System deps
         run: |
           sudo apt-get update
@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.22.x"
+          go-version: "1.25.x"
       - name: Test (non-CGO packages)
         run: go test ./internal/config ./internal/lyrics ./internal/sync ./internal/translate ./internal/i18n ./internal/version ./internal/spotify
       - name: Build Windows CLI (SMTC, no CGo)

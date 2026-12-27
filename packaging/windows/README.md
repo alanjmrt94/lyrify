@@ -17,7 +17,7 @@ Salida en `dist/windows/` (+ `.sha256`).
 
 ## Requisitos
 
-- Go 1.22+
+- Go 1.25+
 - `zip`
 - [goversioninfo](https://github.com/josephspurrier/goversioninfo) (el script lo instala con `go install` si falta)
 - Para el Setup: [NSIS](https://nsis.sourceforge.io/) — Ubuntu: `sudo apt install nsis`

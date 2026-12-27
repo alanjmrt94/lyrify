@@ -4,7 +4,10 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/alanjmrt94/lyrify/internal/version"
 )
 
 func TestLRCLIBGetSynced(t *testing.T) {
@@ -12,8 +15,12 @@ func TestLRCLIBGetSynced(t *testing.T) {
 		if r.URL.Path != "/api/get" {
 			t.Fatalf("path=%s", r.URL.Path)
 		}
-		if r.Header.Get("User-Agent") == "" {
+		ua := r.Header.Get("User-Agent")
+		if ua == "" {
 			t.Fatal("missing User-Agent")
+		}
+		if !strings.Contains(ua, "Lyrify v"+version.Version) {
+			t.Fatalf("User-Agent=%s", ua)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{

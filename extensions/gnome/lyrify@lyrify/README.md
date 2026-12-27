@@ -6,7 +6,7 @@ Companion de la app **Lyrify** para GNOME Shell (45+).
 
 - Marca las ventanas de Lyrify como **siempre encima** y en todos los escritorios (`make_above` / `stick`) — necesario en Wayland.
 - Cuando aparece Spotify (MPRIS), llama a `org.lyrify.Daemon.Show` o lanza `lyrify` si el daemon no está.
-- Indicador en el panel: Mostrar / Ocultar / Salir.
+- Sin icono propio en el panel: usa la bandeja de la app (círculo verde) para no duplicar. El menú de la bandeja cubre Mostrar / Ocultar / Salir.
 
 ## Requisitos
 

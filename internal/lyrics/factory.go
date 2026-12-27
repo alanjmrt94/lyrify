@@ -28,7 +28,7 @@ func NewProvider(source Source) (Provider, error) {
 
 	switch source {
 	case SourceAuto, SourceLRCLIB:
-		return NewLRCLIBProvider(), nil
+		return WrapDiskCache(NewLRCLIBProvider()), nil
 	case SourceStub:
 		return StubProvider{}, nil
 	case SourceBLTest:

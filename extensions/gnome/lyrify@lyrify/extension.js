@@ -2,15 +2,12 @@
  * Lyrify — GNOME Shell extension
  * - make_above / stick en ventanas Lyrify (necesario en Wayland)
  * - Al aparecer Spotify MPRIS: Show del daemon o spawn de `lyrify`
- * - Indicador de panel con Mostrar / Ocultar / Salir
+ * - El icono y el menú viven en la bandeja de la app (sin indicador propio)
  */
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
-import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
-import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const DAEMON_NAME = 'org.lyrify.Daemon';
@@ -40,7 +37,6 @@ export default class LyrifyExtension extends Extension {
             Gio.DBusSignalFlags.NONE,
             this._onNameOwnerChanged.bind(this));
 
-        this._buildIndicator();
         this._ensureDaemonForSpotify();
     }
 
@@ -68,34 +64,6 @@ export default class LyrifyExtension extends Extension {
             Gio.DBus.session.signal_unsubscribe(this._spotifyWatch);
             this._spotifyWatch = 0;
         }
-        if (this._indicator) {
-            this._indicator.destroy();
-            this._indicator = null;
-        }
-    }
-
-    _buildIndicator() {
-        this._indicator = new PanelMenu.Button(0.0, 'Lyrify', false);
-        this._indicator.add_child(new St.Icon({
-            icon_name: 'multimedia-player-symbolic',
-            style_class: 'system-status-icon',
-        }));
-
-        const showItem = new PopupMenu.PopupMenuItem('Mostrar letras');
-        showItem.connect('activate', () => this._callDaemon('Show', true));
-        this._indicator.menu.addMenuItem(showItem);
-
-        const hideItem = new PopupMenu.PopupMenuItem('Ocultar');
-        hideItem.connect('activate', () => this._callDaemon('Hide', false));
-        this._indicator.menu.addMenuItem(hideItem);
-
-        this._indicator.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-
-        const quitItem = new PopupMenu.PopupMenuItem('Salir de Lyrify');
-        quitItem.connect('activate', () => this._callDaemon('Quit', false));
-        this._indicator.menu.addMenuItem(quitItem);
-
-        Main.panel.addToStatusArea(`${this.uuid}-indicator`, this._indicator);
     }
 
     _onWindowCreated(_display, win) {

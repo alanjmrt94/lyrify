@@ -69,7 +69,7 @@ Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cur
 
 ## Requisitos
 
-- Go 1.22+
+- Go 1.25+
 - Ubuntu: Spotify de escritorio (para MPRIS) + tools de build habituales
 - Dependencias de build del overlay: GTK3, X11 y una lib de bandeja (auto con `make build`):
   - Ubuntu **25.10+**: `libayatana-appindicator-glib-dev` (preferido)
@@ -117,7 +117,7 @@ En Linux el overlay imita el **Picture-in-Picture / top-view de Firefox**: venta
 
 Lyrify **detecta** la sesión (`wayland` / `x11`) y elige el backend solo; **ignora** un `GDK_BACKEND` heredado (Cursor/VS Code lo fijan a `wayland` y rompen el apilado). Overrides: `LYRIFY_GDK_BACKEND=x11|wayland`, `LYRIFY_WAYLAND=1`, `LYRIFY_X11=1`. Detalle técnico: [`.cursor/docs/overlay-linux.md`](.cursor/docs/overlay-linux.md).
 
-**Daemon + tray:** al cerrar el overlay con Spotify abierto va al **área de estado**; sin Spotify, sale. Se muestra al abrir Spotify (MPRIS). D-Bus: `org.lyrify.Daemon`. Extensión GNOME companion (always-on-top en Wayland + menú): [`extensions/gnome/lyrify@lyrify`](extensions/gnome/lyrify@lyrify/).
+**Daemon + tray:** al cerrar el overlay con Spotify abierto va al **área de estado**; sin Spotify, sale. Se muestra al abrir Spotify (MPRIS). D-Bus: `org.lyrify.Daemon`. Extensión GNOME companion (always-on-top en Wayland; el icono queda en la bandeja): [`extensions/gnome/lyrify@lyrify`](extensions/gnome/lyrify@lyrify/).
 
 - Por defecto solo se ve la **letra** (engranaje y cerrar compactos).
 - Click en el engranaje → menú: opacidad letra/fondo (vinculables), colores, tamaño de letra, título, tamaño del recuadro, idioma de letra (original / español).

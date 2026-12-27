@@ -315,6 +315,10 @@
     if (ui.close) closeBtn.textContent = ui.close;
     if (ui.lyricsLang) labelLyricsLang.textContent = ui.lyricsLang;
     if (ui.uiLangLabel) labelUILang.textContent = ui.uiLangLabel;
+    if (ui.uiLangAuto && uiLangEl) {
+      var autoOpt = uiLangEl.querySelector('option[value="auto"]');
+      if (autoOpt) autoOpt.textContent = ui.uiLangAuto;
+    }
     if (ui.offset) labelOffset.textContent = ui.offset;
     if (ui.fontSize) labelFontSize.textContent = ui.fontSize;
     if (ui.multiline && labelMultiline) labelMultiline.textContent = ui.multiline;
@@ -333,7 +337,7 @@
   function applySettingsForm(s) {
     if (!s) return;
     lyricsLangEl.value = s.lyricsLanguage || "original";
-    uiLangEl.value = s.uiLanguage || "en";
+    uiLangEl.value = s.uiLanguage || "auto";
     offsetEl.value = String(s.lyricsOffsetMs ?? 350);
     if (s.fontSize) {
       fontSizeEl.value = String(s.fontSize);

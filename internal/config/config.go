@@ -54,7 +54,7 @@ type Overlay struct {
 	PosY           int     `json:"posY"`
 	UserPlaced     bool    `json:"userPlaced"`
 	LyricsOffsetMs int     `json:"lyricsOffsetMs"` // negativo = mostrar antes
-	UILanguage     string  `json:"uiLanguage"`     // es|en
+	UILanguage     string  `json:"uiLanguage"`     // auto|es|en
 	Multiline      bool    `json:"multiline"`      // false = una sola línea (default)
 	HideDepHints   bool    `json:"hideDepHints"`   // no volver a mostrar avisos no críticos
 }
@@ -84,15 +84,14 @@ func Default() File {
 			PosY:           0,
 			UserPlaced:     false,
 			LyricsOffsetMs: 350,
-			UILanguage:     "en", // Q1: autodetectar SO; hoy inglés
+			UILanguage:     i18n.UILangAuto,
 			Multiline:      false,
 			HideDepHints:   false,
 		},
 	}
 }
 
-// Reset returns factory defaults and writes them to disk.
-// UI language is English until Q1 adds OS autodetect (`uiLanguage=auto`).
+// Reset escribe los defaults de fábrica (idioma de UI: auto).
 func Reset() (File, error) {
 	cfg := Default()
 	if err := Save(cfg); err != nil {

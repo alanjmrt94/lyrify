@@ -47,6 +47,8 @@ Instalar en el sistema (pide root):
 sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb
 ```
 
+Si el home es `750`, `apt` puede avisar `_apt` / `Permission denied`. Copiá el `.deb` a `/tmp` e instalá desde ahí. Detalle en [`debian/README.md`](debian/README.md).
+
 Detalle: [`packaging/debian/README.md`](debian/README.md).
 
 Launchpad (`dput` a `ppa:alanjmrt94/ubuntu-tools`) y GitHub Releases quedan para cuando se confirme la publicación de v0.6.1. Lyrify no vive en el repo paraguas; el PPA destino es el mismo.

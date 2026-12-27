@@ -20,6 +20,13 @@ sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb
 lyrify --version
 ```
 
+Si `$HOME` no es legible por el usuario `_apt` (p. ej. `drwxr-x---`), `apt` avisa `Permission denied` al abrir el `.deb` desde el directorio personal. La instalación igual termina bien. Para evitar el aviso:
+
+```bash
+cp dist/deb/lyrify_0.6.1-1_amd64.deb /tmp/
+sudo apt install /tmp/lyrify_0.6.1-1_amd64.deb
+```
+
 Sin root se puede inspeccionar el payload:
 
 ```bash

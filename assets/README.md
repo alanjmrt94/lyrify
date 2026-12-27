@@ -42,12 +42,13 @@ Regenerar: `make icons` (Python + Pillow).
 
 | Archivo | Tamaño | Uso |
 |---------|--------|-----|
-| `tray.png` | 32×32 | Por defecto (glifo blanco, alfa) |
+| `tray.png` | 64×64 | Bandeja: círculo verde recortado, glifo **negro** |
+| `panel-icon.png` | 64×64 | Recorte del círculo verde (reserva; el panel usa la bandeja) |
 | `tray-16.png` … `tray-48.png` | 16–48 | Densidades |
 | `tray-dark.png` / `tray-dark-*.png` | 16–48 | Glifo negro (paneles claros) |
 | `tray-master.png` / `tray-dark-master.png` | 512 | Masters con alfa |
 
-Los embebidos en el binario viven en `internal/appicon/` (`tray.png`, `icon.png`) y se sincronizan con `make icons`.
+Los embebidos en el binario viven en `internal/appicon/` (`tray.png`, `icon.png`) y se sincronizan con `make icons`. La bandeja usa `tray.png` (verde + glifo negro, poco margen). El menú de apps sigue con `icon.png`.
 
 ### Ubuntu (.desktop)
 

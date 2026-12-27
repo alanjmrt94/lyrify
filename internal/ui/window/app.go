@@ -42,6 +42,7 @@ type UIDTO struct {
 	Close           string `json:"close"`
 	LyricsLang      string `json:"lyricsLang"`
 	UILang          string `json:"uiLangLabel"`
+	UILangAuto      string `json:"uiLangAuto"`
 	Offset          string `json:"offset"`
 	FontSize        string `json:"fontSize"`
 	Multiline       string `json:"multiline"`
@@ -94,7 +95,7 @@ func newApp(client spotify.Client, provider lyrics.Provider, opts Options) *App 
 	}
 	eng.SetLanguage(lang)
 
-	uiLang := i18n.DetectOSLanguage()
+	uiLang := i18n.UILangAuto
 	prefer := translate.LangES
 	if cfg, err := config.Load(); err == nil {
 		eng.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
@@ -102,14 +103,14 @@ func newApp(client spotify.Client, provider lyrics.Provider, opts Options) *App 
 			eng.SetLanguage(cfg.Overlay.LyricsLanguage)
 			lang = cfg.Overlay.LyricsLanguage
 		}
-		if cfg.Overlay.UILanguage != "" {
-			uiLang = cfg.Overlay.UILanguage
-		}
+		uiLang = cfg.Overlay.UILanguage
 		if n := translate.NormalizeLang(cfg.Overlay.LyricsLanguage); n != translate.LangOriginal {
 			prefer = n
-		} else if uiLang == "en" {
+		} else if i18n.ResolveUILang(uiLang) == "en" {
 			prefer = translate.LangEN
 		}
+	} else if i18n.ResolveUILang(uiLang) == "en" {
+		prefer = translate.LangEN
 	}
 	i18n.SetLanguage(uiLang)
 
@@ -218,6 +219,7 @@ func (a *App) GetUI() UIDTO {
 		Close:           i18n.T("close"),
 		LyricsLang:      i18n.T("lyrics.lang"),
 		UILang:          i18n.T("ui.lang"),
+		UILangAuto:      i18n.T("ui.lang.auto"),
 		Offset:          i18n.T("lyrics.offset"),
 		FontSize:        i18n.T("font.size"),
 		Multiline:       i18n.T("lyrics.multiline"),

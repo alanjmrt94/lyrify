@@ -1,6 +1,7 @@
 package config
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/alanjmrt94/lyrify/internal/i18n"
@@ -50,8 +51,8 @@ func TestDefaultInstallAppearance(t *testing.T) {
 	if o.LyricsOffsetMs != 350 {
 		t.Fatalf("offset=%d", o.LyricsOffsetMs)
 	}
-	if o.UILanguage != "en" {
-		t.Fatalf("default ui=%s (Q1: autodetectar SO)", o.UILanguage)
+	if o.UILanguage != i18n.UILangAuto {
+		t.Fatalf("default ui=%s", o.UILanguage)
 	}
 }
 
@@ -63,11 +64,18 @@ func TestDefaultUILanguageFromOS(t *testing.T) {
 	if i18n.DetectOSLanguage() != "es" {
 		t.Fatalf("detect=%s", i18n.DetectOSLanguage())
 	}
+	if i18n.ResolveUILang(Default().Overlay.UILanguage) != "es" {
+		t.Fatalf("resolve auto → %s", i18n.ResolveUILang(Default().Overlay.UILanguage))
+	}
 	t.Setenv("LC_ALL", "C")
 	t.Setenv("LC_MESSAGES", "C")
 	t.Setenv("LANG", "C")
 	t.Setenv("LANGUAGE", "")
-	if i18n.DetectOSLanguage() != "en" {
-		t.Fatalf("fallback want en, got %s", i18n.DetectOSLanguage())
+	got := i18n.DetectOSLanguage()
+	if runtime.GOOS != "windows" && got != "en" {
+		t.Fatalf("fallback want en, got %s", got)
+	}
+	if got != "en" && got != "es" {
+		t.Fatalf("fallback want es|en, got %s", got)
 	}
 }

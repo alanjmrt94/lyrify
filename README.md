@@ -69,7 +69,7 @@ Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · close-out: [`.c
 
 ## Requirements
 
-- Go 1.22+
+- Go 1.25+
 - Ubuntu: desktop Spotify (for MPRIS) + usual build tools
 - Overlay build deps: GTK3, X11, and a tray library (auto-detected by `make build`):
   - Ubuntu **25.10+**: `libayatana-appindicator-glib-dev` (preferred)
@@ -117,7 +117,7 @@ On Linux the overlay mimics **Firefox Picture-in-Picture / top view**: `UTILITY`
 
 Lyrify **detects** the session (`wayland` / `x11`) and picks the backend itself; it **ignores** an inherited `GDK_BACKEND` (Cursor/VS Code set it to `wayland` and break stacking). Overrides: `LYRIFY_GDK_BACKEND=x11|wayland`, `LYRIFY_WAYLAND=1`, `LYRIFY_X11=1`. Technical notes: [`.cursor/docs/overlay-linux.md`](.cursor/docs/overlay-linux.md) (Spanish).
 
-**Daemon + tray:** closing the overlay while Spotify is open sends it to the **status area**; without Spotify, it quits. It shows again when Spotify opens (MPRIS). D-Bus: `org.lyrify.Daemon`. Companion GNOME extension (always-on-top on Wayland + menu): [`extensions/gnome/lyrify@lyrify`](extensions/gnome/lyrify@lyrify/).
+**Daemon + tray:** closing the overlay while Spotify is open sends it to the **status area**; without Spotify, it quits. It shows again when Spotify opens (MPRIS). D-Bus: `org.lyrify.Daemon`. Companion GNOME extension (always-on-top on Wayland; the icon stays on the app tray): [`extensions/gnome/lyrify@lyrify`](extensions/gnome/lyrify@lyrify/).
 
 - By default only the **lyric line** is shown (compact gear and close).
 - Gear → settings: lyric/background opacity (linkable), colors, font size, title mode, box size.

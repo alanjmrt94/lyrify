@@ -4,6 +4,22 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+### Añadido
+- Idioma de interfaz `auto|es|en` (default **`auto`**): sigue el locale del SO (Linux: `LC_ALL`/`LANG`; Windows: `GetUserPreferredUILanguages`). Si el SO no es es/en, inglés. Combo en overlay y ventana: «Autodetectar sistema».
+- Caché en disco de letras LRCLIB por TrackID (`~/.cache/lyrify/lyrics/`).
+- MPRIS: señales `PropertiesChanged` / `Seeked` e interpolación de posición (refresco de `Position` ~1 s).
+
+### Corregido
+- SMTC: los errores WinRT muestran el HRESULT (`0x80040154`) en vez de `FormatMessage failed…`.
+- User-Agent de LRCLIB usa la versión actual (`Lyrify v…`).
+- CI: Go **1.25.x**, alineado con `go.mod`.
+
+### Cambiado
+- Docs de instalación `.deb`: si `$HOME` es `750`, copiar el paquete a `/tmp` evita el aviso `_apt`.
+- Icono de bandeja y de la extensión GNOME: marca con círculo verde (`icon.png`), igual que el menú de aplicaciones.
+- Bandeja: círculo más grande (menos margen) y glifo negro para que se lea sobre el verde. El panel GNOME usa el mismo recorte, un poco más grande.
+- Un solo icono en el panel: la extensión GNOME ya no agrega otro indicador (queda la bandeja de la app). El glifo negro de la bandeja ya no pinta de negro el brillo del círculo verde.
+
 ## [0.6.1] — 2026-12-27
 
 ### Añadido

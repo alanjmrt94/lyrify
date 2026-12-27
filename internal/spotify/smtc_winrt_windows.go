@@ -923,12 +923,12 @@ type IGlobalSystemMediaTransportControlsSessionPlaybackInfo struct {
 
 type IGlobalSystemMediaTransportControlsSessionPlaybackInfoVtbl struct {
 	ole.IInspectableVtbl
-	GetControls         uintptr
-	GetPlaybackStatus   uintptr
-	GetPlaybackType     uintptr
-	GetAutoRepeatMode   uintptr
-	GetPlaybackRate     uintptr
-	GetIsShuffleActive  uintptr
+	GetControls        uintptr
+	GetPlaybackStatus  uintptr
+	GetPlaybackType    uintptr
+	GetAutoRepeatMode  uintptr
+	GetPlaybackRate    uintptr
+	GetIsShuffleActive uintptr
 }
 
 func (v *IGlobalSystemMediaTransportControlsSessionPlaybackInfo) VTable() *IGlobalSystemMediaTransportControlsSessionPlaybackInfoVtbl {
@@ -1043,21 +1043,21 @@ func findSpotifySession(manager *IGlobalSystemMediaTransportControlsSessionManag
 func smtcReadPlayback() (*PlaybackState, error) {
 	manager, err := requestSessionManager()
 	if err != nil {
-		return nil, fmt.Errorf("smtc: %w", err)
+		return nil, fmt.Errorf("smtc: %w", wrapHRESULT(err))
 	}
 	session, err := findSpotifySession(manager)
 	if err != nil {
-		return nil, err
+		return nil, wrapHRESULT(err)
 	}
 	defer session.Release()
 
 	propsOp, err := session.TryGetMediaPropertiesAsync()
 	if err != nil {
-		return nil, fmt.Errorf("smtc: metadata: %w", err)
+		return nil, fmt.Errorf("smtc: metadata: %w", wrapHRESULT(err))
 	}
 	props, err := propsOp.WaitResult("84593A3D-951A-55B6-8353-5205E577797B")
 	if err != nil {
-		return nil, fmt.Errorf("smtc: metadata: %w", err)
+		return nil, fmt.Errorf("smtc: metadata: %w", wrapHRESULT(err))
 	}
 
 	title, _ := props.GetTitle()
@@ -1069,14 +1069,14 @@ func smtcReadPlayback() (*PlaybackState, error) {
 
 	timeline, err := session.GetTimelineProperties()
 	if err != nil {
-		return nil, fmt.Errorf("smtc: timeline: %w", err)
+		return nil, fmt.Errorf("smtc: timeline: %w", wrapHRESULT(err))
 	}
 	pos, _ := timeline.GetPosition()
 	end, _ := timeline.GetEndTime()
 
 	info, err := session.GetPlaybackInfo()
 	if err != nil {
-		return nil, fmt.Errorf("smtc: playback: %w", err)
+		return nil, fmt.Errorf("smtc: playback: %w", wrapHRESULT(err))
 	}
 	status, _ := info.GetPlaybackStatus()
 
@@ -1095,20 +1095,20 @@ func smtcReadPlayback() (*PlaybackState, error) {
 func smtcControl(action string) error {
 	manager, err := requestSessionManager()
 	if err != nil {
-		return fmt.Errorf("smtc: %w", err)
+		return fmt.Errorf("smtc: %w", wrapHRESULT(err))
 	}
 	session, err := findSpotifySession(manager)
 	if err != nil {
-		return err
+		return wrapHRESULT(err)
 	}
 	defer session.Release()
 	switch action {
 	case "playpause":
-		return session.TryTogglePlayPauseAsync()
+		return wrapHRESULT(session.TryTogglePlayPauseAsync())
 	case "next":
-		return session.TrySkipNextAsync()
+		return wrapHRESULT(session.TrySkipNextAsync())
 	case "previous":
-		return session.TrySkipPreviousAsync()
+		return wrapHRESULT(session.TrySkipPreviousAsync())
 	default:
 		return fmt.Errorf("smtc: acción desconocida %q", action)
 	}

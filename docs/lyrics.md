@@ -4,7 +4,7 @@ Lyrify obtiene el tema desde Spotify (MPRIS/SMTC) y las **letras desde un provid
 
 ## Por defecto: LRCLIB
 
-API abierta documentada en https://lrclib.net/docs — sin extensión en Spotify y válida en Ubuntu y Windows.
+API abierta documentada en https://lrclib.net/docs — sin extensión en Spotify y válida en Ubuntu y Windows. Las letras resueltas se cachean en `~/.cache/lyrify/lyrics/` por TrackID.
 
 ```bash
 make run-cli

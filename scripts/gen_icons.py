@@ -132,6 +132,12 @@ def resize_rgba(im: Image.Image, size: int) -> Image.Image:
     return im.resize((size, size), Image.Resampling.LANCZOS)
 
 
+def resize_rgba_premultiplied(im: Image.Image, size: int) -> Image.Image:
+    """LANCZOS con alfa premultiplicado: evita el halo oscuro en bordes transparentes."""
+    im = im.convert("RGBA")
+    return im.convert("RGBa").resize((size, size), Image.Resampling.LANCZOS).convert("RGBA")
+
+
 def split_quadrants(set_path: Path) -> dict[str, Image.Image]:
     im = Image.open(set_path).convert("RGB")
     if im.size != (1024, 1024):
@@ -159,13 +165,65 @@ def save_app_sizes(master: Image.Image) -> None:
     master.save(ASSETS / "icon.ico", format="ICO", sizes=list(ICO_SIZES))
 
 
+def crop_to_mark(im: Image.Image, pad_ratio: float = 0.03) -> Image.Image:
+    """Recorta el círculo y deja un margen chico para que el icono llene el panel."""
+    im = im.convert("RGBA")
+    bbox = im.getbbox()
+    if bbox is None:
+        return im
+    cropped = im.crop(bbox)
+    w, h = cropped.size
+    pad = max(1, int(round(max(w, h) * pad_ratio)))
+    out = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
+    out.paste(cropped, (pad, pad), cropped)
+    side = max(out.size)
+    square = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+    square.paste(out, ((side - out.size[0]) // 2, (side - out.size[1]) // 2), out)
+    return square
+
+
+def _is_glyph_pixel(r: int, g: int, b: int) -> bool:
+    """Glifo blanco o anti-alias claro. El brillo del círculo verde no cuenta."""
+    lum = _luma(r, g, b)
+    mn = min(r, g, b)
+    sat = max(r, g, b) - mn
+    if lum < 95:
+        return False
+    if sat <= 55 and mn >= 90:
+        return True
+    # Mezcla blanco+verde del borde del glifo: canal mínimo alto.
+    if lum >= 130 and mn >= 85 and sat <= 90:
+        return True
+    return False
+
+
+def recolor_glyph_black(im: Image.Image) -> Image.Image:
+    """Pasa el glifo blanco a negro para que se lea sobre el verde en tamaño de bandeja."""
+    im = im.convert("RGBA").copy()
+    px = im.load()
+    w, h = im.size
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a < 8:
+                continue
+            if _is_glyph_pixel(r, g, b):
+                px[x, y] = (0, 0, 0, a)
+    return im
+
+
+def make_tray_mark(app: Image.Image, size: int = 64) -> Image.Image:
+    """Círculo verde recortado + glifo negro, pensado para AppIndicator."""
+    tight = crop_to_mark(app)
+    return recolor_glyph_black(resize_rgba_premultiplied(tight, size))
+
+
 def save_tray_sizes(white: Image.Image, black: Image.Image) -> None:
     white = white.filter(ImageFilter.SMOOTH)
     black = black.filter(ImageFilter.SMOOTH)
     for size in TRAY_SIZES:
         resize_rgba(white, size).save(ASSETS / f"tray-{size}.png", optimize=True)
         resize_rgba(black, size).save(ASSETS / f"tray-dark-{size}.png", optimize=True)
-    resize_rgba(white, 32).save(ASSETS / "tray.png", optimize=True)
     resize_rgba(black, 32).save(ASSETS / "tray-dark.png", optimize=True)
 
 
@@ -202,6 +260,8 @@ def main() -> None:
 
     save_app_sizes(app)
     save_tray_sizes(tray_white, tray_black)
+    make_tray_mark(app, 64).save(ASSETS / "tray.png", optimize=True)
+    resize_rgba_premultiplied(crop_to_mark(app), 64).save(ASSETS / "panel-icon.png", optimize=True)
 
     resize_rgba(app, GITHUB_SIZE).save(ASSETS / "github.png", optimize=True)
     dark_bg = Image.new("RGBA", (GITHUB_SIZE, GITHUB_SIZE), (11, 18, 32, 255))
@@ -215,7 +275,7 @@ def main() -> None:
     print("icons OK →", ASSETS)
     print(f"  icon.png alpha: transparent={zt} partial={pt} opaque={ot}")
     print("  app:", ", ".join(str(s) for s in APP_SIZES), "+ icon.ico + github.png")
-    print("  tray:", ", ".join(str(s) for s in TRAY_SIZES), "(white + dark)")
+    print("  tray:", ", ".join(str(s) for s in TRAY_SIZES), "(glifo) + tray.png círculo verde / glifo negro")
     print("  embed →", APPICON)
 
 

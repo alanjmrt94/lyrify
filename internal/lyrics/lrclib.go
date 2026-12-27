@@ -10,12 +10,19 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/alanjmrt94/lyrify/internal/version"
 )
 
-const (
-	lrclibBaseURL = "https://lrclib.net"
-	lrclibUA      = "Lyrify v0.1.0 (https://github.com/alanjmrt94/lyrify)"
-)
+const lrclibBaseURL = "https://lrclib.net"
+
+func lrclibUA() string {
+	v := version.Version
+	if v == "" {
+		v = "dev"
+	}
+	return "Lyrify v" + v + " (" + version.GitHubURL + ")"
+}
 
 // LRCLIBProvider fetches synced/plain lyrics from https://lrclib.net
 type LRCLIBProvider struct {
@@ -145,7 +152,7 @@ func (p *LRCLIBProvider) doJSON(ctx context.Context, rawURL string, dest any) (i
 	if err != nil {
 		return 0, err
 	}
-	req.Header.Set("User-Agent", lrclibUA)
+	req.Header.Set("User-Agent", lrclibUA())
 	req.Header.Set("Accept", "application/json")
 
 	client := p.HTTPClient

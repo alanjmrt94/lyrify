@@ -39,6 +39,17 @@ func updateHideToTray(trayMode string) {
 	hideToTray.Store(true)
 }
 
+func uiLangPrefFromIndex(i int) string {
+	switch i {
+	case 1:
+		return "es"
+	case 2:
+		return "en"
+	default:
+		return i18n.UILangAuto
+	}
+}
+
 //export goLyrifyCloseRequest
 func goLyrifyCloseRequest() C.int {
 	// Con bandeja usable + Spotify abierto → ocultar (1). Si no → salir (0).
@@ -119,11 +130,7 @@ func goLyrifySaveSettings(
 	initPreferTranslateFromConfig(cfg.Overlay.LyricsLanguage)
 	cfg.Overlay.LyricsOffsetMs = int(lyricsOffsetMs)
 	cfg.Overlay.Multiline = multiline != 0
-	if int(uiLang) == 1 {
-		cfg.Overlay.UILanguage = "en"
-	} else {
-		cfg.Overlay.UILanguage = "es"
-	}
+	cfg.Overlay.UILanguage = uiLangPrefFromIndex(int(uiLang))
 	switch int(showTitle) {
 	case 0:
 		cfg.Overlay.ShowTitle = config.ShowTitleNever
@@ -178,7 +185,7 @@ func goLyrifyToggleTranslate() C.int {
 	if cur == translate.LangOriginal {
 		next = preferTranslateLang
 		if next == "" || next == translate.LangOriginal {
-			if cfg.Overlay.UILanguage == "en" {
+			if i18n.ResolveUILang(cfg.Overlay.UILanguage) == "en" {
 				next = translate.LangEN
 			} else {
 				next = translate.LangES

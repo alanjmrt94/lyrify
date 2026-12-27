@@ -6,6 +6,7 @@ Ventana dedicada con WebView del sistema (`--window` / `make build-window` / `ma
 
 - Muestra la línea activa, artista — título y controles de reproducción.
 - Comparte `~/.config/lyrify/config.json` con el overlay (idioma de letra/UI, desfase, tamaño de fuente, multilínea, etc.).
+- Idioma de interfaz: `auto` (locale del SO; si no es es/en → inglés), `es` o `en`. Default de fábrica: `auto`.
 - Esquina al hover: **文A** (autotraducir) y **⚙** (ajustes), mismo criterio que el overlay GTK.
 - Desde ajustes se puede abrir el overlay flotante; desde el overlay se puede abrir la ventana.
 
