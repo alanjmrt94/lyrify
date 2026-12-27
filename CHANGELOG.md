@@ -4,6 +4,8 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.7.0] — 2026-12-27
+
 ### Añadido
 - Idioma de interfaz `auto|es|en` (default **`auto`**): sigue el locale del SO (Linux: `LC_ALL`/`LANG`; Windows: `GetUserPreferredUILanguages`). Si el SO no es es/en, inglés. Combo en overlay y ventana: «Autodetectar sistema».
 - Caché en disco de letras LRCLIB por TrackID (`~/.cache/lyrify/lyrics/`).
@@ -121,6 +123,7 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.7.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.7.0
 [0.6.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.1
 [0.6.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.0
 [0.5.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.5.0

@@ -63,7 +63,7 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Ventana dedicada Wails (`--window`) — controles, i18n, ajustes, autoajuste
 - [x] `.deb` local — empaquetado listo (`make deb`); PPA después
 - [ ] Web API opcional
-- [ ] Publicar v0.6.1 — bloqueado hasta confirmación explícita (aún no hay remoto)
+- [x] Publicar v0.7.0 — GitHub Releases, PPA y artefactos de Windows
 
 Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
 
@@ -170,8 +170,8 @@ make tidy && make test && make build
 
 1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
 2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
-3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.6.1-1_amd64.deb`  
-4. Publicar v0.6.1 solo con confirmación explícita  
+3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.7.0-1_amd64.deb`  
+4. Publicar v0.7.0 — GitHub Releases, PPA y Windows  
 5. Web API opcional, unificación Wails, smoke en PC Windows real  
 
 ## Contribuidores
