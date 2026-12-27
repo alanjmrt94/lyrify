@@ -1,27 +1,41 @@
 #!/usr/bin/make -f
-# Paquete local. El Go del sistema puede no existir: se usa el `go` del PATH
-# (en esta máquina, /usr/local/go). No se descarga nada al PPA desde acá.
+# PPA/Launchpad: golang-go + vendor (sin red). Local: /usr/local/go si existe.
+# sbuild deja HOME=/sbuild-nonexistent; Go necesita cache escribible.
 
 export DH_VERBOSE = 1
-export GOFLAGS = -mod=readonly
 export CGO_ENABLED = 1
+export HOME := $(CURDIR)/.home
+export GOCACHE := $(CURDIR)/.cache/go-build
+export GOPATH := $(CURDIR)/.gopath
+export GOTMPDIR := $(CURDIR)/.gotmp
+export GOTOOLCHAIN := local
 
 ifneq ($(wildcard /usr/local/go/bin/go),)
 export PATH := /usr/local/go/bin:$(PATH)
+endif
+
+ifneq ($(wildcard vendor/modules.txt),)
+export GOPROXY := off
+export GOFLAGS := -mod=vendor
+else
+export GOFLAGS := -mod=readonly
 endif
 
 %:
 	dh $@
 
 override_dh_auto_configure:
-	command -v go >/dev/null || { echo "lyrify: falta 'go' en PATH (p. ej. /usr/local/go/bin)" >&2; exit 1; }
+	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
+	command -v go >/dev/null || { echo "lyrify: falta 'go' en PATH (golang-go o /usr/local/go)" >&2; exit 1; }
 	go version
 
 override_dh_auto_build:
+	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
 	$(MAKE) build
 	$(MAKE) build-window
 
 override_dh_auto_test:
+	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
 	$(MAKE) test
 
 override_dh_auto_install:
@@ -36,6 +50,7 @@ override_dh_auto_install:
 
 override_dh_auto_clean:
 	rm -f bin/lyrify bin/lyrify-window
+	rm -rf "$(CURDIR)/.home" "$(CURDIR)/.cache" "$(CURDIR)/.gopath" "$(CURDIR)/.gotmp"
 	dh_auto_clean
 
 # dwz no aplica bien a binarios Go.

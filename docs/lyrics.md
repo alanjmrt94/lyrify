@@ -25,6 +25,18 @@ Persistencia: `lyricsLanguage`, `lyricsOffsetMs` en `~/.config/lyrify/config.jso
 go run ./cmd/lyrify --cli --lyrics-lang=es
 ```
 
+## Mensajes en pantalla
+
+Si no hay letra para mostrar, overlay, ventana y CLI usan el mismo texto (empieza con mayúscula):
+
+| Situación | Mensaje |
+|-----------|---------|
+| LRCLIB no tiene el tema | `Sin letras para este tema` |
+| Fallo de red u otro error al cargar | `No se pudieron cargar las letras` |
+| Traducción en curso | `Traduciendo…` |
+| No se pudo traducir | `No se pudo traducir — mostrando original` |
+| El texto ya parece el idioma pedido | `Letra ya parece <idioma> — mostrando original` |
+
 ## Relación con Beautiful Lyrics
 
 [Beautiful Lyrics](https://github.com/surfbryce/beautiful-lyrics) es una extensión Spicetify con un servicio privado de letras. De ahí aprovechamos ideas de tipos Line/Static/Syllable y sync por timestamps; **no** usamos su backend en builds normales.

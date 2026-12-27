@@ -4,6 +4,7 @@ Priority: optional
 Maintainer: alanjmrt94 <alanjamrtinez94@gmail.com>
 Build-Depends:
  debhelper-compat (= 13),
+ golang-go,
  pkg-config,
  libgtk-3-dev,
  libx11-dev,

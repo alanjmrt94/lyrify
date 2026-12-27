@@ -1,8 +1,8 @@
 {
   "uuid": "lyrify@alanjmrt94.github.io",
   "name": "Lyrify",
-  "description": "Complemento de Lyrify para GNOME. Muestra las letras de lo que suena en Spotify en un overlay siempre visible, también en Wayland, y lo abre cuando Spotify empieza a reproducir. Necesita la app Lyrify instalada.",
+  "description": "Extensión opcional de Lyrify para GNOME Shell 45–51. Las letras las muestra la app Lyrify, que hay que instalar aparte (~/.local/bin o /usr/bin). Esta extensión refuerza el overlay siempre encima y en todos los escritorios (útil en Wayland), abre Lyrify cuando aparece Spotify y lo oculta al cerrarlo. El icono queda en la bandeja de la app.",
   "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
   "url": "https://github.com/alanjmrt94/lyrify",
-  "version-name": "0.8.16"
+  "version-name": "0.8.19"
 }

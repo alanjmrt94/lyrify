@@ -185,9 +185,9 @@ func (e *Engine) Run(ctx context.Context, out chan<- Frame) error {
 					original = nil
 					display = nil
 					if errors.Is(err, lyrics.ErrNotFound) {
-						lyricsErr = "sin letras para este tema"
+						lyricsErr = "Sin letras para este tema"
 					} else {
-						lyricsErr = "no se pudieron cargar las letras"
+						lyricsErr = "No se pudieron cargar las letras"
 					}
 				} else {
 					original = song
@@ -283,7 +283,7 @@ func (e *Engine) resolveDisplay(
 		return original, ""
 	}
 	if translate.AlreadyTargetLang(texts, lang) {
-		return original, "letra ya parece " + lang + " — mostrando original"
+		return original, "Letra ya parece " + lang + " — mostrando original"
 	}
 
 	hash := translate.HashLines(original)
@@ -326,13 +326,13 @@ func (e *Engine) translateAsync(
 	}
 	if err != nil {
 		e.ready = nil
-		e.readyErr = "no se pudo traducir — mostrando original"
+		e.readyErr = "No se pudo traducir — mostrando original"
 		return
 	}
 	song, err := translate.WithTexts(original, translated, lang)
 	if err != nil {
 		e.ready = nil
-		e.readyErr = "no se pudo traducir — mostrando original"
+		e.readyErr = "No se pudo traducir — mostrando original"
 		return
 	}
 	if e.Cache != nil {

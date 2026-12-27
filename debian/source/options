@@ -1,0 +1,12 @@
+# Excluir rutas locales o voluminosas del paquete fuente.
+tar-ignore = .git
+tar-ignore = .github
+tar-ignore = .cursor
+tar-ignore = bin
+tar-ignore = dist
+tar-ignore = release
+tar-ignore = .home
+tar-ignore = .cache
+tar-ignore = .gopath
+tar-ignore = .gotmp
+tar-ignore = *.exe

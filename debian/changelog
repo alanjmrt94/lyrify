@@ -1,3 +1,11 @@
+lyrify (0.8.19-1) resolute; urgency=medium
+
+  * Lyrify 0.8.19: avisos de letras con mayúscula inicial.
+  * PPA: golang-go, vendor, cache Go en sbuild; lyrify-window usa el mismo backend de bandeja.
+  * Publicación: GitHub Releases y PPA ubuntu-tools.
+
+ -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 18:55:00 -0300
+
 lyrify (0.8.16-1) resolute; urgency=medium
 
   * Lyrify 0.8.16: lyrify-window en el .deb; correcciones de overlay, MPRIS, SMTC, LRCLIB y GNOME.

@@ -11,20 +11,20 @@ make deb
 
 Artefactos en `dist/deb/` (`*.deb`, `.changes`, `.buildinfo`). El `make deb` local no llama a `dput`; el PPA se sube aparte.
 
-El build usa el `go` del `PATH` (en esta máquina, `/usr/local/go`). Hace falta `debhelper`, GTK3/X11, `libayatana-appindicator-glib-dev` y `libwebkit2gtk-4.1-dev` (ventana Wails) en Ubuntu 25.10+. El paquete instala `lyrify` y `lyrify-window`.
+El build usa el `go` del `PATH` (en esta máquina, `/usr/local/go`). Hace falta `debhelper`, `golang-go`, GTK3/X11, `libayatana-appindicator-glib-dev` y `libwebkit2gtk-4.1-dev` (ventana Wails) en Ubuntu 25.10+. El PPA no tiene red: el fuente se sube con `vendor/` (`go mod vendor`). El paquete instala `lyrify` y `lyrify-window`.
 
 ## Instalar (local)
 
 ```bash
-sudo apt install ./dist/deb/lyrify_0.8.16-1_amd64.deb
+sudo apt install ./dist/deb/lyrify_0.8.19-1_amd64.deb
 lyrify --version
 ```
 
 Si `$HOME` no es legible por el usuario `_apt` (p. ej. `drwxr-x---`), `apt` avisa `Permission denied` al abrir el `.deb` desde el directorio personal. La instalación igual termina bien. Para evitar el aviso:
 
 ```bash
-cp dist/deb/lyrify_0.8.16-1_amd64.deb /tmp/
-sudo apt install /tmp/lyrify_0.8.16-1_amd64.deb
+cp dist/deb/lyrify_0.8.19-1_amd64.deb /tmp/
+sudo apt install /tmp/lyrify_0.8.19-1_amd64.deb
 ```
 
 Sin root se puede inspeccionar el payload:

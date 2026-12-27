@@ -46,7 +46,7 @@ More detail: [`docs/playback-sources.md`](docs/playback-sources.md) (Spanish).
 - Lyrics: `--lyrics=auto|lrclib|stub` (`auto` = LRCLIB)
 - Language: `--lyrics-lang=original|es` (also in overlay settings; EN→ES via Google Translate + cache)
 
-Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyrics.md`](docs/lyrics.md) (Spanish).
+Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyrics.md`](docs/lyrics.md) (Spanish). If LRCLIB has no match, the overlay and window show **Sin letras para este tema**.
 
 ## Stack
 
@@ -67,7 +67,7 @@ Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyri
 - [x] Dedicated Wails window (`--window`) — controls, i18n, settings, tight auto-fit
 - [x] Local `.deb` — packaging ready (`make deb`); PPA later
 - [ ] Optional Web API
-- [x] Publish v0.8.16 — GitHub Releases, PPA, and Windows artifacts
+- [x] Publish v0.8.19 — GitHub Releases, PPA, and Windows artifacts
 - [x] Extension on [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/)
 
 Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · close-out: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
@@ -133,6 +133,15 @@ Lyrify **detects** the session (`wayland` / `x11`) and picks the backend itself;
 
 ### GNOME extension (optional)
 
+The extension is **optional**. Lyrics come from the Lyrify app, which you install separately (`~/.local/bin` or `/usr/bin`). On Ubuntu the app alone already reads Spotify over MPRIS, shows the overlay, and uses the tray.
+
+What the extension adds:
+
+- **Always-on-top** overlay on every workspace, more reliable on Wayland.
+- Starts Lyrify when Spotify appears.
+- Hides it when Spotify closes.
+- The icon stays on the app tray.
+
 Supports **GNOME Shell 45–51**. UUID: `lyrify@alanjmrt94.github.io`. License: GPL-2.0-or-later.
 
 Recommended install: [https://extensions.gnome.org/extension/12533/lyrify/](https://extensions.gnome.org/extension/12533/lyrify/)
@@ -181,8 +190,8 @@ make tidy && make test && make build
 
 1. Ubuntu local close — done (extension needs logout to load)  
 2. Windows smoke with Wine — done (SMTC not in Wine)  
-3. Local `.deb` built; install with `sudo apt install ./dist/deb/lyrify_0.8.16-1_amd64.deb`  
-4. Publish v0.8.16 — GitHub Releases and PPA; extension on [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
+3. Local `.deb` built; install with `sudo apt install ./dist/deb/lyrify_0.8.19-1_amd64.deb`  
+4. Publish v0.8.19 — GitHub Releases and PPA; extension on [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
 5. Optional Web API, Wails unification, real Windows PC smoke  
 
 ## Contributors

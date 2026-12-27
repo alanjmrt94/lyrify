@@ -25,6 +25,10 @@
 
 # Dependencias y caché
 vendor/
+.home/
+.cache/
+.gopath/
+.gotmp/
 *.test
 *.out
 coverage.*

@@ -17,8 +17,13 @@ Publicada en [https://extensions.gnome.org/extension/12533/lyrify/](https://exte
 
 ## Qué hace
 
-- Marca las ventanas de Lyrify como **siempre encima** y en todos los escritorios (`make_above` / `stick`) — necesario en Wayland.
+La extensión es **opcional**. Las letras las muestra la app `lyrify`; hay que instalarla igual. En Ubuntu la app sola ya lee Spotify por MPRIS, muestra el overlay y usa la bandeja.
+
+Ventajas de la extensión:
+
+- Marca las ventanas de Lyrify como **siempre encima** y en todos los escritorios (`make_above` / `stick`), más firme en Wayland.
 - Cuando aparece Spotify (MPRIS), llama a `org.lyrify.Daemon.Show` o lanza `lyrify` si el daemon no está.
+- Al cerrar Spotify, pide `Hide` al daemon.
 - Sin icono propio en el panel: usa la bandeja de la app (círculo verde) para no duplicar. El menú de la bandeja cubre Mostrar / Ocultar / Salir.
 
 ## Requisitos
@@ -49,7 +54,7 @@ make pack-gnome-ext
 # → extensions/gnome/lyrify@alanjmrt94.github.io/lyrify@alanjmrt94.github.io.shell-extension.zip
 ```
 
-El zip incluye `metadata.json`, `extension.js`, `icon.png` y `LICENSE`. El `README.md` queda solo en el repo. `version-name` sale de `VERSION` (p. ej. `0.8.16`). El entero `version` lo asigna extensions.gnome.org; si falta `version-name`, la ficha muestra `1`.
+El zip incluye `metadata.json`, `extension.js`, `icon.png` y `LICENSE`. El `README.md` queda solo en el repo. `version-name` sale de `VERSION` (p. ej. `0.8.19`). El entero `version` lo asigna extensions.gnome.org; si falta `version-name`, la ficha muestra `1`.
 
 Antes de subir:
 

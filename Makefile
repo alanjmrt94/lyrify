@@ -68,8 +68,8 @@ WEBKIT_TAG ?= $(shell pkg-config --exists webkit2gtk-4.1 2>/dev/null && echo web
 WAILS_TAGS = wails,production,$(WEBKIT_TAG)
 
 build-window:
-	@echo "lyrify: compilando modo ventana (-tags $(WAILS_TAGS))"
-	go build -tags '$(WAILS_TAGS)' -o bin/$(APP)-window $(CMD)
+	@echo "lyrify: compilando modo ventana (-tags $(WAILS_TAGS),$(GO_TAGS))"
+	go build -tags '$(WAILS_TAGS),$(GO_TAGS)' -o bin/$(APP)-window $(CMD)
 
 pack-gnome-ext:
 	bash scripts/pack_gnome_ext.sh

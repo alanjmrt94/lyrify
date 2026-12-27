@@ -50,7 +50,7 @@ func TestEngineSurvivesLyricsNetworkError(t *testing.T) {
 	for !saw {
 		select {
 		case f := <-frames:
-			if f.LyricsErr == "no se pudieron cargar las letras" {
+			if f.LyricsErr == "No se pudieron cargar las letras" {
 				saw = true
 			}
 		case <-deadline:

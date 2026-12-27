@@ -42,7 +42,7 @@ Cuando exista el `.deb` local, este script sigue válido para `~/.local` sin roo
 
 ```bash
 make deb
-sudo apt install ./dist/deb/lyrify_0.8.16-1_amd64.deb
+sudo apt install ./dist/deb/lyrify_0.8.19-1_amd64.deb
 ```
 
 Detalle: [`packaging/debian/README.md`](../debian/README.md).

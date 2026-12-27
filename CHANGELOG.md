@@ -4,10 +4,17 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.8.19] — 2026-12-27
+
+Versión: **+3 patch** (correcciones). Base: 0.8.16.
+
+### Corregido
+- Overlay, ventana y CLI: los avisos de letras (`Sin letras para este tema`, errores de carga/traducción) empiezan con mayúscula. Documentado en `docs/lyrics.md`.
+- PPA: el build de Launchpad usa `golang-go`, módulos `vendor` y cache Go escribible en sbuild.
+- PPA: `lyrify-window` se compila con el mismo backend de bandeja que `lyrify` (`tray_glib` en Ubuntu 25.10+).
+
 ### Cambiado
-- Extensión GNOME: descripción más clara en `metadata.json` y `version-name` igual a la versión de la app (`0.8.16`). Sin `version-name`, GNOME y e.g.o muestran `1`.
-- README: captura del overlay sobre Spotify en Ubuntu (`assets/screenshots/sample-ubuntu.png`).
-- Docs: ficha de la extensión en [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/).
+- Extensión GNOME: la descripción aclara que es opcional, que hace falta la app y qué aporta (always-on-top en Wayland, abrir/ocultar con Spotify). Lo mismo queda en README y docs de Ubuntu.
 
 ## [0.8.16] — 2026-12-27
 
@@ -157,6 +164,7 @@ Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correccio
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.8.19]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.19
 [0.8.16]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.16
 [0.7.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.7.0
 [0.6.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.6.1

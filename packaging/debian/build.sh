@@ -14,7 +14,13 @@ mkdir -p "$OUT"
 
 # dpkg-buildpackage deja artefactos en el directorio padre.
 PARENT="$(dirname "$ROOT")"
-dpkg-buildpackage -us -uc -b
+# -d: en esta máquina el Go suele ser /usr/local/go, no el paquete golang-go.
+# El PPA sí declara golang-go y no usa este script.
+if command -v go >/dev/null 2>&1; then
+  dpkg-buildpackage -us -uc -b -d
+else
+  dpkg-buildpackage -us -uc -b
+fi
 
 shopt -s nullglob
 moved=0

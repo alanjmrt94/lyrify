@@ -29,6 +29,10 @@ Idioma de interfaz: `auto` (locale del SO; si no es español ni inglés → ingl
 
 ## Extensión GNOME (opcional)
 
-Companion: [https://extensions.gnome.org/extension/12533/lyrify/](https://extensions.gnome.org/extension/12533/lyrify/) · código en [`extensions/gnome/lyrify@alanjmrt94.github.io`](../extensions/gnome/lyrify@alanjmrt94.github.io/). Compatible con **GNOME Shell 45, 46, 47, 48, 49, 50 y 51**. No carga en GNOME 44 o anterior (hace falta ESM). En esta máquina se probó Shell **50.1**.
+La extensión es opcional. Las letras las muestra la app `lyrify`, que hay que instalar igual (`~/.local/bin` o `/usr/bin`). La app sola ya lee Spotify por MPRIS, muestra el overlay y usa la bandeja.
+
+Ventajas: overlay siempre encima y en todos los escritorios (más firme en Wayland), abrir Lyrify cuando aparece Spotify y ocultarlo al cerrarlo. El icono queda en la bandeja de la app.
+
+Companion: [https://extensions.gnome.org/extension/12533/lyrify/](https://extensions.gnome.org/extension/12533/lyrify/) · código en [`extensions/gnome/lyrify@alanjmrt94.github.io`](../extensions/gnome/lyrify@alanjmrt94.github.io/). Compatible con **GNOME Shell 45, 46, 47, 48, 49, 50 y 51**. En GNOME 44 o anterior hace falta ESM, así que no carga. En esta máquina se probó Shell **50.1**.
 
 En Wayland, GNOME no lista una UUID nueva hasta **cerrar sesión**. La extensión pide el binario `lyrify` en `~/.local/bin` o `/usr/bin`.
