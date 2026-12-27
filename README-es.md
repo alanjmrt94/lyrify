@@ -62,13 +62,13 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Cliente MPRIS real (Ubuntu) — lee tema/posición del Spotify de escritorio
 - [x] Letras reales vía **LRCLIB** (sin extensión Spicetify)
 - [x] Overlay always-on-top en Linux (GTK)
-- [-] Daemon/tray + D-Bus + extensión GNOME Shell — smoke local Ubuntu hecho; compatible con GNOME Shell **45–51**; Shell carga una UUID nueva tras cerrar sesión; e.g.o pendiente
+- [x] Daemon/tray + D-Bus + extensión GNOME Shell — compatible con GNOME Shell **45–51**; [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/)
 - [-] Cliente SMTC (Windows) — WinRT listo; smoke Wine: exe/CLI/ZIP/NSIS OK, SMTC no está en Wine; PC Windows real más adelante
 - [x] Ventana dedicada Wails (`--window`) — controles, i18n, ajustes, autoajuste
 - [x] `.deb` local — empaquetado listo (`make deb`); PPA después
 - [ ] Web API opcional
 - [x] Publicar v0.8.16 — GitHub Releases, PPA y artefactos de Windows
-- [ ] extensions.gnome.org — zip local listo; lo sube el autor
+- [x] Extensión en [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/)
 
 Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
 
@@ -122,7 +122,7 @@ En Linux el overlay imita el **Picture-in-Picture / top-view de Firefox**: venta
 
 Lyrify **detecta** la sesión (`wayland` / `x11`) y elige el backend solo; **ignora** un `GDK_BACKEND` heredado (Cursor/VS Code lo fijan a `wayland` y rompen el apilado). Overrides: `LYRIFY_GDK_BACKEND=x11|wayland`, `LYRIFY_WAYLAND=1`, `LYRIFY_X11=1`. Detalle técnico: [`.cursor/docs/overlay-linux.md`](.cursor/docs/overlay-linux.md).
 
-**Daemon + tray:** al cerrar el overlay con Spotify abierto va al **área de estado**; sin Spotify, sale. Se muestra al abrir Spotify (MPRIS). D-Bus: `org.lyrify.Daemon`. Extensión GNOME companion (always-on-top en Wayland; el icono queda en la bandeja): [`extensions/gnome/lyrify@alanjmrt94.github.io`](extensions/gnome/lyrify@alanjmrt94.github.io/).
+**Daemon + tray:** al cerrar el overlay con Spotify abierto va al **área de estado**; sin Spotify, sale. Se muestra al abrir Spotify (MPRIS). D-Bus: `org.lyrify.Daemon`. Extensión GNOME companion (always-on-top en Wayland; el icono queda en la bandeja): [Lyrify en extensions.gnome.org](https://extensions.gnome.org/extension/12533/lyrify/) · código en [`extensions/gnome/lyrify@alanjmrt94.github.io`](extensions/gnome/lyrify@alanjmrt94.github.io/).
 
 - Por defecto solo se ve la **letra** (engranaje y cerrar compactos).
 - Click en el engranaje → menú: opacidad letra/fondo (vinculables), colores, tamaño de letra, título, tamaño del recuadro, idioma de letra (original / español).
@@ -134,6 +134,8 @@ Lyrify **detecta** la sesión (`wayland` / `x11`) y elige el backend solo; **ign
 ### Extensión GNOME (opcional)
 
 Compatible con **GNOME Shell 45–51**. UUID: `lyrify@alanjmrt94.github.io`. Licencia GPL-2.0-or-later.
+
+Instalación recomendada: [https://extensions.gnome.org/extension/12533/lyrify/](https://extensions.gnome.org/extension/12533/lyrify/)
 
 ```bash
 UUID=lyrify@alanjmrt94.github.io
@@ -181,7 +183,7 @@ make tidy && make test && make build
 1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
 2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
 3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.8.16-1_amd64.deb`  
-4. Publicar v0.8.16 — GitHub Releases y PPA; e.g.o lo sube el autor  
+4. Publicar v0.8.16 — GitHub Releases y PPA; extensión en [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
 5. Web API opcional, unificación Wails, smoke en PC Windows real  
 
 ## Contribuidores

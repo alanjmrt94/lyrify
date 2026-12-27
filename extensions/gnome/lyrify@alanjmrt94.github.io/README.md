@@ -4,6 +4,8 @@ Companion de la app **Lyrify** para GNOME Shell **45–51**.
 
 UUID: `lyrify@alanjmrt94.github.io`
 
+Publicada en [https://extensions.gnome.org/extension/12533/lyrify/](https://extensions.gnome.org/extension/12533/lyrify/).
+
 ## Versiones de GNOME
 
 | GNOME Shell | Estado |
@@ -63,7 +65,7 @@ shexli extensions/gnome/lyrify@alanjmrt94.github.io/lyrify@alanjmrt94.github.io.
 | Pieza | Canal típico |
 |-------|----------------|
 | App Go (`lyrify`) | GitHub Releases, Flathub, .deb |
-| Esta extensión | [extensions.gnome.org](https://extensions.gnome.org) |
+| Esta extensión | [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/) |
 
 La extensión **no** descarga letras sola: habla con el daemon por D-Bus.
 

@@ -5,7 +5,7 @@
 | **Windows** | Setup **NSIS** + ZIP portable | Smoke de `.exe`/ZIP con **Wine** | Firma Authenticode; PC Windows real |
 | **Ubuntu** | Script de instalación de usuario | **`.deb` local** (`make deb`) | PPA [`ubuntu-tools`](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) |
 
-Cierre acordado: [`.cursor/plans/10-cierre-local.md`](../.cursor/plans/10-cierre-local.md). v0.8.16 se publica en GitHub Releases y en el PPA. El zip de extensions.gnome.org queda compilado para que lo suba el autor. La extensión GNOME declara Shell 45–51.
+Cierre acordado: [`.cursor/plans/10-cierre-local.md`](../.cursor/plans/10-cierre-local.md). v0.8.16 se publica en GitHub Releases y en el PPA. La extensión GNOME está en [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/) (Shell 45–51).
 
 ## Windows
 
