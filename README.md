@@ -6,6 +6,10 @@ Source-available desktop app that reads what Spotify is playing and shows **real
 
 Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (dedicated window) and **GTK3** (Linux overlay).
 
+![Lyrify overlay on top of Spotify on Ubuntu](assets/screenshots/sample-ubuntu.png)
+
+*Lyrify overlay above Spotify on Ubuntu.*
+
 ## Concept
 
 Lyrify detects the current track and playback position in Spotify, fetches synced lyrics, and scrolls them smoothly. It can sit as an overlay on top of games or other apps, as a dedicated window, or as a terminal client.

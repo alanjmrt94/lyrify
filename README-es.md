@@ -6,6 +6,10 @@ Aplicación de escritorio de **código público** que captura lo que se reproduc
 
 Optimizada para **Ubuntu (Linux)** y **Windows**. Escrita en **Go** (binarios nativos) con UI desktop vía **Wails**.
 
+![Overlay de Lyrify sobre Spotify en Ubuntu](assets/screenshots/sample-ubuntu.png)
+
+*Overlay de Lyrify encima de Spotify en Ubuntu.*
+
 ## Concepto
 
 Lyrify detecta la canción y el segundo exacto de reproducción en Spotify, obtiene letras sincronizadas y las desplaza de forma fluida. Puede vivir como overlay sobre juegos u otras apps, como ventana dedicada, o como cliente en terminal.

@@ -1,7 +1,8 @@
 {
   "uuid": "lyrify@alanjmrt94.github.io",
   "name": "Lyrify",
-  "description": "Integra Lyrify con GNOME: mantiene el overlay siempre encima (Wayland) y lo muestra al abrir Spotify. Requiere el binario lyrify instalado (~/.local/bin o /usr/bin).",
+  "description": "Complemento de Lyrify para GNOME. Muestra las letras de lo que suena en Spotify en un overlay siempre visible, también en Wayland, y lo abre cuando Spotify empieza a reproducir. Necesita la app Lyrify instalada.",
   "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
-  "url": "https://github.com/alanjmrt94/lyrify"
+  "url": "https://github.com/alanjmrt94/lyrify",
+  "version-name": "0.8.16"
 }

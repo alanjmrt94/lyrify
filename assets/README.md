@@ -50,6 +50,12 @@ Regenerar: `make icons` (Python + Pillow).
 
 Los embebidos en el binario viven en `internal/appicon/` (`tray.png`, `icon.png`) y se sincronizan con `make icons`. La bandeja usa `tray.png` (verde + glifo negro, poco margen). El menú de apps sigue con `icon.png`.
 
+### Capturas
+
+| Archivo | Uso |
+|---------|-----|
+| `screenshots/sample-ubuntu.png` | README: overlay sobre Spotify en Ubuntu |
+
 ### Ubuntu (.desktop)
 
 ```ini

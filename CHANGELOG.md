@@ -4,6 +4,10 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+### Cambiado
+- Extensión GNOME: descripción más clara en `metadata.json` y `version-name` igual a la versión de la app (`0.8.16`). Sin `version-name`, GNOME y e.g.o muestran `1`.
+- README: captura del overlay sobre Spotify en Ubuntu (`assets/screenshots/sample-ubuntu.png`).
+
 ## [0.8.16] — 2026-12-27
 
 Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correcciones). Base: 0.7.0.
