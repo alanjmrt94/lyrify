@@ -1,9 +1,16 @@
+lyrify (0.10.2-1) resolute; urgency=medium
+
+  * Lyrify 0.10.2: email del mantenedor corregido; CI con sanitizer de docs.
+  * Helpers locales de PPA/deb fuera del árbol público.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 20:30:00 -0300
+
 lyrify (0.10.1-1) resolute; urgency=medium
 
   * Lyrify 0.10.1: menú Settings/Salir en bandeja, dock y Windows; dbusmenu en GNOME.
   * Publicación: GitHub Releases y PPA ubuntu-tools.
 
- -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 20:52:00 -0300
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 20:52:00 -0300
 
 lyrify (0.8.19-1) resolute; urgency=medium
 
@@ -11,25 +18,25 @@ lyrify (0.8.19-1) resolute; urgency=medium
   * PPA: golang-go, vendor, cache Go en sbuild; lyrify-window usa el mismo backend de bandeja.
   * Publicación: GitHub Releases y PPA ubuntu-tools.
 
- -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 18:55:00 -0300
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 18:55:00 -0300
 
 lyrify (0.8.16-1) resolute; urgency=medium
 
   * Lyrify 0.8.16: lyrify-window en el .deb; correcciones de overlay, MPRIS, SMTC, LRCLIB y GNOME.
   * Publicación: GitHub Releases y PPA ubuntu-tools. Extensión e.g.o a cargo del autor.
 
- -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 16:45:00 -0300
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 16:45:00 -0300
 
 lyrify (0.7.0-1) resolute; urgency=medium
 
   * Lyrify 0.7.0: idioma de interfaz auto, caché de letras, señales MPRIS e icono de bandeja.
   * Publicación: GitHub Releases y PPA ubuntu-tools.
 
- -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 16:30:00 -0300
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 16:30:00 -0300
 
 lyrify (0.6.1-1) resolute; urgency=medium
 
   * Lyrify 0.6.1: paquete Debian local, defaults de instalación y cierre Ubuntu/Wine.
   * Sin publicación en PPA ni GitHub Releases.
 
- -- alanjmrt94 <alanjmrtinez94@gmail.com>  Sun, 27 Dec 2026 15:51:00 -0300
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Sun, 27 Dec 2026 15:51:00 -0300

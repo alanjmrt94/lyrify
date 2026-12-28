@@ -4,6 +4,17 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.10.2] — 2026-12-28
+
+Versión: **+1 patch** (metadata y CI). Base: 0.10.1. Sin publicar.
+
+### Corregido
+- Email del mantenedor en LICENSE, README, packaging Debian y `version.go`: `alanjmartinez94`.
+
+### Cambiado
+- CI: job de sanitizer de docs. Helpers locales de PPA/deb e ISOs quedan fuera del árbol público.
+- README: enlace a Launchpad/PPA y donaciones.
+
 ## [0.10.1] — 2026-12-27
 
 Versión: **+2 minor** (menú de icono en Linux/GNOME y bandeja Windows) y **+1 patch** (el menú de GNOME no se veía con el backend glib). Base: 0.8.19.
@@ -175,6 +186,7 @@ Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correccio
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.10.2]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.2
 [0.10.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.1
 [0.8.19]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.19
 [0.8.16]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.16

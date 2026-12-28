@@ -14,7 +14,7 @@ var Version = strings.TrimSpace(embedded)
 // Author is the primary maintainer identity.
 const (
 	AuthorName  = "alanjmrt94"
-	AuthorEmail = "alanjamrtinez94@gmail.com"
+	AuthorEmail = "alanjmartinez94@gmail.com"
 	GitHubURL   = "https://github.com/alanjmrt94/lyrify"
 	LaunchpadURL = "https://launchpad.net/~alanjmrt94"
 )

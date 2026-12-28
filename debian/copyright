@@ -1,10 +1,10 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: lyrify
-Upstream-Contact: alanjmrt94 <alanjamrtinez94@gmail.com>
+Upstream-Contact: alanjmrt94 <alanjmartinez94@gmail.com>
 Source: https://github.com/alanjmrt94/lyrify
 
 Files: *
-Copyright: 2026 alanjmrt94 <alanjamrtinez94@gmail.com>
+Copyright: 2026 alanjmrt94 <alanjmartinez94@gmail.com>
 License: PolyForm-Noncommercial-1.0.0
  You may use, compile, modify and share this software for noncommercial
  purposes, always keeping the original author notice. Selling this
@@ -17,7 +17,7 @@ License: PolyForm-Noncommercial-1.0.0
 
 Files: extensions/gnome/*
        extensions/gnome/*/*
-Copyright: 2026 alanjmrt94 <alanjamrtinez94@gmail.com>
+Copyright: 2026 alanjmrt94 <alanjmartinez94@gmail.com>
 License: GPL-2+
  This GNOME Shell extension is free software; you can redistribute it
  and/or modify it under the terms of the GNU General Public License as
@@ -28,6 +28,6 @@ License: GPL-2+
  version 2 is reproduced in /usr/share/common-licenses/GPL-2.
 
 Files: assets/*
-Copyright: 2026 alanjmrt94 <alanjamrtinez94@gmail.com>
+Copyright: 2026 alanjmrt94 <alanjmartinez94@gmail.com>
            Ideas and art: Laura Vedda
 License: PolyForm-Noncommercial-1.0.0

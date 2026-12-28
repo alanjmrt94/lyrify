@@ -38,13 +38,13 @@ Archivos en [`debian/`](../debian/) (raíz del repo). Build:
 
 ```bash
 make deb
-# → dist/deb/lyrify_0.10.1-1_amd64.deb
+# → dist/deb/lyrify_0.10.2-1_amd64.deb
 ```
 
 Instalar en el sistema (pide root):
 
 ```bash
-sudo apt install ./dist/deb/lyrify_0.10.1-1_amd64.deb
+sudo apt install ./dist/deb/lyrify_0.10.2-1_amd64.deb
 ```
 
 Si el home es `750`, `apt` puede avisar `_apt` / `Permission denied`. Copiá el `.deb` a `/tmp` e instalá desde ahí. Detalle en [`debian/README.md`](debian/README.md).

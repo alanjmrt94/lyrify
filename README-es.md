@@ -1,8 +1,10 @@
 # Lyrify
 
-<small>por [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjamrtinez94@gmail.com&gt; · PPA destino: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · <a href="README.md"><img src="https://flagcdn.com/w20/us.png" width="20" alt="Read in English" /> Read in English</a></small>
+<small>por [alanjmrt94](https://github.com/alanjmrt94) &lt;alanjmartinez94@gmail.com&gt; · Launchpad: [~alanjmrt94](https://launchpad.net/~alanjmrt94) · PPA: [ubuntu-tools](https://launchpad.net/~alanjmrt94/+archive/ubuntu/ubuntu-tools) · <a href="README.md"><img src="https://flagcdn.com/w20/us.png" width="20" alt="Read in English" /> Read in English</a></small>
 
 Aplicación de escritorio de **código público** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
+
+**Versión:** 0.10.2 — email del mantenedor, sanitizer de docs en CI, helpers locales de PPA ignorados. La última publicada sigue siendo **v0.10.1**.
 
 Optimizada para **Ubuntu (Linux)** y **Windows**. Escrita en **Go** (binarios nativos) con UI desktop vía **Wails**.
 
@@ -192,13 +194,19 @@ make tidy && make test && make build
 
 1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
 2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
-3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.10.1-1_amd64.deb`  
+3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.10.2-1_amd64.deb`  
 4. Publicar v0.10.1 — GitHub Releases y PPA; extensión en [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
 5. Web API opcional, unificación Wails, smoke en PC Windows real  
 
 ## Contribuidores
 
 - **Ideas y artístico:** [Laura Vedda](https://www.instagram.com/lau0796/)
+
+## Donaciones
+
+Si esta herramienta te sirve, podés apoyar el trabajo acá:
+
+[https://cafecito.app/alanjmrt94](https://cafecito.app/alanjmrt94)
 
 ## Licencia
 

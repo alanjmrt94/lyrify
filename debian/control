@@ -1,7 +1,7 @@
 Source: lyrify
 Section: sound
 Priority: optional
-Maintainer: alanjmrt94 <alanjamrtinez94@gmail.com>
+Maintainer: alanjmrt94 <alanjmartinez94@gmail.com>
 Build-Depends:
  debhelper-compat (= 13),
  golang-go,

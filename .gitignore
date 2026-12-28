@@ -67,3 +67,11 @@ wailsjs/
 
 # Traducciones / cache local del usuario (por si se genera en el árbol)
 .cache/
+
+# Helpers / harness local (no CI)
+scripts/ppa-release-series.sh
+scripts/build-deb.sh
+tests/vm/
+tests/docker/
+*.iso
+*.iso.part
