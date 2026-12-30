@@ -43,6 +43,7 @@ override_dh_auto_install:
 	install -D -m 755 bin/lyrify-window debian/lyrify/usr/bin/lyrify-window
 	install -D -m 644 debian/lyrify.desktop debian/lyrify/usr/share/applications/lyrify.desktop
 	install -D -m 644 LICENSE debian/lyrify/usr/share/doc/lyrify/LICENSE
+	install -D -m 644 debian/lyrify.1 debian/lyrify/usr/share/man/man1/lyrify.1
 	set -e; for size in 16 32 48 64 128 256 512; do \
 		install -D -m 644 assets/icon-$$size.png \
 			debian/lyrify/usr/share/icons/hicolor/$${size}x$${size}/apps/lyrify.png; \
@@ -55,3 +56,7 @@ override_dh_auto_clean:
 
 # dwz no aplica bien a binarios Go.
 override_dh_dwz:
+
+override_dh_strip:
+	dh_strip --no-automatic-dbgsym
+

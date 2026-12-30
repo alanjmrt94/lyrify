@@ -12,7 +12,7 @@ jobs:
   sanitized-docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - name: Sanitized docs (no local path leaks)
@@ -25,7 +25,7 @@ jobs:
   test-linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - uses: actions/setup-go@v5
@@ -35,22 +35,24 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y pkg-config libgtk-3-dev libx11-dev \
-            libayatana-appindicator3-dev
+            libayatana-appindicator3-dev libwebkit2gtk-4.1-dev
       - name: Test
-        run: go test ./...
+        run: go test -race -tags tray_ayatana3 ./...
       - name: Build overlay (ayatana3)
         run: make build TRAY=ayatana3
+      - name: Build window
+        run: make build-window
 
   test-windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
       - uses: actions/setup-go@v5
         with:
           go-version: "1.25.x"
       - name: Test (non-CGO packages)
-        run: go test ./internal/config ./internal/lyrics ./internal/sync ./internal/translate ./internal/i18n ./internal/version ./internal/spotify
+        run: go test ./internal/config ./internal/lyrics ./internal/sync ./internal/translate ./internal/i18n ./internal/version ./internal/spotify ./internal/fsutil ./internal/ui/wintray
       - name: Build Windows CLI (SMTC, no CGo)
         run: go build -trimpath -o lyrify.exe ./cmd/lyrify

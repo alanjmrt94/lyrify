@@ -14,9 +14,17 @@ mkdir -p "$OUT"
 git archive --format=tar HEAD | tar -x -C "$OUT"
 
 if command -v pkg-config >/dev/null && pkg-config --exists gtk+-3.0; then
-  make build || true
-  if [[ -f bin/lyrify ]]; then
-    cp -a bin/lyrify "$OUT/lyrify-linux-amd64"
+  make -C "$OUT" build
+  if [[ ! -f "$OUT/bin/lyrify" ]]; then
+    echo "lyrify: make build no generó bin/lyrify" >&2
+    exit 1
+  fi
+  cp -a "$OUT/bin/lyrify" "$OUT/lyrify-linux-amd64"
+  if pkg-config --exists webkit2gtk-4.1 || pkg-config --exists webkit2gtk-4.0; then
+    make -C "$OUT" build-window
+    if [[ -f "$OUT/bin/lyrify-window" ]]; then
+      cp -a "$OUT/bin/lyrify-window" "$OUT/lyrify-window-linux-amd64"
+    fi
   fi
 fi
 

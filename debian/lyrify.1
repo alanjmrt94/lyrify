@@ -1,0 +1,61 @@
+.TH LYRIFY 1 "diciembre 2026" "Lyrify" "Órdenes de usuario"
+.SH NOMBRE
+lyrify \- letras de Spotify en tiempo real
+.SH SINOPSIS
+.B lyrify
+[\fIopciones\fR]
+.SH DESCRIPCIÓN
+Lyrify lee el tema y la posición de Spotify (MPRIS en Linux, SMTC en Windows)
+y muestra la letra sincronizada. El modo por defecto es un overlay flotante.
+.SH OPCIONES
+.TP
+.B \-\-overlay
+Overlay always\-on\-top (default).
+.TP
+.B \-\-cli
+Letras en la terminal.
+.TP
+.B \-\-window
+Ventana dedicada (binario compilado con Wails; en el paquete Debian es \fBlyrify\-window\fR).
+.TP
+.B \-\-cli\fR, \fB\-\-overlay\fR, \fB\-\-window\fR
+Eligen el modo de interfaz.
+.TP
+.B \-\-source=\fIauto|mpris|smtc|webapi|stub\fR
+Fuente de reproducción. \fBauto\fR usa MPRIS o SMTC. \fBwebapi\fR es opcional (Spotify Connect).
+.TP
+.B \-\-lyrics=\fIauto|lrclib|stub\fR
+Proveedor de letras. \fBauto\fR = LRCLIB.
+.TP
+.B \-\-lyrics\-lang=\fIoriginal|es|en|zh|it|fr|de\fR
+Idioma de la letra mostrada.
+.TP
+.B \-\-settings
+Abre el diálogo de opciones.
+.TP
+.B \-\-quit
+Pide a la instancia en ejecución que salga (Linux).
+.TP
+.B \-\-controls
+Overlay: muestra siempre título y botones de reproducción.
+.TP
+.B \-\-spotify\-login
+Login OAuth PKCE de Spotify Web API. Requiere \fBSPOTIFY_CLIENT_ID\fR.
+Guarda el token en el directorio de config del usuario (modo 0600).
+.TP
+.B \-\-version
+Muestra la versión y sale.
+.SH ARCHIVOS
+.TP
+.I ~/.config/lyrify/config.json
+Preferencias.
+.TP
+.I ~/.cache/lyrify/lyrics/
+Caché de letras.
+.TP
+.I ~/.config/lyrify/spotify\-auth.json
+Token Web API, si se usó \fB\-\-spotify\-login\fR.
+.SH VER TAMBIÉN
+Documentación del proyecto: README y \fIdocs/\fR.
+.SH AUTOR
+alanjmrt94

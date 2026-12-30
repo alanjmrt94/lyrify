@@ -44,7 +44,7 @@ rm -f "${STAGE}/"* "${OUT}/${ZIP_NAME}" "${OUT}/${SETUP_NAME}" \
 # --- VERSIONINFO + icono embebido (solo durante este build; .syso rompe Linux) ---
 if ! command -v goversioninfo >/dev/null 2>&1; then
   echo "lyrify: instalando goversioninfo…"
-  go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
+  go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1
 fi
 
 # Ajustar FileVersion del JSON en caliente (copia temporal).

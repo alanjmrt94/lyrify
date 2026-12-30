@@ -22,6 +22,10 @@
 *.zip
 *.asc
 *.sig
+SHA256SUMS
+SHA256SUMS.*
+*.sha256
+*.buildinfo
 
 # Dependencias y caché
 vendor/

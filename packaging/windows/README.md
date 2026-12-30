@@ -72,7 +72,7 @@ Win7/8/XP quedan fuera de alcance.
 ## Manual (sin script)
 
 ```bash
-go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@latest
+go install github.com/josephspurrier/goversioninfo/cmd/goversioninfo@v1.4.1
 cd packaging/windows
 goversioninfo -icon=../../assets/icon.ico -o=../../cmd/lyrify/resource.syso versioninfo.json
 cd ../..
