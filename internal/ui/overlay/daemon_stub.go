@@ -2,11 +2,9 @@
 
 package overlay
 
-import "fmt"
-
-// RequestQuit is Linux-only: the daemon D-Bus lives with the overlay.
+// RequestQuit is a no-op outside Linux: Windows uses the tray/window process.
 func RequestQuit() error {
-	return fmt.Errorf("daemon: solo disponible en Linux")
+	return nil
 }
 
 // TryOpenSettings is Linux-only.

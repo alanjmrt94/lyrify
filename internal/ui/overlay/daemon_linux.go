@@ -23,27 +23,71 @@ const (
 var errDaemonMissing = errors.New("daemon: Lyrify no está en ejecución")
 
 type daemonAPI struct {
-	mu sync.Mutex
+	mu   sync.Mutex
+	conn *dbus.Conn
 }
 
-func (d *daemonAPI) Ping() (string, *dbus.Error) { return "ok", nil }
+func senderUID(conn *dbus.Conn, sender dbus.Sender) (uint32, error) {
+	var uid uint32
+	err := conn.BusObject().Call("org.freedesktop.DBus.GetConnectionUnixUser", 0, string(sender)).Store(&uid)
+	return uid, err
+}
 
-func (d *daemonAPI) Show() *dbus.Error {
+func (d *daemonAPI) allow(sender dbus.Sender) *dbus.Error {
+	if d.conn == nil || sender == "" {
+		return dbus.NewError("org.lyrify.Daemon.Error.Denied", []interface{}{"emisor D-Bus no válido"})
+	}
+	uid, err := senderUID(d.conn, sender)
+	if err != nil || uid != uint32(os.Getuid()) {
+		return dbus.NewError("org.lyrify.Daemon.Error.Denied", []interface{}{"solo el mismo usuario puede controlar Lyrify"})
+	}
+	return nil
+}
+
+func nameOwnerSameUser(conn *dbus.Conn, name string) bool {
+	var owner string
+	if err := conn.BusObject().Call("org.freedesktop.DBus.GetNameOwner", 0, name).Store(&owner); err != nil || owner == "" {
+		return false
+	}
+	uid, err := senderUID(conn, dbus.Sender(owner))
+	return err == nil && uid == uint32(os.Getuid())
+}
+
+func (d *daemonAPI) Ping(sender dbus.Sender) (string, *dbus.Error) {
+	if err := d.allow(sender); err != nil {
+		return "", err
+	}
+	return "ok", nil
+}
+
+func (d *daemonAPI) Show(sender dbus.Sender) *dbus.Error {
+	if err := d.allow(sender); err != nil {
+		return err
+	}
 	setOverlayVisible(true)
 	return nil
 }
 
-func (d *daemonAPI) Hide() *dbus.Error {
+func (d *daemonAPI) Hide(sender dbus.Sender) *dbus.Error {
+	if err := d.allow(sender); err != nil {
+		return err
+	}
 	setOverlayVisible(false)
 	return nil
 }
 
-func (d *daemonAPI) Quit() *dbus.Error {
+func (d *daemonAPI) Quit(sender dbus.Sender) *dbus.Error {
+	if err := d.allow(sender); err != nil {
+		return err
+	}
 	requestOverlayQuit()
 	return nil
 }
 
-func (d *daemonAPI) OpenSettings() *dbus.Error {
+func (d *daemonAPI) OpenSettings(sender dbus.Sender) *dbus.Error {
+	if err := d.allow(sender); err != nil {
+		return err
+	}
 	openOverlaySettings()
 	return nil
 }
@@ -126,12 +170,14 @@ func claimDaemonBus() (*dbus.Conn, error) {
 		return nil, fmt.Errorf("daemon: RequestName: %w", err)
 	}
 	if reply != dbus.RequestNameReplyPrimaryOwner {
-		_ = conn.Object(daemonBusName, daemonObjectPath).Call(daemonInterface+".Show", 0).Store()
+		if nameOwnerSameUser(conn, daemonBusName) {
+			_ = conn.Object(daemonBusName, daemonObjectPath).Call(daemonInterface+".Show", 0).Store()
+		}
 		_ = conn.Close()
 		return nil, ErrAlreadyRunning
 	}
 
-	api := &daemonAPI{}
+	api := &daemonAPI{conn: conn}
 	props, err := prop.Export(conn, daemonObjectPath, prop.Map{
 		daemonInterface: {
 			"Visible": {

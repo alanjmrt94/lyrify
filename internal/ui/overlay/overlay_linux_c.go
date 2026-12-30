@@ -92,6 +92,7 @@ static int lyrify_tray_mode_saved = 0;
 static int lyrify_lyrics_lang_saved = 0;
 static int lyrify_settings_dirty = 0;
 static GtkWidget* lyrify_window = NULL;
+static volatile int lyrify_visible_flag = 0;
 static GtkWidget* lyrify_chrome = NULL;
 static GtkWidget* lyrify_top = NULL;
 static GtkWidget* lyrify_btn_translate = NULL;
@@ -314,6 +315,7 @@ static void lyrify_overlay_show_win(void) {
 	if (lyrify_window == NULL) return;
 	gtk_widget_show(lyrify_window);
 	gtk_window_present(GTK_WINDOW(lyrify_window));
+	lyrify_visible_flag = 1;
 	lyrify_force_pip();
 }
 
@@ -324,6 +326,7 @@ static void lyrify_overlay_hide_win(void) {
 	if (lyrify_window != NULL) {
 		gtk_widget_hide(lyrify_window);
 	}
+	lyrify_visible_flag = 0;
 }
 
 static gboolean lyrify_idle_show(gpointer data) {
@@ -342,7 +345,7 @@ void lyrify_overlay_show(void) { g_idle_add(lyrify_idle_show, NULL); }
 void lyrify_overlay_hide(void) { g_idle_add(lyrify_idle_hide, NULL); }
 
 int lyrify_overlay_is_visible(void) {
-	return lyrify_window != NULL && gtk_widget_get_visible(lyrify_window) ? 1 : 0;
+	return lyrify_visible_flag ? 1 : 0;
 }
 
 static gboolean lyrify_on_delete(GtkWidget *widget, GdkEvent *event, gpointer data) {
