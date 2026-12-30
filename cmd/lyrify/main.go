@@ -1,11 +1,13 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"os"
 	"runtime"
+	"time"
 
 	"github.com/alanjmrt94/lyrify/internal/config"
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
@@ -29,12 +31,22 @@ func main() {
 	source := flag.String("source", string(spotify.SourceAuto), "Fuente de playback: auto|mpris|smtc|webapi|stub")
 	lyricsSrc := flag.String("lyrics", string(lyrics.SourceAuto), "Proveedor de letras: auto|lrclib|stub|bltest")
 	lyricsLang := flag.String("lyrics-lang", "", "Idioma de letra: original|es|en|zh|it|fr|de (vacío = config)")
+	spotifyLogin := flag.Bool("spotify-login", false, "Login OAuth PKCE de Spotify Web API (requiere SPOTIFY_CLIENT_ID)")
 	flag.Parse()
 
 	if *showVersion {
 		fmt.Printf("lyrify %s\n", version.Version)
 		fmt.Printf("Autor: %s <%s>\n", version.AuthorName, version.AuthorEmail)
 		fmt.Printf("%s\n", version.GitHubURL)
+		return
+	}
+	if *spotifyLogin {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
+		defer cancel()
+		if err := spotify.LoginWebAPI(ctx); err != nil {
+			fatal(err)
+		}
+		fmt.Println("lyrify: login de Spotify Web API listo. Usá --source=webapi")
 		return
 	}
 	if *quitDaemon {

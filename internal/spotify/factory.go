@@ -25,7 +25,7 @@ func NewClient(source Source) (Client, error) {
 	case SourceStub:
 		return StubClient{}, nil
 	case SourceWebAPI:
-		return nil, fmt.Errorf("fuente webapi: aún no implementada (prioridad 3, opcional)")
+		return newWebAPIClient()
 	case SourceMPRIS:
 		return newMPRISClient()
 	case SourceSMTC:
