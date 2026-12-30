@@ -4,6 +4,9 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+### Corregido
+- CI Windows: el test de escritura atómica ya no exige bits Unix `0600` (`FileMode.Perm()` ahí suele verse `0666`). El binario publicado **1.0.0** no cambia.
+
 ## [1.0.0] — 2026-12-30
 
 Versión: **1.0.0**. Base publicada: 0.10.1. Incluye el trabajo local 0.10.2–0.10.9. GitHub tag `v1.0.0` y PPA (`resolute`, `stonking`).

@@ -3,6 +3,7 @@ package fsutil
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -23,7 +24,8 @@ func TestWriteFileAtomicRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if info.Mode().Perm() != 0o600 {
+	// En Windows FileMode.Perm() no refleja bits Unix (suele verse 0666).
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
 		t.Fatalf("perm=%o", info.Mode().Perm())
 	}
 	matches, _ := filepath.Glob(filepath.Join(dir, "doc.json.*.tmp"))
