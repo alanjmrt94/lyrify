@@ -4,7 +4,9 @@ package deps
 
 import (
 	"fmt"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
@@ -16,22 +18,22 @@ type Finding struct {
 	Message  string
 }
 
-// CheckUbuntu looks for GTK/tray build-time libraries used at runtime.
+// CheckUbuntu looks for GTK/tray runtime libraries (not -dev / pkg-config).
 func CheckUbuntu() []Finding {
 	var out []Finding
 	checks := []struct {
-		id, pkg, pc string
-		critical    bool
-		msgES       string
+		id, pkg, soname string
+		critical        bool
+		msgES           string
 	}{
-		{"gtk3", "libgtk-3-0", "gtk+-3.0", true, "Falta GTK3 (necesario para el overlay)."},
-		{"x11", "libx11-6", "x11", false, "Falta X11; en Wayland el overlay usa XWayland."},
-		{"ayatana-glib", "libayatana-appindicator-glib1", "ayatana-appindicator-glib", false, "Bandeja moderna (ayatana-glib) no detectada."},
-		{"ayatana3", "libayatana-appindicator3-1", "ayatana-appindicator3-0.1", false, "Bandeja Ayatana3 no detectada."},
-		{"appindicator", "libappindicator3-1", "appindicator3-0.1", false, "Bandeja legacy appindicator3 no detectada."},
+		{"gtk3", "libgtk-3-0", "libgtk-3.so.0", true, "Falta GTK3 (necesario para el overlay)."},
+		{"x11", "libx11-6", "libX11.so.6", false, "Falta X11; en Wayland el overlay usa XWayland."},
+		{"ayatana-glib", "libayatana-appindicator-glib1", "libayatana-appindicator-glib.so", false, "Bandeja moderna (ayatana-glib) no detectada."},
+		{"ayatana3", "libayatana-appindicator3-1", "libayatana-appindicator3.so.1", false, "Bandeja Ayatana3 no detectada."},
+		{"appindicator", "libappindicator3-1", "libappindicator3.so.1", false, "Bandeja legacy appindicator3 no detectada."},
 	}
 	for _, c := range checks {
-		if pkgConfigExists(c.pc) {
+		if runtimeLibExists(c.soname) {
 			continue
 		}
 		out = append(out, Finding{
@@ -41,10 +43,9 @@ func CheckUbuntu() []Finding {
 			Message:  c.msgES,
 		})
 	}
-	// Tray soft: only warn if NONE of the tray pcs exist.
-	hasTray := pkgConfigExists("ayatana-appindicator-glib") ||
-		pkgConfigExists("ayatana-appindicator3-0.1") ||
-		pkgConfigExists("appindicator3-0.1")
+	hasTray := runtimeLibExists("libayatana-appindicator-glib.so") ||
+		runtimeLibExists("libayatana-appindicator3.so.1") ||
+		runtimeLibExists("libappindicator3.so.1")
 	if hasTray {
 		filtered := out[:0]
 		for _, f := range out {
@@ -58,9 +59,37 @@ func CheckUbuntu() []Finding {
 	return out
 }
 
-func pkgConfigExists(name string) bool {
-	cmd := exec.Command("pkg-config", "--exists", name)
-	return cmd.Run() == nil
+func runtimeLibExists(soname string) bool {
+	if soname == "" {
+		return false
+	}
+	if ldconfigHas(soname) {
+		return true
+	}
+	dirs := []string{
+		"/lib", "/lib64", "/usr/lib", "/usr/lib64",
+		"/lib/x86_64-linux-gnu", "/usr/lib/x86_64-linux-gnu",
+		"/lib/aarch64-linux-gnu", "/usr/lib/aarch64-linux-gnu",
+	}
+	for _, dir := range dirs {
+		matches, err := filepath.Glob(filepath.Join(dir, soname+"*"))
+		if err == nil && len(matches) > 0 {
+			return true
+		}
+		if _, err := os.Stat(filepath.Join(dir, soname)); err == nil {
+			return true
+		}
+	}
+	return false
+}
+
+func ldconfigHas(soname string) bool {
+	cmd := exec.Command("ldconfig", "-p")
+	out, err := cmd.Output()
+	if err != nil {
+		return false
+	}
+	return strings.Contains(string(out), soname)
 }
 
 // AptInstallHint builds a suggested apt command for findings.
