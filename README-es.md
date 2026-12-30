@@ -4,7 +4,7 @@
 
 Aplicación de escritorio de **código público** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
 
-**Versión:** 0.10.2 — email del mantenedor, sanitizer de docs en CI, helpers locales de PPA ignorados. La última publicada sigue siendo **v0.10.1**.
+**Versión:** 0.10.9 — chequeo de libs en runtime, D-Bus del mismo usuario, visibilidad del overlay, `-trimpath`, permisos de CI. La última publicada sigue siendo **v0.10.1**.
 
 Optimizada para **Ubuntu (Linux)** y **Windows**. Escrita en **Go** (binarios nativos) con UI desktop vía **Wails**.
 
@@ -47,6 +47,7 @@ Más detalle: [`docs/playback-sources.md`](docs/playback-sources.md).
 - Playback: `--source=auto|mpris|smtc|webapi|stub`
 - Letras: `--lyrics=auto|lrclib|stub` (`auto` = LRCLIB)
 - Idioma: `--lyrics-lang=original|es` (también en ajustes del overlay; EN→ES con Google Translate + cache)
+- Idioma de la UI: español e inglés. Default `auto` (locale del SO; si no es ES/EN → inglés). Combo en overlay y ventana: «Autodetectar sistema».
 
 Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/lyrics.md`](docs/lyrics.md). Si LRCLIB no tiene el tema, el overlay y la ventana muestran **Sin letras para este tema**.
 
@@ -194,7 +195,7 @@ make tidy && make test && make build
 
 1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
 2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
-3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.10.2-1_amd64.deb`  
+3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.10.9-1_amd64.deb`  
 4. Publicar v0.10.1 — GitHub Releases y PPA; extensión en [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
 5. Web API opcional, unificación Wails, smoke en PC Windows real  
 

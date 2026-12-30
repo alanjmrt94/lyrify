@@ -4,7 +4,7 @@
 
 Source-available desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
 
-**Version:** 0.10.2 — maintainer email metadata, docs sanitizer in CI, local PPA helpers ignored. Latest published release remains **v0.10.1**.
+**Version:** 0.10.9 — runtime library checks, same-user D-Bus, overlay visibility, `-trimpath`, CI permissions. Latest published release remains **v0.10.1**.
 
 Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (dedicated window) and **GTK3** (Linux overlay).
 
@@ -47,6 +47,7 @@ More detail: [`docs/playback-sources.md`](docs/playback-sources.md) (Spanish).
 - Playback: `--source=auto|mpris|smtc|webapi|stub`
 - Lyrics: `--lyrics=auto|lrclib|stub` (`auto` = LRCLIB)
 - Language: `--lyrics-lang=original|es` (also in overlay settings; EN→ES via Google Translate + cache)
+- UI language: Spanish and English. Default `auto` (system locale; if not ES/EN → English). Combo in overlay and window: “Autodetect system”.
 
 Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyrics.md`](docs/lyrics.md) (Spanish). If LRCLIB has no match, the overlay and window show **Sin letras para este tema**.
 
@@ -193,7 +194,7 @@ make tidy && make test && make build
 
 1. Ubuntu local close — done (extension needs logout to load)  
 2. Windows smoke with Wine — done (SMTC not in Wine)  
-3. Local `.deb` built; install with `sudo apt install ./dist/deb/lyrify_0.10.2-1_amd64.deb`  
+3. Local `.deb` built; install with `sudo apt install ./dist/deb/lyrify_0.10.9-1_amd64.deb`  
 4. Publish v0.10.1 — GitHub Releases and PPA; extension on [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
 5. Optional Web API, Wails unification, real Windows PC smoke  
 

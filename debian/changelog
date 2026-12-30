@@ -1,3 +1,45 @@
+lyrify (0.10.9-1) resolute; urgency=medium
+
+  * Documentar Ubuntu hasta stonking e idioma de UI auto/es/en.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+lyrify (0.10.8-1) resolute; urgency=medium
+
+  * CI: permissions contents:read y checkout sin persistir credenciales.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+lyrify (0.10.7-1) resolute; urgency=medium
+
+  * Compilar con -trimpath.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+lyrify (0.10.6-1) resolute; urgency=medium
+
+  * --quit fuera de Linux queda como no-op.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+lyrify (0.10.5-1) resolute; urgency=medium
+
+  * Overlay: visibilidad con flag atómico, sin GTK desde D-Bus.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+lyrify (0.10.4-1) resolute; urgency=medium
+
+  * Daemon D-Bus: solo el mismo UID puede controlar Lyrify.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
+lyrify (0.10.3-1) resolute; urgency=medium
+
+  * Dependencias Ubuntu: detectar .so de runtime, no pkg-config.
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Mon, 28 Dec 2026 23:40:00 -0300
+
 lyrify (0.10.2-1) resolute; urgency=medium
 
   * Lyrify 0.10.2: email del mantenedor corregido; CI con sanitizer de docs.

@@ -4,6 +4,57 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [0.10.9] — 2026-12-28
+
+Versión: **+1 patch**. Base: 0.10.8. Sin publicar.
+
+### Cambiado
+- Docs Ubuntu: el rango conceptual llega a **stonking**. El PPA publicado sigue en `resolute`.
+- README: idioma de UI `auto|es|en`.
+
+## [0.10.8] — 2026-12-28
+
+Versión: **+1 patch**. Base: 0.10.7. Sin publicar.
+
+### Cambiado
+- CI: `permissions: contents: read` y checkout con `persist-credentials: false`.
+
+## [0.10.7] — 2026-12-28
+
+Versión: **+1 patch**. Base: 0.10.6. Sin publicar.
+
+### Cambiado
+- Builds Go con `-trimpath` (CLI, overlay, ventana y exe de Windows).
+
+## [0.10.6] — 2026-12-28
+
+Versión: **+1 patch**. Base: 0.10.5. Sin publicar.
+
+### Cambiado
+- `--quit` fuera de Linux es no-op: Windows cierra por bandeja/ventana.
+
+## [0.10.5] — 2026-12-28
+
+Versión: **+1 patch**. Base: 0.10.4. Sin publicar.
+
+### Corregido
+- La visibilidad del overlay se lee de un flag atómico; no se consulta GTK desde el hilo D-Bus.
+
+## [0.10.4] — 2026-12-28
+
+Versión: **+1 patch**. Base: 0.10.3. Sin publicar.
+
+### Corregido
+- El daemon D-Bus solo acepta Ping/Show/Hide/Quit/OpenSettings del mismo UID.
+- Si el nombre ya está tomado, solo pide Show cuando el dueño es el mismo usuario.
+
+## [0.10.3] — 2026-12-28
+
+Versión: **+1 patch**. Base: 0.10.2. Sin publicar.
+
+### Corregido
+- El chequeo Ubuntu de GTK/X11/bandeja mira las `.so` de runtime (`ldconfig` / rutas multiarch), no `pkg-config` ni paquetes `-dev`.
+
 ## [0.10.2] — 2026-12-28
 
 Versión: **+1 patch** (metadata y CI). Base: 0.10.1. Sin publicar.
@@ -186,6 +237,13 @@ Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correccio
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[0.10.9]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.9
+[0.10.8]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.8
+[0.10.7]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.7
+[0.10.6]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.6
+[0.10.5]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.5
+[0.10.4]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.4
+[0.10.3]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.3
 [0.10.2]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.2
 [0.10.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.1
 [0.8.19]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.8.19

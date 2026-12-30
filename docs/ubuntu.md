@@ -1,6 +1,6 @@
-# Ubuntu — dependencias (focal → resolute)
+# Ubuntu — dependencias (focal → stonking)
 
-Lyrify se prueba conceptualmente en Ubuntu **20.04 (focal)** hasta **26.x (resolute)**.
+Lyrify se prueba conceptualmente en Ubuntu **20.04 (focal)** hasta **26.10 (stonking)**. El PPA publica hoy `resolute`; `stonking` queda para el próximo upload.
 
 ## Runtime / build overlay
 

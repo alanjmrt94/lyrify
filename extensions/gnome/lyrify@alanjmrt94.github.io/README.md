@@ -54,7 +54,7 @@ make pack-gnome-ext
 # → extensions/gnome/lyrify@alanjmrt94.github.io/lyrify@alanjmrt94.github.io.shell-extension.zip
 ```
 
-El zip incluye `metadata.json`, `extension.js`, `icon.png` y `LICENSE`. El `README.md` queda solo en el repo. `version-name` sale de `VERSION` (p. ej. `0.10.2`). El entero `version` lo asigna extensions.gnome.org; si falta `version-name`, la ficha muestra `1`.
+El zip incluye `metadata.json`, `extension.js`, `icon.png` y `LICENSE`. El `README.md` queda solo en el repo. `version-name` sale de `VERSION` (p. ej. `0.10.9`). El entero `version` lo asigna extensions.gnome.org; si falta `version-name`, la ficha muestra `1`.
 
 Antes de subir:
 
