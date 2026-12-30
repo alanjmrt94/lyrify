@@ -61,7 +61,7 @@ tray-info:
 
 build:
 	@echo "lyrify: compilando con bandeja=$(TRAY) (-tags $(GO_TAGS))"
-	go build -tags '$(GO_TAGS)' -o bin/$(APP) $(CMD)
+	go build -trimpath -tags '$(GO_TAGS)' -o bin/$(APP) $(CMD)
 
 # Ventana Wails (WebKit/WebView2). No incluye overlay GTK.
 # Wails exige production|dev; en Ubuntu reciente hace falta webkit2_41.
@@ -70,7 +70,7 @@ WAILS_TAGS = wails,production,$(WEBKIT_TAG)
 
 build-window:
 	@echo "lyrify: compilando modo ventana (-tags $(WAILS_TAGS),$(GO_TAGS))"
-	go build -tags '$(WAILS_TAGS),$(GO_TAGS)' -o bin/$(APP)-window $(CMD)
+	go build -trimpath -tags '$(WAILS_TAGS),$(GO_TAGS)' -o bin/$(APP)-window $(CMD)
 
 pack-gnome-ext:
 	bash scripts/pack_gnome_ext.sh
