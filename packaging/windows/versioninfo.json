@@ -1,15 +1,15 @@
 {
   "FixedFileInfo": {
     "FileVersion": {
-      "Major": 0,
-      "Minor": 10,
-      "Patch": 9,
+      "Major": 1,
+      "Minor": 0,
+      "Patch": 0,
       "Build": 0
     },
     "ProductVersion": {
-      "Major": 0,
-      "Minor": 10,
-      "Patch": 9,
+      "Major": 1,
+      "Minor": 0,
+      "Patch": 0,
       "Build": 0
     },
     "FileFlagsMask": "3f",
@@ -22,12 +22,12 @@
     "Comments": "Lyrify \u2014 letras en tiempo real para Spotify",
     "CompanyName": "alanjmrt94",
     "FileDescription": "Lyrify",
-    "FileVersion": "0.10.9",
+    "FileVersion": "1.0.0",
     "InternalName": "lyrify",
     "LegalCopyright": "Copyright (c) 2026 alanjmrt94 — PolyForm Noncommercial 1.0.0",
     "OriginalFilename": "lyrify.exe",
     "ProductName": "Lyrify",
-    "ProductVersion": "0.10.9"
+    "ProductVersion": "1.0.0"
   },
   "VarFileInfo": {
     "Translation": {

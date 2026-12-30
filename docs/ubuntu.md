@@ -1,6 +1,6 @@
 # Ubuntu — dependencias (focal → stonking)
 
-Lyrify se prueba conceptualmente en Ubuntu **20.04 (focal)** hasta **26.10 (stonking)**. El PPA publica hoy `resolute`; `stonking` queda para el próximo upload.
+Lyrify se prueba conceptualmente en Ubuntu **20.04 (focal)** hasta **26.10 (stonking)**. El PPA publica `resolute` y `stonking`.
 
 ## Runtime / build overlay
 
@@ -35,4 +35,4 @@ Ventajas: overlay siempre encima y en todos los escritorios (más firme en Wayla
 
 Companion: [https://extensions.gnome.org/extension/12533/lyrify/](https://extensions.gnome.org/extension/12533/lyrify/) · código en [`extensions/gnome/lyrify@alanjmrt94.github.io`](../extensions/gnome/lyrify@alanjmrt94.github.io/). Compatible con **GNOME Shell 45, 46, 47, 48, 49, 50 y 51**. En GNOME 44 o anterior hace falta ESM, así que no carga. En esta máquina se probó Shell **50.1**.
 
-En Wayland, GNOME no lista una UUID nueva hasta **cerrar sesión**. La extensión pide el binario `lyrify` en `~/.local/bin` o `/usr/bin`.
+En Wayland, GNOME no lista una UUID nueva hasta **cerrar sesión**. La extensión pide el binario `lyrify` en `~/.local/bin`, `/usr/bin` o `/usr/local/bin` (no busca en `PATH`).

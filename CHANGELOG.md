@@ -4,6 +4,31 @@ Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Chang
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-12-30
+
+Versión: **1.0.0**. Base publicada: 0.10.1. Incluye el trabajo local 0.10.2–0.10.9. GitHub tag `v1.0.0` y PPA (`resolute`, `stonking`).
+
+### Añadido
+- Overlay: opción **click-through** (los clics pasan a la ventana de abajo; se controla desde bandeja o `--settings`).
+- Fuente opcional **Web API** (`--source=webapi`): token en `SPOTIFY_ACCESS_TOKEN` o `lyrify --spotify-login` con `SPOTIFY_CLIENT_ID` (OAuth PKCE). MPRIS/SMTC siguen siendo el default.
+- Man page `lyrify(1)`.
+
+### Corregido
+- Config y cachés: escritura atómica con temporal único, permisos `0600`.
+- Ya no se busca `lyrify-window` ni `lyrify` en `PATH`.
+- Fetch de letras en segundo plano: el tick de 200 ms no espera a LRCLIB.
+- Extensión GNOME: always-on-top solo por WM_CLASS; reintento Ping/Show si el daemon tarda en arrancar.
+- SMTC: solo sesiones Spotify (`spotify.exe` / `SpotifyAB.SpotifyMusic`), no cualquier id que contenga «spotify».
+- Offset de letra unificado a ±10000 ms en overlay y ventana.
+- Icono de bandeja Windows en temporal único; `isChildOf` real en ajustes nativos.
+- `install.sh`: `Exec=` entre comillas. `release.sh` construye desde el árbol archivado y falla si no hay binario. `goversioninfo` pineado a v1.4.1.
+- Overlay: `malloc`/`strdup` chequeados; `destroy` anula punteros GTK. Ventana Wails: se silencia el `Gdk-CRITICAL` inocuo en Wayland.
+
+### Cambiado
+- CI: `-race`, build de `lyrify-window`. Binarios Linux con `-buildmode=pie`. Checkout de CI pineado a SHA.
+- `.gitignore` cubre `SHA256SUMS`, `*.sha256` y `*.buildinfo`.
+- Docs: traducción de letras usa el endpoint no oficial de Google; las letras salen a ese servicio.
+
 ## [0.10.9] — 2026-12-28
 
 Versión: **+1 patch**. Base: 0.10.8. Sin publicar.
@@ -237,6 +262,7 @@ Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correccio
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[1.0.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v1.0.0
 [0.10.9]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.9
 [0.10.8]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.8
 [0.10.7]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.7

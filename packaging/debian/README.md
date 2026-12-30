@@ -11,20 +11,20 @@ make deb
 
 Artefactos en `dist/deb/` (`*.deb`, `.changes`, `.buildinfo`). El `make deb` local no llama a `dput`; el PPA se sube aparte.
 
-El build usa el `go` del `PATH` (en esta máquina, `/usr/local/go`). Hace falta `debhelper`, `golang-go`, GTK3/X11, `libayatana-appindicator3-dev` y `libwebkit2gtk-4.1-dev` (ventana Wails). El PPA no tiene red: el fuente se sube con `vendor/` (`go mod vendor`). El paquete instala `lyrify` y `lyrify-window`.
+El PPA y `debian/control` piden `golang-go`. En local, `debian/rules` antepone `/usr/local/go/bin` si existe. Hace falta `debhelper`, GTK3/X11, `libayatana-appindicator3-dev` y `libwebkit2gtk-4.1-dev` (ventana Wails). El PPA no tiene red: el fuente se sube con `vendor/` (`go mod vendor`). El paquete instala `lyrify`, `lyrify-window` y la man page `lyrify(1)`. Tras cambiar defaults, reconstruí el `.deb`.
 
 ## Instalar (local)
 
 ```bash
-sudo apt install ./dist/deb/lyrify_0.10.9-1_amd64.deb
+sudo apt install ./dist/deb/lyrify_1.0.0-1_amd64.deb
 lyrify --version
 ```
 
 Si `$HOME` no es legible por el usuario `_apt` (p. ej. `drwxr-x---`), `apt` avisa `Permission denied` al abrir el `.deb` desde el directorio personal. La instalación igual termina bien. Para evitar el aviso:
 
 ```bash
-cp dist/deb/lyrify_0.10.9-1_amd64.deb /tmp/
-sudo apt install /tmp/lyrify_0.10.9-1_amd64.deb
+cp dist/deb/lyrify_1.0.0-1_amd64.deb /tmp/
+sudo apt install /tmp/lyrify_1.0.0-1_amd64.deb
 ```
 
 Sin root se puede inspeccionar el payload:

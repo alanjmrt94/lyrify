@@ -4,7 +4,7 @@
 
 Aplicación de escritorio de **código público** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
 
-**Versión:** 0.10.9 — chequeo de libs en runtime, D-Bus del mismo usuario, visibilidad del overlay, `-trimpath`, permisos de CI. La última publicada sigue siendo **v0.10.1**.
+**Versión:** 1.0.0 — click-through, Web API opcional y man page.
 
 Optimizada para **Ubuntu (Linux)** y **Windows**. Escrita en **Go** (binarios nativos) con UI desktop vía **Wails**.
 
@@ -68,9 +68,9 @@ Las letras **no** vienen de Spotify Premium ni de Beautiful Lyrics. Ver [`docs/l
 - [x] Daemon/tray + D-Bus + extensión GNOME Shell — compatible con GNOME Shell **45–51**; [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/)
 - [-] Cliente SMTC (Windows) — WinRT listo; smoke Wine: exe/CLI/ZIP/NSIS OK, SMTC no está en Wine; PC Windows real más adelante
 - [x] Ventana dedicada Wails (`--window`) — controles, i18n, ajustes, autoajuste
-- [x] `.deb` local — empaquetado listo (`make deb`); PPA después
-- [ ] Web API opcional
-- [x] Publicar v0.10.1 — GitHub Releases, PPA y artefactos de Windows
+- [x] `.deb` local — empaquetado listo (`make deb`)
+- [x] Web API opcional (`--source=webapi`, `--spotify-login`)
+- [x] Publicar v1.0.0 — tag de GitHub y PPA (`resolute`, `stonking`)
 - [x] Extensión en [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/)
 
 Planes: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · cierre: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
@@ -119,6 +119,14 @@ make build
 make build-window
 ./bin/lyrify-window --window
 # o: make run-window
+```
+
+Paquete Ubuntu desde el PPA (`resolute`, `stonking`):
+
+```bash
+sudo add-apt-repository ppa:alanjmrt94/ubuntu-tools
+sudo apt update
+sudo apt install lyrify
 ```
 
 En Linux el overlay imita el **Picture-in-Picture / top-view de Firefox**: ventana `UTILITY` + `keep_above` + EWMH `_NET_WM_STATE_ABOVE`/`STICKY` sobre **XWayland** (`GDK_BACKEND=x11`). Así sigue visible al clickear otras ventanas.
@@ -195,9 +203,9 @@ make tidy && make test && make build
 
 1. Cierre Ubuntu local — hecho (la extensión pide logout para cargarse)  
 2. Smoke Windows con Wine — hecho (SMTC no está en Wine)  
-3. `.deb` local construido; instalar con `sudo apt install ./dist/deb/lyrify_0.10.9-1_amd64.deb`  
-4. Publicar v0.10.1 — GitHub Releases y PPA; extensión en [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
-5. Web API opcional, unificación Wails, smoke en PC Windows real  
+3. `.deb` local; instalar con `sudo apt install ./dist/deb/lyrify_1.0.0-1_amd64.deb`  
+4. Publicar v1.0.0 — tag de GitHub y PPA; extensión en [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
+5. Unificación Wails, overlay nativo Windows, smoke en PC Windows real  
 
 ## Contribuidores
 

@@ -1,3 +1,11 @@
+lyrify (1.0.0-1) resolute; urgency=medium
+
+  * Lyrify 1.0.0: click-through, Web API opcional, man page,
+    config/caché endurecidos, CI de ventana y correcciones P2.
+  * Publicación: GitHub tag v1.0.0 y PPA ubuntu-tools (resolute, stonking).
+
+ -- alanjmrt94 <alanjmartinez94@gmail.com>  Wed, 30 Dec 2026 00:10:00 -0300
+
 lyrify (0.10.9-1) resolute; urgency=medium
 
   * Documentar Ubuntu hasta stonking e idioma de UI auto/es/en.
