@@ -6,7 +6,7 @@ Ventana dedicada con WebView del sistema (`--window` / `make build-window` / `ma
 
 - Muestra la línea activa, artista — título y controles de reproducción.
 - Si no hay letra, la misma línea muestra el aviso (`Sin letras para este tema`, error de carga o de traducción). Lista en [`docs/lyrics.md`](./lyrics.md).
-- Comparte `~/.config/lyrify/config.json` con el overlay (idioma de letra/UI, desfase, tamaño de fuente, multilínea, etc.).
+- Comparte `~/.config/lyrify/config.json` con el overlay (idioma de letra/UI, desfase ±10000 ms, tamaño de fuente, multilínea, click-through del overlay, etc.).
 - Idioma de interfaz: `auto` (locale del SO; si no es es/en → inglés), `es` o `en`. Default de fábrica: `auto`.
 - Esquina al hover: **文A** (autotraducir) y **⚙** (ajustes), mismo criterio que el overlay GTK.
 - En Windows, el icono de la bandeja (clic derecho) ofrece **Opciones** y **Salir**.

@@ -23,6 +23,7 @@ void lyrify_overlay_set_settings(
 	int ui_pref,
 	int multiline
 );
+void lyrify_overlay_set_click_through(int on);
 void lyrify_overlay_set_position(int x, int y, int user_placed);
 void lyrify_overlay_set_deps_notice(const char *notice);
 int lyrify_overlay_show_deps_dialog(const char *text, int allow_hide);
@@ -91,6 +92,7 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 	i18n.SetLanguage(cfg.Overlay.UILanguage)
 	initPreferTranslateFromConfig(cfg.Overlay.LyricsLanguage)
 	applySettingsToC(cfg.Overlay)
+	applyClickThroughToC(cfg.Overlay.ClickThrough)
 	updateHideToTray(cfg.Overlay.TrayMode)
 	placed := C.int(0)
 	if cfg.Overlay.UserPlaced {
@@ -183,6 +185,14 @@ func runNative(client spotify.Client, provider lyrics.Provider, opts Options) er
 
 	C.lyrify_overlay_run()
 	return nil
+}
+
+func applyClickThroughToC(on bool) {
+	v := C.int(0)
+	if on {
+		v = 1
+	}
+	C.lyrify_overlay_set_click_through(v)
 }
 
 func applySettingsToC(o config.Overlay) {

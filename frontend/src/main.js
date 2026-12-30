@@ -12,6 +12,7 @@
   const offsetEl = document.getElementById("set-offset");
   const fontSizeEl = document.getElementById("set-font-size");
   const multilineEl = document.getElementById("set-multiline");
+  const clickThroughEl = document.getElementById("set-click-through");
   const applyBtn = document.getElementById("settings-apply");
   const closeBtn = document.getElementById("settings-close");
   const launchOverlayBtn = document.getElementById("launch-overlay");
@@ -346,6 +347,9 @@
     if (typeof s.multiline === "boolean") {
       setMultiline(s.multiline);
     }
+    if (clickThroughEl && typeof s.clickThrough === "boolean") {
+      clickThroughEl.checked = s.clickThrough;
+    }
     if (typeof s.translateActive === "boolean") {
       setTranslateIcon(s.translateActive);
     }
@@ -450,6 +454,7 @@
       lyricsOffsetMs: parseInt(offsetEl.value, 10) || 0,
       fontSize: parseInt(fontSizeEl.value, 10) || 25,
       multiline: !!(multilineEl && multilineEl.checked),
+      clickThrough: !!(clickThroughEl && clickThroughEl.checked),
     };
     applyFontSize(payload.fontSize);
     setMultiline(payload.multiline);

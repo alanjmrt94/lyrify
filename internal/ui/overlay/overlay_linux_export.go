@@ -114,6 +114,7 @@ func goLyrifySaveSettings(
 	lyricsOffsetMs C.int,
 	uiLang C.int,
 	multiline C.int,
+	clickThrough C.int,
 ) {
 	cfg, err := config.Load()
 	if err != nil {
@@ -132,6 +133,7 @@ func goLyrifySaveSettings(
 	initPreferTranslateFromConfig(cfg.Overlay.LyricsLanguage)
 	cfg.Overlay.LyricsOffsetMs = int(lyricsOffsetMs)
 	cfg.Overlay.Multiline = multiline != 0
+	cfg.Overlay.ClickThrough = clickThrough != 0
 	cfg.Overlay.UILanguage = uiLangPrefFromIndex(int(uiLang))
 	switch int(showTitle) {
 	case 0:
@@ -151,6 +153,7 @@ func goLyrifySaveSettings(
 	}
 	i18n.SetLanguage(cfg.Overlay.UILanguage)
 	updateHideToTray(cfg.Overlay.TrayMode)
+	applyClickThroughToC(cfg.Overlay.ClickThrough)
 	if overlayEngine != nil {
 		overlayEngine.SetLanguage(cfg.Overlay.LyricsLanguage)
 		overlayEngine.SetOffsetMs(cfg.Overlay.LyricsOffsetMs)
@@ -216,10 +219,15 @@ func goLyrifyLaunchWindow() {
 		return
 	}
 	dir := filepath.Dir(exe)
+	home, _ := os.UserHomeDir()
 	candidates := []string{
 		filepath.Join(dir, "lyrify-window"),
 		exe, // si el binario se compiló con -tags wails
 	}
+	if home != "" {
+		candidates = append(candidates, filepath.Join(home, ".local", "bin", "lyrify-window"))
+	}
+	candidates = append(candidates, "/usr/bin/lyrify-window", "/usr/local/bin/lyrify-window")
 	var lastErr error
 	for _, bin := range candidates {
 		if st, err := os.Stat(bin); err != nil || st.IsDir() {
@@ -232,19 +240,14 @@ func goLyrifyLaunchWindow() {
 			lastErr = err
 			continue
 		}
+		go func() { _ = cmd.Wait() }()
 		return
 	}
-	// PATH
-	cmd := exec.Command("lyrify-window", "--window")
-	cmd.Stdout = os.Stdout
-	cmd.Stderr = os.Stderr
-	if err := cmd.Start(); err != nil {
-		if lastErr != nil {
-			fmt.Fprintf(os.Stderr, "lyrify: no se pudo abrir modo ventana: %v (también: %v)\n", err, lastErr)
-			return
-		}
-		fmt.Fprintf(os.Stderr, "lyrify: no se pudo abrir modo ventana (¿compilaste make build-window?): %v\n", err)
+	if lastErr != nil {
+		fmt.Fprintf(os.Stderr, "lyrify: no se pudo abrir modo ventana: %v\n", lastErr)
+		return
 	}
+	fmt.Fprintf(os.Stderr, "lyrify: no se encontró lyrify-window junto al ejecutable ni en ~/.local/bin o /usr/bin (¿compilaste make build-window?)\n")
 }
 
 //export goLyrifyResetPreferences
@@ -256,6 +259,7 @@ func goLyrifyResetPreferences() C.int {
 	}
 	i18n.SetLanguage(cfg.Overlay.UILanguage)
 	applySettingsToC(cfg.Overlay)
+	applyClickThroughToC(cfg.Overlay.ClickThrough)
 	C.lyrify_overlay_set_position(0, 0, 0)
 	updateHideToTray(cfg.Overlay.TrayMode)
 	if overlayEngine != nil {

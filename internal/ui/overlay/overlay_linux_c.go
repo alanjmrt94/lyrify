@@ -9,6 +9,7 @@ package overlay
 #include <gdk/gdkx.h>
 #include <X11/Xatom.h>
 #include <X11/Xlib.h>
+#include <cairo.h>
 #include <math.h>
 #include <stddef.h>
 #include <stdio.h>
@@ -65,7 +66,8 @@ extern void goLyrifySaveSettings(
 	int lyrics_lang,
 	int lyrics_offset_ms,
 	int ui_pref,
-	int multiline
+	int multiline,
+	int click_through
 );
 extern void goLyrifySavePosition(int x, int y, int user_placed);
 extern void goLyrifyReportBug(void);
@@ -130,6 +132,7 @@ static GtkWidget* dlg_tray = NULL;
 static GtkWidget* dlg_lyrics_lang = NULL;
 static GtkWidget* dlg_lyrics_offset = NULL;
 static GtkWidget* dlg_multiline = NULL;
+static GtkWidget* dlg_click_through = NULL;
 static GtkWidget* dlg_ui_lang = NULL;
 static GtkWidget* dlg_deps_label = NULL;
 static GtkWidget* dlg_fixed_w = NULL;
@@ -147,7 +150,11 @@ static int lyrify_ui_pref_saved = 0;
 static int lyrify_ui_os = 1; // 0 es, 1 en
 static int lyrify_ui_lang = 1; // resuelto: 0 es, 1 en
 static int lyrify_ui_lang_saved = 1;
+static int lyrify_click_through = 0;
+static int lyrify_click_through_saved = 0;
 static char lyrify_deps_notice[512] = "";
+
+static void lyrify_apply_click_through(void);
 
 static void lyrify_resolve_ui_lang(void) {
 	if (lyrify_ui_pref == 1) {
@@ -308,7 +315,28 @@ static gboolean lyrify_apply_hints_later(gpointer data) {
 static gboolean lyrify_on_map_event(GtkWidget *widget, GdkEventAny *event, gpointer data) {
 	(void)widget; (void)event; (void)data;
 	g_timeout_add(50, lyrify_apply_hints_later, NULL);
+	lyrify_apply_click_through();
 	return FALSE;
+}
+
+static void lyrify_apply_click_through(void) {
+	if (lyrify_window == NULL) return;
+	GdkWindow *gw = gtk_widget_get_window(lyrify_window);
+	if (gw == NULL) return;
+	if (lyrify_click_through) {
+		cairo_region_t *empty = cairo_region_create();
+		gdk_window_input_shape_combine_region(gw, empty, 0, 0);
+		cairo_region_destroy(empty);
+		gtk_window_set_accept_focus(GTK_WINDOW(lyrify_window), FALSE);
+	} else {
+		gdk_window_input_shape_combine_region(gw, NULL, 0, 0);
+		gtk_window_set_accept_focus(GTK_WINDOW(lyrify_window), TRUE);
+	}
+}
+
+void lyrify_overlay_set_click_through(int on) {
+	lyrify_click_through = on ? 1 : 0;
+	lyrify_apply_click_through();
 }
 
 static void lyrify_overlay_show_win(void) {
@@ -317,6 +345,7 @@ static void lyrify_overlay_show_win(void) {
 	gtk_window_present(GTK_WINDOW(lyrify_window));
 	lyrify_visible_flag = 1;
 	lyrify_force_pip();
+	lyrify_apply_click_through();
 }
 
 static void lyrify_overlay_hide_win(void) {
@@ -346,6 +375,23 @@ void lyrify_overlay_hide(void) { g_idle_add(lyrify_idle_hide, NULL); }
 
 int lyrify_overlay_is_visible(void) {
 	return lyrify_visible_flag ? 1 : 0;
+}
+
+static void lyrify_on_destroy(GtkWidget *widget, gpointer data) {
+	(void)widget; (void)data;
+	lyrify_window = NULL;
+	lyrify_chrome = NULL;
+	lyrify_top = NULL;
+	lyrify_btn_translate = NULL;
+	lyrify_track = NULL;
+	lyrify_lyric = NULL;
+	lyrify_btn_play = NULL;
+	lyrify_visible_flag = 0;
+	if (lyrify_pip_timer != 0) {
+		g_source_remove(lyrify_pip_timer);
+		lyrify_pip_timer = 0;
+	}
+	gtk_main_quit();
 }
 
 static gboolean lyrify_on_delete(GtkWidget *widget, GdkEvent *event, gpointer data) {
@@ -776,6 +822,7 @@ static void lyrify_commit_settings_saved(void) {
 	lyrify_lyrics_offset_saved = lyrify_lyrics_offset_ms;
 	lyrify_ui_pref_saved = lyrify_ui_pref;
 	lyrify_ui_lang_saved = lyrify_ui_lang;
+	lyrify_click_through_saved = lyrify_click_through;
 	lyrify_settings_dirty = 0;
 }
 
@@ -795,7 +842,8 @@ static void lyrify_persist_settings(void) {
 		lyrify_lyrics_lang,
 		lyrify_lyrics_offset_ms,
 		lyrify_ui_pref,
-		lyrify_settings.multiline
+		lyrify_settings.multiline,
+		lyrify_click_through
 	);
 	lyrify_commit_settings_saved();
 	lyrify_sync_translate_btn();
@@ -832,6 +880,9 @@ static void lyrify_read_dialog_into_settings(void) {
 	if (dlg_multiline != NULL) {
 		lyrify_settings.multiline = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(dlg_multiline)) ? 1 : 0;
 	}
+	if (dlg_click_through != NULL) {
+		lyrify_click_through = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(dlg_click_through)) ? 1 : 0;
+	}
 	lyrify_tray_mode = gtk_combo_box_get_active(GTK_COMBO_BOX(dlg_tray));
 	if (lyrify_tray_mode < 0) lyrify_tray_mode = 0;
 	lyrify_lyrics_lang = gtk_combo_box_get_active(GTK_COMBO_BOX(dlg_lyrics_lang));
@@ -866,6 +917,7 @@ static void lyrify_on_settings_apply(GtkButton *b, gpointer data) {
 	lyrify_tray_set_wanted(lyrify_tray_mode == 2 ? 0 : 1);
 	lyrify_setup_tray(); // por si se activó con posterioridad al arranque
 	lyrify_apply_visual();
+	lyrify_apply_click_through();
 	lyrify_persist_settings();
 }
 
@@ -883,9 +935,11 @@ static void lyrify_settings_discard(void) {
 	lyrify_lyrics_offset_ms = lyrify_lyrics_offset_saved;
 	lyrify_ui_pref = lyrify_ui_pref_saved;
 	lyrify_ui_lang = lyrify_ui_lang_saved;
+	lyrify_click_through = lyrify_click_through_saved;
 	lyrify_settings_dirty = 0;
 	lyrify_tray_set_wanted(lyrify_tray_mode == 2 ? 0 : 1);
 	lyrify_apply_visual();
+	lyrify_apply_click_through();
 	lyrify_settings_to_ui();
 }
 
@@ -1286,6 +1340,7 @@ static void lyrify_clear_settings_dialog_refs(void) {
 	dlg_lyrics_lang = NULL;
 	dlg_lyrics_offset = NULL;
 	dlg_multiline = NULL;
+	dlg_click_through = NULL;
 	dlg_ui_lang = NULL;
 	dlg_deps_label = NULL;
 	dlg_fixed_w = NULL;
@@ -1406,7 +1461,7 @@ static void lyrify_build_settings_dialog(void) {
 	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Français");
 	gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(dlg_lyrics_lang), "Deutsch");
 	add_labeled_row(grid_lyr, 0, tr("Idioma de letra", "Lyrics language"), dlg_lyrics_lang);
-	dlg_lyrics_offset = gtk_spin_button_new_with_range(-5000, 5000, 50);
+	dlg_lyrics_offset = gtk_spin_button_new_with_range(-10000, 10000, 50);
 	gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_lyrics_offset), lyrify_lyrics_offset_ms);
 	add_labeled_row(grid_lyr, 1, tr("Desfase letra (ms)", "Lyrics offset (ms)"), dlg_lyrics_offset);
 	dlg_multiline = gtk_check_button_new_with_label(tr("Letra en varias líneas", "Multi-line lyrics"));
@@ -1414,6 +1469,12 @@ static void lyrify_build_settings_dialog(void) {
 		tr("Desactivado: una sola línea y el overlay se ajusta al ancho.",
 		   "Off: single line; overlay width follows the lyric."));
 	gtk_grid_attach(GTK_GRID(grid_lyr), dlg_multiline, 0, 2, 2, 1);
+	dlg_click_through = gtk_check_button_new_with_label(
+		tr("No interceptar clics (click-through)", "Click-through (don't steal clicks)"));
+	gtk_widget_set_tooltip_text(dlg_click_through,
+		tr("Los clics pasan a la ventana de abajo. Usá la bandeja o --settings para volver a controlar el overlay.",
+		   "Clicks pass through to the window below. Use the tray or --settings to control the overlay again."));
+	gtk_grid_attach(GTK_GRID(grid_lyr), dlg_click_through, 0, 3, 2, 1);
 
 	GtkWidget *grid_sys = lyrify_new_settings_grid();
 	gtk_notebook_append_page(GTK_NOTEBOOK(notebook), grid_sys,
@@ -1457,6 +1518,7 @@ static void lyrify_build_settings_dialog(void) {
 	g_signal_connect(dlg_lyrics_lang, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_lyrics_offset, "value-changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_multiline, "toggled", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
+	g_signal_connect(dlg_click_through, "toggled", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 	g_signal_connect(dlg_ui_lang, "changed", G_CALLBACK(lyrify_on_settings_widget_changed), NULL);
 
 	GtkWidget *actions = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
@@ -1513,6 +1575,10 @@ static void lyrify_settings_to_ui(void) {
 		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(dlg_multiline),
 			lyrify_settings.multiline ? TRUE : FALSE);
 	}
+	if (dlg_click_through != NULL) {
+		gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(dlg_click_through),
+			lyrify_click_through ? TRUE : FALSE);
+	}
 	if (dlg_tray != NULL) gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_tray), lyrify_tray_mode);
 	if (dlg_lyrics_lang != NULL) gtk_combo_box_set_active(GTK_COMBO_BOX(dlg_lyrics_lang), lyrify_lyrics_lang);
 	if (dlg_lyrics_offset != NULL) gtk_spin_button_set_value(GTK_SPIN_BUTTON(dlg_lyrics_offset), lyrify_lyrics_offset_ms);
@@ -1539,6 +1605,7 @@ static void lyrify_open_settings(GtkButton *b, gpointer data) {
 	lyrify_lyrics_offset_saved = lyrify_lyrics_offset_ms;
 	lyrify_ui_pref_saved = lyrify_ui_pref;
 	lyrify_ui_lang_saved = lyrify_ui_lang;
+	lyrify_click_through_saved = lyrify_click_through;
 	lyrify_build_settings_dialog();
 	// Por si algún signal durante el build alteró el estado en vivo.
 	lyrify_settings = lyrify_settings_saved;
@@ -1547,6 +1614,7 @@ static void lyrify_open_settings(GtkButton *b, gpointer data) {
 	lyrify_lyrics_offset_ms = lyrify_lyrics_offset_saved;
 	lyrify_ui_pref = lyrify_ui_pref_saved;
 	lyrify_ui_lang = lyrify_ui_lang_saved;
+	lyrify_click_through = lyrify_click_through_saved;
 	lyrify_settings_dirty = 0;
 	lyrify_settings_to_ui();
 	lyrify_apply_visual();
@@ -1727,7 +1795,7 @@ void lyrify_overlay_init(void) {
 	g_signal_connect(lyrify_window, "window-state-event", G_CALLBACK(lyrify_on_window_state), NULL);
 	g_signal_connect(lyrify_window, "configure-event", G_CALLBACK(lyrify_on_configure), NULL);
 	g_signal_connect(lyrify_window, "delete-event", G_CALLBACK(lyrify_on_delete), NULL);
-	g_signal_connect(lyrify_window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
+	g_signal_connect(lyrify_window, "destroy", G_CALLBACK(lyrify_on_destroy), NULL);
 
 	// Overlay: contenido centrado; iconos encima sin desplazar la letra.
 	GtkWidget *root = gtk_overlay_new();
@@ -1795,6 +1863,7 @@ void lyrify_overlay_init(void) {
 	gtk_overlay_add_overlay(GTK_OVERLAY(root), lyrify_top);
 
 	lyrify_apply_visual();
+	lyrify_apply_click_through();
 	lyrify_sync_translate_btn();
 	lyrify_setup_tray();
 	// show_all + present: Go decide luego si ocultar (sin Spotify).
@@ -1838,8 +1907,24 @@ static gboolean lyrify_apply_update(gpointer data) {
 
 void lyrify_overlay_set_text(const char *track, const char *lyric, int playing) {
 	struct lyrify_ui_update *u = malloc(sizeof(*u));
-	u->track = track ? strdup(track) : NULL;
-	u->lyric = lyric ? strdup(lyric) : NULL;
+	if (u == NULL) return;
+	u->track = NULL;
+	u->lyric = NULL;
+	if (track != NULL) {
+		u->track = strdup(track);
+		if (u->track == NULL) {
+			free(u);
+			return;
+		}
+	}
+	if (lyric != NULL) {
+		u->lyric = strdup(lyric);
+		if (u->lyric == NULL) {
+			free(u->track);
+			free(u);
+			return;
+		}
+	}
 	u->playing = playing ? 1 : 0;
 	g_idle_add(lyrify_apply_update, u);
 }

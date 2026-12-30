@@ -64,6 +64,7 @@ type SettingsDTO struct {
 	LyricsOffsetMs  int    `json:"lyricsOffsetMs"`
 	FontSize        int    `json:"fontSize"`
 	Multiline       bool   `json:"multiline"`
+	ClickThrough    bool   `json:"clickThrough"`
 	TranslateActive bool   `json:"translateActive"`
 }
 
@@ -249,6 +250,7 @@ func (a *App) GetSettings() SettingsDTO {
 		LyricsOffsetMs:  cfg.Overlay.LyricsOffsetMs,
 		FontSize:        cfg.Overlay.FontSize,
 		Multiline:       cfg.Overlay.Multiline,
+		ClickThrough:    cfg.Overlay.ClickThrough,
 		TranslateActive: a.translateActive(),
 	}
 }
@@ -265,6 +267,7 @@ func (a *App) SaveSettings(in SettingsDTO) error {
 	cfg.Overlay.LyricsOffsetMs = in.LyricsOffsetMs
 	cfg.Overlay.FontSize = in.FontSize
 	cfg.Overlay.Multiline = in.Multiline
+	cfg.Overlay.ClickThrough = in.ClickThrough
 	if err := config.Save(cfg); err != nil {
 		return err
 	}
@@ -321,6 +324,7 @@ func (a *App) LaunchOverlay() error {
 	if err := cmd.Start(); err != nil {
 		return fmt.Errorf("no se pudo abrir el overlay: %w", err)
 	}
+	go func() { _ = cmd.Wait() }()
 	return nil
 }
 
