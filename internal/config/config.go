@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/alanjmrt94/lyrify/internal/fsutil"
 	"github.com/alanjmrt94/lyrify/internal/i18n"
 	"github.com/alanjmrt94/lyrify/internal/translate"
 )
@@ -57,6 +58,7 @@ type Overlay struct {
 	UILanguage     string  `json:"uiLanguage"`     // auto|es|en
 	Multiline      bool    `json:"multiline"`      // false = una sola línea (default)
 	HideDepHints   bool    `json:"hideDepHints"`   // no volver a mostrar avisos no críticos
+	ClickThrough   bool    `json:"clickThrough"`   // overlay ignora clics (juegos)
 }
 
 // File is the on-disk document.
@@ -87,6 +89,7 @@ func Default() File {
 			UILanguage:     i18n.UILangAuto,
 			Multiline:      false,
 			HideDepHints:   false,
+			ClickThrough:   false,
 		},
 	}
 }
@@ -137,18 +140,14 @@ func Save(cfg File) error {
 	if err != nil {
 		return err
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
 	data, err := json.MarshalIndent(cfg, "", "  ")
 	if err != nil {
 		return err
 	}
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return fsutil.WriteFileAtomic(path, data, 0o600)
 }
 
 func normalize(o Overlay) Overlay {

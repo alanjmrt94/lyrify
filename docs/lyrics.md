@@ -16,7 +16,7 @@ make run-cli
 En ajustes («Idioma de letra», «Desfase letra») o con `--lyrics-lang=…`:
 
 - **Original** — texto de LRCLIB.
-- **es / en / zh / it / fr / de** — se traduce toda la letra (Google, sin API key), con segmentos CJK separados; cache en `~/.cache/lyrify/translations/`.
+- **es / en / zh / it / fr / de** — se traduce toda la letra con el endpoint no oficial de Google (`clients5.google.com`, sin API key). El texto de la letra sale a ese servicio. Segmentos CJK separados; cache en `~/.cache/lyrify/translations/` (archivos `0600`).
 - **Desfase (ms)** — negativo = mostrar la línea un poco antes. Default de instalación: **350**.
 
 Persistencia: `lyricsLanguage`, `lyricsOffsetMs` en `~/.config/lyrify/config.json`.

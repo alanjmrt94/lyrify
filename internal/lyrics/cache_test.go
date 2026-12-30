@@ -3,7 +3,6 @@ package lyrics
 import (
 	"context"
 	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -42,8 +41,12 @@ func TestDiskCacheRoundTrip(t *testing.T) {
 	if !ok || got.Lines[0].Text != "hola" || !got.Synced {
 		t.Fatalf("got %+v ok=%v", got, ok)
 	}
-	if _, err := os.Stat(filepath.Join(dir, "_com_spotify_track_abc.json")); err != nil {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("cache files=%d", len(entries))
 	}
 }
 
@@ -67,6 +70,14 @@ func TestCachedProviderHitsDisk(t *testing.T) {
 	}
 	if inner.n != 1 {
 		t.Fatalf("inner calls=%d, want 1", inner.n)
+	}
+}
+
+func TestLyricsCacheKeyNoPunctuationCollision(t *testing.T) {
+	a := lyricsCacheKey(Query{TrackID: "a|b"})
+	b := lyricsCacheKey(Query{TrackID: "a_b"})
+	if a == "" || b == "" || a == b {
+		t.Fatalf("keys collided: %q %q", a, b)
 	}
 }
 

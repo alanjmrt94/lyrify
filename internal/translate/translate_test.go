@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/alanjmrt94/lyrify/internal/lyrics"
@@ -91,8 +90,12 @@ func TestCacheRoundTrip(t *testing.T) {
 	if _, ok := c.Get("track/1", hash, LangFR); ok {
 		t.Fatal("expected miss on target mismatch")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "track_1_es.json")); err != nil {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("cache files=%d", len(entries))
 	}
 }
 

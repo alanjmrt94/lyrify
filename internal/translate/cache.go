@@ -1,11 +1,15 @@
 package translate
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/alanjmrt94/lyrify/internal/fsutil"
 )
 
 // Cache stores per-track translated line texts on disk.
@@ -73,7 +77,7 @@ func (c *Cache) Put(trackID, hash, target string, lines []string) error {
 		return errors.New("track o hash vacío")
 	}
 	target = NormalizeLang(target)
-	if err := os.MkdirAll(c.Dir, 0o755); err != nil {
+	if err := os.MkdirAll(c.Dir, 0o700); err != nil {
 		return err
 	}
 	doc := cacheFile{
@@ -87,12 +91,7 @@ func (c *Cache) Put(trackID, hash, target string, lines []string) error {
 	if err != nil {
 		return err
 	}
-	path := c.pathFor(trackID, target)
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return fsutil.WriteFileAtomic(c.pathFor(trackID, target), data, 0o600)
 }
 
 func (c *Cache) pathFor(trackID, target string) string {
@@ -102,21 +101,9 @@ func (c *Cache) pathFor(trackID, target string) string {
 }
 
 func sanitizeTrackKey(trackID string) string {
-	var b strings.Builder
-	for _, r := range trackID {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
-			b.WriteRune(r)
-		default:
-			b.WriteByte('_')
-		}
-	}
-	s := b.String()
-	if s == "" {
+	if strings.TrimSpace(trackID) == "" {
 		return "unknown"
 	}
-	if len(s) > 120 {
-		s = s[:120]
-	}
-	return s
+	sum := sha256.Sum256([]byte(trackID))
+	return hex.EncodeToString(sum[:16])
 }

@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/alanjmrt94/lyrify/internal/fsutil"
 )
 
 // DiskCache guarda letras ya resueltas en disco, indexadas por TrackID.
@@ -131,7 +133,7 @@ func (c *DiskCache) Put(q Query, song *SongLyrics) error {
 	if key == "" {
 		return nil
 	}
-	if err := os.MkdirAll(c.Dir, 0o755); err != nil {
+	if err := os.MkdirAll(c.Dir, 0o700); err != nil {
 		return err
 	}
 	doc := lyricsCacheFile{
@@ -147,12 +149,7 @@ func (c *DiskCache) Put(q Query, song *SongLyrics) error {
 	if err != nil {
 		return err
 	}
-	path := c.pathFor(key)
-	tmp := path + ".tmp"
-	if err := os.WriteFile(tmp, data, 0o644); err != nil {
-		return err
-	}
-	return os.Rename(tmp, path)
+	return fsutil.WriteFileAtomic(c.pathFor(key), data, 0o600)
 }
 
 func (c *DiskCache) pathFor(key string) string {
@@ -173,21 +170,9 @@ func lyricsCacheKey(q Query) string {
 }
 
 func sanitizeLyricsKey(trackID string) string {
-	var b strings.Builder
-	for _, r := range trackID {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9', r == '-', r == '_':
-			b.WriteRune(r)
-		default:
-			b.WriteByte('_')
-		}
-	}
-	s := b.String()
-	if s == "" {
+	if strings.TrimSpace(trackID) == "" {
 		return ""
 	}
-	if len(s) > 120 {
-		s = s[:120]
-	}
-	return s
+	sum := sha256.Sum256([]byte(trackID))
+	return hex.EncodeToString(sum[:16])
 }
