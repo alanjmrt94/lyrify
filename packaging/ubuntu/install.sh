@@ -86,7 +86,7 @@ write_desktop() {
     echo "Type=Application"
     echo "Name=Lyrify"
     echo "Comment=Letras de Spotify en overlay (tray)"
-    echo "Exec=${BIN_DEST}"
+    echo "Exec=\"${BIN_DEST}\""
     echo "Icon=lyrify"
     echo "Terminal=false"
     echo "Categories=AudioVideo;Player;"
@@ -98,11 +98,11 @@ write_desktop() {
     echo
     echo "[Desktop Action Settings]"
     echo "Name=Settings"
-    echo "Exec=${BIN_DEST} --settings"
+    echo "Exec=\"${BIN_DEST}\" --settings"
     echo
     echo "[Desktop Action Quit]"
     echo "Name=Salir"
-    echo "Exec=${BIN_DEST} --quit"
+    echo "Exec=\"${BIN_DEST}\" --quit"
   } >"$dest"
   chmod 644 "$dest"
 }

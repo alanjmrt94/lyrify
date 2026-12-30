@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"runtime"
 	"sync"
 	"syscall"
@@ -305,12 +304,21 @@ func openOptions(st *trayState) {
 func loadTrayIcon() windows.Handle {
 	data := appicon.ICOBytes()
 	if len(data) > 0 {
-		path := filepath.Join(os.TempDir(), "lyrify-tray.ico")
-		if err := os.WriteFile(path, data, 0o644); err == nil {
-			p, _ := windows.UTF16PtrFromString(path)
-			h, _, _ := procLoadImage.Call(0, uintptr(unsafe.Pointer(p)), imageIcon, 0, 0, lrLoadFromFile|lrDefaultSize)
-			if h != 0 {
-				return windows.Handle(h)
+		f, err := os.CreateTemp("", "lyrify-tray-*.ico")
+		if err == nil {
+			path := f.Name()
+			_, werr := f.Write(data)
+			_ = f.Chmod(0o600)
+			_ = f.Close()
+			if werr == nil {
+				p, _ := windows.UTF16PtrFromString(path)
+				h, _, _ := procLoadImage.Call(0, uintptr(unsafe.Pointer(p)), imageIcon, 0, 0, lrLoadFromFile|lrDefaultSize)
+				_ = os.Remove(path)
+				if h != 0 {
+					return windows.Handle(h)
+				}
+			} else {
+				_ = os.Remove(path)
 			}
 		}
 	}

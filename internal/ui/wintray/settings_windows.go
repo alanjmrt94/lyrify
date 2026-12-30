@@ -50,6 +50,7 @@ var (
 	procGetStockObject  = windows.NewLazySystemDLL("gdi32.dll").NewProc("GetStockObject")
 	procShowWindow      = user32.NewProc("ShowWindow")
 	procUpdateWindow    = user32.NewProc("UpdateWindow")
+	procGetParent       = user32.NewProc("GetParent")
 	settingsProc        = syscall.NewCallback(settingsWndProc)
 	settingsClassOnce   sync.Once
 	settingsHwnd        windows.Handle
@@ -134,9 +135,22 @@ func runSettingsWindow() {
 }
 
 func isChildOf(hwnd, parent windows.Handle) bool {
-	_ = hwnd
-	_ = parent
-	return true
+	if hwnd == 0 || parent == 0 {
+		return false
+	}
+	seen := 0
+	for h := hwnd; h != 0 && seen < 32; seen++ {
+		if h == parent {
+			return true
+		}
+		p, _, _ := procGetParent.Call(uintptr(h))
+		next := windows.Handle(p)
+		if next == 0 || next == h {
+			return false
+		}
+		h = next
+	}
+	return false
 }
 
 func settingsWndProc(hwnd, msg, wParam, lParam uintptr) uintptr {

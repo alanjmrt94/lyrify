@@ -122,8 +122,7 @@ export default class LyrifyExtension extends Extension {
     _isLyrify(win) {
         const cls = (win.get_wm_class() || '').toLowerCase();
         const inst = (win.get_wm_class_instance() || '').toLowerCase();
-        const title = (win.title || '').toLowerCase();
-        return cls === 'lyrify' || inst === 'lyrify' || title === 'lyrify';
+        return cls === 'lyrify' || inst === 'lyrify';
     }
 
     _raiseIfLyrify(win) {
@@ -194,7 +193,8 @@ export default class LyrifyExtension extends Extension {
         );
     }
 
-    _callDaemon(method, spawnIfMissing) {
+    _callDaemon(method, spawnIfMissing, attempt) {
+        const n = attempt || 0;
         this._daemonPing().then(() => {
             return Gio.DBus.session.call(
                 DAEMON_NAME,
@@ -208,18 +208,25 @@ export default class LyrifyExtension extends Extension {
                 null
             );
         }).catch(() => {
-            if (!spawnIfMissing)
-                return;
-            const bin = this._lyrifyBin();
-            if (!bin) {
-                Main.notify('Lyrify', 'Instalá el binario lyrify (~/.local/bin o /usr/bin) y volvé a intentar.');
-                return;
+            if (n === 0 && spawnIfMissing) {
+                const bin = this._lyrifyBin();
+                if (!bin) {
+                    Main.notify('Lyrify', 'Instalá el binario lyrify (~/.local/bin o /usr/bin) y volvé a intentar.');
+                    return;
+                }
+                try {
+                    GLib.spawn_command_line_async(`${GLib.shell_quote(bin)} --overlay`);
+                } catch (e) {
+                    console.error(`Lyrify: no se pudo lanzar lyrify: ${e}`);
+                    Main.notify('Lyrify', 'No se pudo lanzar lyrify. Revisá la instalación.');
+                    return;
+                }
             }
-            try {
-                GLib.spawn_command_line_async(`${GLib.shell_quote(bin)} --overlay`);
-            } catch (e) {
-                console.error(`Lyrify: no se pudo lanzar lyrify: ${e}`);
-                Main.notify('Lyrify', 'No se pudo lanzar lyrify. Revisá la instalación.');
+            if (n < 8) {
+                GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+                    this._callDaemon(method, false, n + 1);
+                    return GLib.SOURCE_REMOVE;
+                });
             }
         });
     }
@@ -293,6 +300,6 @@ export default class LyrifyExtension extends Extension {
             if (GLib.file_test(path, GLib.FileTest.IS_EXECUTABLE))
                 return path;
         }
-        return GLib.find_program_in_path('lyrify');
+        return null;
     }
 }
