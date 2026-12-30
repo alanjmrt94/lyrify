@@ -39,13 +39,13 @@ func (netFailLyrics) Fetch(ctx context.Context, q lyrics.Query) (*lyrics.SongLyr
 func TestEngineSurvivesLyricsNetworkError(t *testing.T) {
 	e := NewEngine(spotify.StubClient{}, netFailLyrics{})
 	e.Tick = 15 * time.Millisecond
-	ctx, cancel := context.WithTimeout(context.Background(), 120*time.Millisecond)
+	ctx, cancel := context.WithTimeout(context.Background(), 400*time.Millisecond)
 	defer cancel()
 	frames := make(chan Frame, 8)
 	errCh := make(chan error, 1)
 	go func() { errCh <- e.Run(ctx, frames) }()
 
-	deadline := time.After(100 * time.Millisecond)
+	deadline := time.After(300 * time.Millisecond)
 	saw := false
 	for !saw {
 		select {

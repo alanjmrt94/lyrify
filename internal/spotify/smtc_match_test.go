@@ -7,6 +7,8 @@ func TestIsSpotifyAppID(t *testing.T) {
 		"Spotify.exe":                          true,
 		"SpotifyAB.SpotifyMusic_zpdnekdrzrea0": true,
 		"chrome.exe":                           false,
+		"notspotifyhelper.exe":                 false,
+		"myspotify":                            false,
 		"":                                     false,
 	}
 	for in, want := range cases {

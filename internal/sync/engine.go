@@ -38,6 +38,12 @@ type Engine struct {
 	ready      *lyrics.SongLyrics
 	readyTrack string
 	readyErr   string
+
+	lyricsGen   uint64
+	lyricsReady *lyrics.SongLyrics
+	lyricsTrack string
+	lyricsErr   string
+	lyricsDone  bool
 }
 
 // NewEngine builds an engine with sensible defaults (idioma original).
@@ -172,30 +178,27 @@ func (e *Engine) Run(ctx context.Context, out chan<- Frame) error {
 			needLang := lang != lastLang || e.forceRefresh.Swap(false)
 
 			if needTrack {
-				song, err := e.Lyrics.Fetch(ctx, lyrics.Query{
-					TrackID:    state.TrackID,
-					Title:      state.Title,
-					Artist:     state.Artist,
-					Album:      state.Album,
-					DurationMs: state.DurationMs,
-				})
-				lyricsErr = ""
+				lyricsErr = "Cargando letras…"
+				original = nil
+				display = nil
 				e.clearReady()
-				if err != nil {
-					original = nil
-					display = nil
-					if errors.Is(err, lyrics.ErrNotFound) {
-						lyricsErr = "Sin letras para este tema"
-					} else {
-						lyricsErr = "No se pudieron cargar las letras"
-					}
-				} else {
-					original = song
-					display = song
-				}
+				e.startLyricsFetch(ctx, state)
 				lastTrack = state.TrackID
 				lastLang = ""
-				needLang = true
+				needLang = false
+			}
+
+			if song, errMsg, ok := e.takeLyricsReady(state.TrackID); ok {
+				if song != nil {
+					original = song
+					display = song
+					lyricsErr = ""
+					needLang = true
+				} else {
+					original = nil
+					display = nil
+					lyricsErr = errMsg
+				}
 			}
 
 			if needLang {
@@ -247,7 +250,74 @@ func (e *Engine) clearReady() {
 	e.ready = nil
 	e.readyTrack = ""
 	e.readyErr = ""
+	e.lyricsGen++
+	e.lyricsReady = nil
+	e.lyricsTrack = ""
+	e.lyricsErr = ""
+	e.lyricsDone = false
 	e.mu.Unlock()
+}
+
+func (e *Engine) startLyricsFetch(ctx context.Context, state *spotify.PlaybackState) {
+	if e == nil || state == nil {
+		return
+	}
+	e.mu.Lock()
+	e.lyricsGen++
+	gen := e.lyricsGen
+	trackID := state.TrackID
+	e.lyricsTrack = trackID
+	e.lyricsReady = nil
+	e.lyricsErr = ""
+	e.lyricsDone = false
+	e.mu.Unlock()
+
+	q := lyrics.Query{
+		TrackID:    state.TrackID,
+		Title:      state.Title,
+		Artist:     state.Artist,
+		Album:      state.Album,
+		DurationMs: state.DurationMs,
+	}
+	go e.fetchLyricsAsync(ctx, q, trackID, gen)
+}
+
+func (e *Engine) fetchLyricsAsync(ctx context.Context, q lyrics.Query, trackID string, gen uint64) {
+	fetchCtx, cancel := context.WithTimeout(ctx, 12*time.Second)
+	defer cancel()
+	song, err := e.Lyrics.Fetch(fetchCtx, q)
+
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if gen != e.lyricsGen || e.lyricsTrack != trackID {
+		return
+	}
+	e.lyricsDone = true
+	if err != nil {
+		e.lyricsReady = nil
+		if errors.Is(err, lyrics.ErrNotFound) {
+			e.lyricsErr = "Sin letras para este tema"
+		} else {
+			e.lyricsErr = "No se pudieron cargar las letras"
+		}
+		return
+	}
+	e.lyricsReady = song
+	e.lyricsErr = ""
+}
+
+func (e *Engine) takeLyricsReady(trackID string) (*lyrics.SongLyrics, string, bool) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if !e.lyricsDone || e.lyricsTrack != trackID {
+		return nil, "", false
+	}
+	song := e.lyricsReady
+	errMsg := e.lyricsErr
+	e.lyricsDone = false
+	e.lyricsReady = nil
+	e.lyricsErr = ""
+	return song, errMsg, true
 }
 
 func (e *Engine) takeReady(trackID string) (*lyrics.SongLyrics, string, bool) {
