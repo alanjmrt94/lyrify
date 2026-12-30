@@ -4,7 +4,7 @@
 
 Source-available desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
 
-**Version:** 1.0.0 — click-through, optional Web API, and man page.
+**Version:** 1.0.1 — click-through, optional Web API, man page, and CI hardening.
 
 Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (dedicated window) and **GTK3** (Linux overlay).
 
@@ -70,7 +70,7 @@ Lyrics do **not** come from Spotify Premium or Beautiful Lyrics. See [`docs/lyri
 - [x] Dedicated Wails window (`--window`) — controls, i18n, settings, tight auto-fit
 - [x] Local `.deb` — packaging ready (`make deb`)
 - [x] Optional Web API (`--source=webapi`, `--spotify-login`)
-- [x] Publish v1.0.0 — GitHub tag, PPA (`resolute`, `stonking`)
+- [x] Publish v1.0.1 — GitHub Release, PPA (`resolute`, `stonking`)
 - [x] Extension on [extensions.gnome.org/extension/12533/lyrify](https://extensions.gnome.org/extension/12533/lyrify/)
 
 Plans: [`.cursor/plans/roadmap.md`](.cursor/plans/roadmap.md) · close-out: [`.cursor/plans/10-cierre-local.md`](.cursor/plans/10-cierre-local.md).
@@ -202,8 +202,8 @@ make tidy && make test && make build
 
 1. Ubuntu local close — done (extension needs logout to load)  
 2. Windows smoke with Wine — done (SMTC not in Wine)  
-3. Local `.deb`; install with `sudo apt install ./dist/deb/lyrify_1.0.0-1_amd64.deb`  
-4. Publish v1.0.0 — GitHub tag and PPA; extension on [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
+3. Local `.deb`; install with `sudo apt install ./dist/deb/lyrify_1.0.1-1_amd64.deb`  
+4. Publish v1.0.1 — GitHub Release and PPA; extension on [e.g.o](https://extensions.gnome.org/extension/12533/lyrify/)  
 5. Wails unification, native Windows overlay, real Windows PC smoke  
 
 ## Contributors

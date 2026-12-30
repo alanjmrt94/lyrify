@@ -16,15 +16,15 @@ El PPA y `debian/control` piden `golang-go`. En local, `debian/rules` antepone `
 ## Instalar (local)
 
 ```bash
-sudo apt install ./dist/deb/lyrify_1.0.0-1_amd64.deb
+sudo apt install ./dist/deb/lyrify_1.0.1-1_amd64.deb
 lyrify --version
 ```
 
 Si `$HOME` no es legible por el usuario `_apt` (p. ej. `drwxr-x---`), `apt` avisa `Permission denied` al abrir el `.deb` desde el directorio personal. La instalación igual termina bien. Para evitar el aviso:
 
 ```bash
-cp dist/deb/lyrify_1.0.0-1_amd64.deb /tmp/
-sudo apt install /tmp/lyrify_1.0.0-1_amd64.deb
+cp dist/deb/lyrify_1.0.1-1_amd64.deb /tmp/
+sudo apt install /tmp/lyrify_1.0.1-1_amd64.deb
 ```
 
 Sin root se puede inspeccionar el payload:

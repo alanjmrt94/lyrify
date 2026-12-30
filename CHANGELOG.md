@@ -2,10 +2,11 @@
 
 Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
 
-## [Unreleased]
+## [1.0.1] — 2026-12-30
 
 ### Corregido
-- CI Windows: el test de escritura atómica ya no exige bits Unix `0600` (`FileMode.Perm()` ahí suele verse `0666`). El binario publicado **1.0.0** no cambia.
+- CI Windows: el test de escritura atómica ya no exige bits Unix `0600` (`FileMode.Perm()` ahí suele verse `0666`).
+- CI: `setup-go` pineado a SHA. GitHub Release **v1.0.1** y PPA (`resolute`, `stonking`).
 
 ## [1.0.0] — 2026-12-30
 
@@ -265,6 +266,7 @@ Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correccio
 - Config en `~/.config/lyrify/config.json`.
 - Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
 
+[1.0.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v1.0.1
 [1.0.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v1.0.0
 [0.10.9]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.9
 [0.10.8]: https://github.com/alanjmrt94/lyrify/releases/tag/v0.10.8
