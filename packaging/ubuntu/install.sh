@@ -37,25 +37,43 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --prefix)
-      PREFIX="${2:-}"
-      [[ -n "$PREFIX" ]] || { echo "falta valor de --prefix" >&2; exit 1; }
-      shift 2
-      ;;
-    --bin)
-      BIN_SRC="${2:-}"
-      [[ -n "$BIN_SRC" ]] || { echo "falta valor de --bin" >&2; exit 1; }
-      shift 2
-      ;;
-    --autostart) AUTOSTART=1; shift ;;
-    --skip-build) SKIP_BUILD=1; shift ;;
-    --uninstall) UNINSTALL=1; shift ;;
-    -h|--help) usage; exit 0 ;;
-    *)
-      echo "opción desconocida: $1" >&2
-      usage >&2
+  --prefix)
+    PREFIX="${2:-}"
+    [[ -n "$PREFIX" ]] || {
+      echo "falta valor de --prefix" >&2
       exit 1
-      ;;
+    }
+    shift 2
+    ;;
+  --bin)
+    BIN_SRC="${2:-}"
+    [[ -n "$BIN_SRC" ]] || {
+      echo "falta valor de --bin" >&2
+      exit 1
+    }
+    shift 2
+    ;;
+  --autostart)
+    AUTOSTART=1
+    shift
+    ;;
+  --skip-build)
+    SKIP_BUILD=1
+    shift
+    ;;
+  --uninstall)
+    UNINSTALL=1
+    shift
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    echo "opción desconocida: $1" >&2
+    usage >&2
+    exit 1
+    ;;
   esac
 done
 
@@ -85,7 +103,8 @@ write_desktop() {
     echo "[Desktop Entry]"
     echo "Type=Application"
     echo "Name=Lyrify"
-    echo "Comment=Letras de Spotify en overlay (tray)"
+    echo "Comment=Spotify lyrics in an overlay (tray)"
+    echo "Comment[es]=Letras de Spotify en overlay (tray)"
     echo "Exec=\"${BIN_DEST}\""
     echo "Icon=lyrify"
     echo "Terminal=false"
@@ -98,10 +117,12 @@ write_desktop() {
     echo
     echo "[Desktop Action Settings]"
     echo "Name=Settings"
+    echo "Name[es]=Ajustes"
     echo "Exec=\"${BIN_DEST}\" --settings"
     echo
     echo "[Desktop Action Quit]"
-    echo "Name=Salir"
+    echo "Name=Quit"
+    echo "Name[es]=Salir"
     echo "Exec=\"${BIN_DEST}\" --quit"
   } >"$dest"
   chmod 644 "$dest"

@@ -21,7 +21,7 @@ Package: lyrify
 Architecture: any
 Depends: ${shlibs:Depends}, ${misc:Depends}
 Recommends: spotify-client
-Description: Letras de Spotify en tiempo real
- Lyrify lee el tema y la posición del cliente de escritorio de Spotify
- (MPRIS en Linux) y muestra la letra sincronizada en un overlay GTK.
- Incluye también lyrify-window (modo ventana).
+Description: Real-time Spotify lyrics
+ Lyrify reads the track and playback position from the Spotify desktop
+ client (MPRIS on Linux) and shows synced lyrics in a GTK overlay.
+ Also ships lyrify-window (window mode).

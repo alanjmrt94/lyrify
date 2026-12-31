@@ -26,26 +26,26 @@ const (
 	nifIcon    = 0x00000002
 	nifTip     = 0x00000004
 
-	wmApp           = 0x8000
-	wmTray          = wmApp + 1
-	wmDestroy       = 0x0002
-	wmClose         = 0x0010
-	wmCommand       = 0x0111
-	wmRButtonUp     = 0x0205
-	wmLButtonUp     = 0x0202
-	wmContextMenu   = 0x007B
-	wmNull          = 0x0000
-	tpmRightButton  = 0x0002
-	tpmBottomAlign  = 0x0020
-	mfString        = 0x0000
-	idiApplication  = 32512
-	imageIcon       = 1
-	lrLoadFromFile  = 0x0010
-	lrDefaultSize   = 0x0040
-	cwUseDefault    = 0x80000000
-	hwndMessage     = ^uintptr(2) // HWND_MESSAGE = -3
-	menuOptions     = 1001
-	menuQuit        = 1002
+	wmApp          = 0x8000
+	wmTray         = wmApp + 1
+	wmDestroy      = 0x0002
+	wmClose        = 0x0010
+	wmCommand      = 0x0111
+	wmRButtonUp    = 0x0205
+	wmLButtonUp    = 0x0202
+	wmContextMenu  = 0x007B
+	wmNull         = 0x0000
+	tpmRightButton = 0x0002
+	tpmBottomAlign = 0x0020
+	mfString       = 0x0000
+	idiApplication = 32512
+	imageIcon      = 1
+	lrLoadFromFile = 0x0010
+	lrDefaultSize  = 0x0040
+	cwUseDefault   = 0x80000000
+	hwndMessage    = ^uintptr(2) // HWND_MESSAGE = -3
+	menuOptions    = 1001
+	menuQuit       = 1002
 )
 
 type notifyIconData struct {
@@ -130,9 +130,9 @@ type trayState struct {
 }
 
 var (
-	trayMu   sync.Mutex
-	current  *trayState
-	wndProc  = syscall.NewCallback(trayWndProc)
+	trayMu    sync.Mutex
+	current   *trayState
+	wndProc   = syscall.NewCallback(trayWndProc)
 	classAtom uintptr
 )
 

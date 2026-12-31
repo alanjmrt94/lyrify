@@ -1,6 +1,6 @@
 # Ubuntu — dependencias (focal → stonking)
 
-Lyrify se prueba conceptualmente en Ubuntu **20.04 (focal)** hasta **26.10 (stonking)**. El PPA publica `resolute` y `stonking`.
+Lyrify se prueba conceptualmente en Ubuntu **20.04 (focal)** hasta **26.10 (stonking)**. El PPA publica `resolute` y `stonking`. El empaquetado local siguiente suma `jammy` y `noble` con Go 1.26 incluido en el source; todavía no está subido.
 
 ## Runtime / build overlay
 

@@ -1,7 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Lyrify
-Comment=Letras de Spotify en overlay (tray)
+Comment=Spotify lyrics in an overlay (tray)
+Comment[es]=Letras de Spotify en overlay (tray)
 Exec=lyrify
 Icon=lyrify
 Terminal=false
@@ -12,8 +13,10 @@ Actions=Settings;Quit;
 
 [Desktop Action Settings]
 Name=Settings
+Name[es]=Ajustes
 Exec=lyrify --settings
 
 [Desktop Action Quit]
-Name=Salir
+Name=Quit
+Name[es]=Salir
 Exec=lyrify --quit

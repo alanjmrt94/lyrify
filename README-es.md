@@ -4,7 +4,7 @@
 
 Aplicación de escritorio de **código público** que captura lo que se reproduce en Spotify y muestra las **letras en tiempo real**, línea por línea, con el mínimo impacto en el sistema.
 
-**Versión:** 1.0.1 — click-through, Web API opcional, man page y endurecimiento de CI.
+**Versión:** 1.0.2 — empaquetado PPA para Jammy/Noble con Go incluido, y descripciones de catálogo en inglés. Todavía no publicado. La última publicada es 1.0.1.
 
 Optimizada para **Ubuntu (Linux)** y **Windows**. Escrita en **Go** (binarios nativos) con UI desktop vía **Wails**.
 
@@ -216,6 +216,10 @@ make tidy && make test && make build
 Si esta herramienta te sirve, podés apoyar el trabajo acá:
 
 [https://cafecito.app/alanjmrt94](https://cafecito.app/alanjmrt94)
+
+## Novedades
+
+Todas las versiones, cambios y correcciones: **[CHANGELOG-es.md](CHANGELOG-es.md)**. Inglés: [CHANGELOG.md](CHANGELOG.md).
 
 ## Licencia
 

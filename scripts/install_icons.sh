@@ -29,28 +29,31 @@ UNINSTALL=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --prefix)
-      PREFIX="${2:-}"
-      [[ -n "$PREFIX" ]] || { echo "falta valor de --prefix" >&2; exit 1; }
-      shift 2
-      ;;
-    --desktop)
-      DO_DESKTOP=1
-      shift
-      ;;
-    --uninstall)
-      UNINSTALL=1
-      shift
-      ;;
-    -h|--help)
-      usage
-      exit 0
-      ;;
-    *)
-      echo "opción desconocida: $1" >&2
-      usage >&2
+  --prefix)
+    PREFIX="${2:-}"
+    [[ -n "$PREFIX" ]] || {
+      echo "falta valor de --prefix" >&2
       exit 1
-      ;;
+    }
+    shift 2
+    ;;
+  --desktop)
+    DO_DESKTOP=1
+    shift
+    ;;
+  --uninstall)
+    UNINSTALL=1
+    shift
+    ;;
+  -h | --help)
+    usage
+    exit 0
+    ;;
+  *)
+    echo "opción desconocida: $1" >&2
+    usage >&2
+    exit 1
+    ;;
   esac
 done
 

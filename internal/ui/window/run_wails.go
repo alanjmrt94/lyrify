@@ -49,7 +49,7 @@ func Run(client spotify.Client, provider lyrics.Provider, opts Options) error {
 				runtime.EventsEmit(ctx, "open-settings", nil)
 			}
 		},
-		Bind:       []interface{}{app},
+		Bind: []interface{}{app},
 		Windows: &windows.Options{
 			WebviewIsTransparent: true,
 			WindowIsTranslucent:  true,

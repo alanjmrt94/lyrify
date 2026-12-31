@@ -44,18 +44,18 @@ const (
 )
 
 var (
-	procSendMessage     = user32.NewProc("SendMessageW")
-	procGetWindowText   = user32.NewProc("GetWindowTextW")
-	procSetWindowText   = user32.NewProc("SetWindowTextW")
-	procGetStockObject  = windows.NewLazySystemDLL("gdi32.dll").NewProc("GetStockObject")
-	procShowWindow      = user32.NewProc("ShowWindow")
-	procUpdateWindow    = user32.NewProc("UpdateWindow")
-	procGetParent       = user32.NewProc("GetParent")
-	settingsProc        = syscall.NewCallback(settingsWndProc)
-	settingsClassOnce   sync.Once
-	settingsHwnd        windows.Handle
-	lyricsLangValues    = []string{"original", "es", "en", "zh", "it", "fr", "de"}
-	uiLangValues        = []string{"auto", "es", "en"}
+	procSendMessage    = user32.NewProc("SendMessageW")
+	procGetWindowText  = user32.NewProc("GetWindowTextW")
+	procSetWindowText  = user32.NewProc("SetWindowTextW")
+	procGetStockObject = windows.NewLazySystemDLL("gdi32.dll").NewProc("GetStockObject")
+	procShowWindow     = user32.NewProc("ShowWindow")
+	procUpdateWindow   = user32.NewProc("UpdateWindow")
+	procGetParent      = user32.NewProc("GetParent")
+	settingsProc       = syscall.NewCallback(settingsWndProc)
+	settingsClassOnce  sync.Once
+	settingsHwnd       windows.Handle
+	lyricsLangValues   = []string{"original", "es", "en", "zh", "it", "fr", "de"}
+	uiLangValues       = []string{"auto", "es", "en"}
 )
 
 func openNativeSettings() {

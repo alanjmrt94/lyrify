@@ -4,7 +4,7 @@
 
 Source-available desktop app that reads what Spotify is playing and shows **real-time lyrics**, line by line, with minimal system impact.
 
-**Version:** 1.0.1 — click-through, optional Web API, man page, and CI hardening.
+**Version:** 1.0.2 — PPA packaging for Jammy/Noble with a bundled Go toolchain, and English catalog descriptions. Not published yet. The latest published version is 1.0.1.
 
 Built for **Ubuntu (Linux)** and **Windows**. Written in **Go** (native binaries) with desktop UI via **Wails** (dedicated window) and **GTK3** (Linux overlay).
 
@@ -215,6 +215,10 @@ make tidy && make test && make build
 If this tool helps you, you can support the work here:
 
 [https://cafecito.app/alanjmrt94](https://cafecito.app/alanjmrt94)
+
+## Changelog
+
+All versions, changes and fixes: **[CHANGELOG.md](CHANGELOG.md)**. Spanish notes: [CHANGELOG-es.md](CHANGELOG-es.md).
 
 ## License
 

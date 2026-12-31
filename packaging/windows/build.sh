@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
 
-VER="${1:-$(tr -d '[:space:]' < VERSION)}"
+VER="${1:-$(tr -d '[:space:]' <VERSION)}"
 ARCH="${GOARCH:-amd64}"
 OUT="${ROOT}/dist/windows"
 STAGE="${OUT}/stage"
@@ -115,9 +115,9 @@ fi
 # SHA256
 (
   cd "${OUT}"
-  sha256sum "${ZIP_NAME}" > "${ZIP_NAME}.sha256"
+  sha256sum "${ZIP_NAME}" >"${ZIP_NAME}.sha256"
   if [[ -f "${SETUP_NAME}" ]]; then
-    sha256sum "${SETUP_NAME}" > "${SETUP_NAME}.sha256"
+    sha256sum "${SETUP_NAME}" >"${SETUP_NAME}.sha256"
   fi
 )
 

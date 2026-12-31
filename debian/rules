@@ -1,5 +1,5 @@
 #!/usr/bin/make -f
-# PPA/Launchpad: golang-go + vendor (sin red). Local: /usr/local/go si existe.
+# PPA/Launchpad: Go empaquetado en jammy/noble; golang-go o /usr/local/go si no hay tarball.
 # sbuild deja HOME=/sbuild-nonexistent; Go necesita cache escribible.
 
 export DH_VERBOSE = 1
@@ -10,7 +10,19 @@ export GOPATH := $(CURDIR)/.gopath
 export GOTMPDIR := $(CURDIR)/.gotmp
 export GOTOOLCHAIN := local
 
-ifneq ($(wildcard /usr/local/go/bin/go),)
+ifeq ($(DEB_HOST_ARCH),)
+DEB_HOST_ARCH := $(shell dpkg-architecture -qDEB_HOST_ARCH 2>/dev/null || true)
+endif
+ifeq ($(DEB_HOST_ARCH),arm64)
+TOOLCHAIN_TAR := $(CURDIR)/build/ppa-go.linux-arm64.tar.gz
+else
+TOOLCHAIN_TAR := $(CURDIR)/build/ppa-go.linux-amd64.tar.gz
+endif
+TOOLCHAIN_DIR := /tmp/lyrify-ppa-go
+
+ifneq ($(wildcard $(TOOLCHAIN_TAR)),)
+# El tarball del source gana: jammy/noble no traen Go 1.25.
+else ifneq ($(wildcard /usr/local/go/bin/go),)
 export PATH := /usr/local/go/bin:$(PATH)
 endif
 
@@ -21,21 +33,35 @@ else
 export GOFLAGS := -mod=readonly
 endif
 
+define use_bundled_go
+	if [ -f "$(TOOLCHAIN_TAR)" ]; then \
+		mkdir -p "$(TOOLCHAIN_DIR)"; \
+		if [ ! -x "$(TOOLCHAIN_DIR)/bin/go" ]; then \
+			tar -C "$(TOOLCHAIN_DIR)" --strip-components=1 -xzf "$(TOOLCHAIN_TAR)"; \
+		fi; \
+		export PATH="$(TOOLCHAIN_DIR)/bin:$$PATH"; \
+	fi
+endef
+
 %:
 	dh $@
 
 override_dh_auto_configure:
 	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
-	command -v go >/dev/null || { echo "lyrify: falta 'go' en PATH (golang-go o /usr/local/go)" >&2; exit 1; }
+	$(use_bundled_go); \
+	command -v go >/dev/null || { echo "lyrify: falta 'go' en PATH (tarball PPA, golang-go o /usr/local/go)" >&2; exit 1; }
 	go version
 
 override_dh_auto_build:
 	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
+	$(use_bundled_go); \
 	$(MAKE) build
+	$(use_bundled_go); \
 	$(MAKE) build-window
 
 override_dh_auto_test:
 	mkdir -p "$(HOME)" "$(GOCACHE)" "$(GOPATH)" "$(GOTMPDIR)"
+	$(use_bundled_go); \
 	$(MAKE) test
 
 override_dh_auto_install:
@@ -51,7 +77,7 @@ override_dh_auto_install:
 
 override_dh_auto_clean:
 	rm -f bin/lyrify bin/lyrify-window
-	rm -rf "$(CURDIR)/.home" "$(CURDIR)/.cache" "$(CURDIR)/.gopath" "$(CURDIR)/.gotmp"
+	rm -rf "$(CURDIR)/.home" "$(CURDIR)/.cache" "$(CURDIR)/.gopath" "$(CURDIR)/.gotmp" /tmp/lyrify-ppa-go
 	dh_auto_clean
 
 # dwz no aplica bien a binarios Go.
@@ -59,4 +85,3 @@ override_dh_dwz:
 
 override_dh_strip:
 	dh_strip --no-automatic-dbgsym
-

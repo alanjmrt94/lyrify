@@ -1,270 +1,282 @@
 # Changelog
 
-Todas las notas de versión relevantes de Lyrify. El formato sigue [Keep a Changelog](https://keepachangelog.com/es/1.1.0/) y SemVer.
+Spanish notes: [CHANGELOG-es.md](CHANGELOG-es.md).
+
+All notable changes to Lyrify. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and SemVer.
+
+## [1.0.2] — 2026-12-31
+
+PPA packaging for Jammy and Noble. Not published yet.
+
+### Changed
+- The `jammy` and `noble` source includes Go 1.26.12 for amd64 and arm64, because those series do not ship Go 1.25.
+- `resolute` and `stonking` still build with the distro `golang-go`.
+- Catalog descriptions default to English (GNOME metadata, Debian control, `.desktop`, Wails/Windows). Spanish stays in `Comment[es]` / `Name[es]`.
+- Release notes: English in `CHANGELOG.md`, Spanish in `CHANGELOG-es.md`.
 
 ## [1.0.1] — 2026-12-30
 
-### Corregido
-- CI Windows: el test de escritura atómica ya no exige bits Unix `0600` (`FileMode.Perm()` ahí suele verse `0666`).
-- CI: `setup-go` pineado a SHA. GitHub Release **v1.0.1** y PPA (`resolute`, `stonking`).
+### Fixed
+- Windows CI: the atomic-write test no longer requires Unix `0600` bits (`FileMode.Perm()` there usually looks like `0666`).
+- CI: `setup-go` pinned to SHA. GitHub Release **v1.0.1** and PPA (`resolute`, `stonking`).
 
 ## [1.0.0] — 2026-12-30
 
-Versión: **1.0.0**. Base publicada: 0.10.1. Incluye el trabajo local 0.10.2–0.10.9. GitHub tag `v1.0.0` y PPA (`resolute`, `stonking`).
+Version: **1.0.0**. Published base: 0.10.1. Includes local work 0.10.2–0.10.9. GitHub tag `v1.0.0` and PPA (`resolute`, `stonking`).
 
-### Añadido
-- Overlay: opción **click-through** (los clics pasan a la ventana de abajo; se controla desde bandeja o `--settings`).
-- Fuente opcional **Web API** (`--source=webapi`): token en `SPOTIFY_ACCESS_TOKEN` o `lyrify --spotify-login` con `SPOTIFY_CLIENT_ID` (OAuth PKCE). MPRIS/SMTC siguen siendo el default.
+### Added
+- Overlay: **click-through** option (clicks pass to the window below; controlled from the tray or `--settings`).
+- Optional **Web API** source (`--source=webapi`): token in `SPOTIFY_ACCESS_TOKEN` or `lyrify --spotify-login` with `SPOTIFY_CLIENT_ID` (OAuth PKCE). MPRIS/SMTC remain the default.
 - Man page `lyrify(1)`.
 
-### Corregido
-- Config y cachés: escritura atómica con temporal único, permisos `0600`.
-- Ya no se busca `lyrify-window` ni `lyrify` en `PATH`.
-- Fetch de letras en segundo plano: el tick de 200 ms no espera a LRCLIB.
-- Extensión GNOME: always-on-top solo por WM_CLASS; reintento Ping/Show si el daemon tarda en arrancar.
-- SMTC: solo sesiones Spotify (`spotify.exe` / `SpotifyAB.SpotifyMusic`), no cualquier id que contenga «spotify».
-- Offset de letra unificado a ±10000 ms en overlay y ventana.
-- Icono de bandeja Windows en temporal único; `isChildOf` real en ajustes nativos.
-- `install.sh`: `Exec=` entre comillas. `release.sh` construye desde el árbol archivado y falla si no hay binario. `goversioninfo` pineado a v1.4.1.
-- Overlay: `malloc`/`strdup` chequeados; `destroy` anula punteros GTK. Ventana Wails: se silencia el `Gdk-CRITICAL` inocuo en Wayland.
+### Fixed
+- Config and caches: atomic write with a unique temp file, `0600` permissions.
+- No longer looks up `lyrify-window` or `lyrify` on `PATH`.
+- Background lyrics fetch: the 200 ms tick does not wait for LRCLIB.
+- GNOME extension: always-on-top by WM_CLASS only; Ping/Show retry if the daemon is slow to start.
+- SMTC: Spotify sessions only (`spotify.exe` / `SpotifyAB.SpotifyMusic`), not any id that contains “spotify”.
+- Lyric offset unified to ±10000 ms in overlay and window.
+- Windows tray icon in a unique temp file; real `isChildOf` in native settings.
+- `install.sh`: quoted `Exec=`. `release.sh` builds from the archived tree and fails if there is no binary. `goversioninfo` pinned to v1.4.1.
+- Overlay: checked `malloc`/`strdup`; `destroy` nulls GTK pointers. Wails window: the harmless Wayland `Gdk-CRITICAL` is silenced.
 
-### Cambiado
-- CI: `-race`, build de `lyrify-window`. Binarios Linux con `-buildmode=pie`. Checkout de CI pineado a SHA.
-- `.gitignore` cubre `SHA256SUMS`, `*.sha256` y `*.buildinfo`.
-- Docs: traducción de letras usa el endpoint no oficial de Google; las letras salen a ese servicio.
+### Changed
+- CI: `-race`, `lyrify-window` build. Linux binaries with `-buildmode=pie`. CI checkout pinned to SHA.
+- `.gitignore` covers `SHA256SUMS`, `*.sha256` and `*.buildinfo`.
+- Docs: lyric translation uses the unofficial Google endpoint; lyrics are sent to that service.
 
 ## [0.10.9] — 2026-12-28
 
-Versión: **+1 patch**. Base: 0.10.8. Sin publicar.
+Version: **+1 patch**. Base: 0.10.8. Unpublished.
 
-### Cambiado
-- Docs Ubuntu: el rango conceptual llega a **stonking**. El PPA publicado sigue en `resolute`.
-- README: idioma de UI `auto|es|en`.
+### Changed
+- Ubuntu docs: the conceptual range reaches **stonking**. The published PPA remains on `resolute`.
+- README: UI language `auto|es|en`.
 
 ## [0.10.8] — 2026-12-28
 
-Versión: **+1 patch**. Base: 0.10.7. Sin publicar.
+Version: **+1 patch**. Base: 0.10.7. Unpublished.
 
-### Cambiado
-- CI: `permissions: contents: read` y checkout con `persist-credentials: false`.
+### Changed
+- CI: `permissions: contents: read` and checkout with `persist-credentials: false`.
 
 ## [0.10.7] — 2026-12-28
 
-Versión: **+1 patch**. Base: 0.10.6. Sin publicar.
+Version: **+1 patch**. Base: 0.10.6. Unpublished.
 
-### Cambiado
-- Builds Go con `-trimpath` (CLI, overlay, ventana y exe de Windows).
+### Changed
+- Go builds with `-trimpath` (CLI, overlay, window and Windows exe).
 
 ## [0.10.6] — 2026-12-28
 
-Versión: **+1 patch**. Base: 0.10.5. Sin publicar.
+Version: **+1 patch**. Base: 0.10.5. Unpublished.
 
-### Cambiado
-- `--quit` fuera de Linux es no-op: Windows cierra por bandeja/ventana.
+### Changed
+- `--quit` is a no-op outside Linux: Windows closes via tray/window.
 
 ## [0.10.5] — 2026-12-28
 
-Versión: **+1 patch**. Base: 0.10.4. Sin publicar.
+Version: **+1 patch**. Base: 0.10.4. Unpublished.
 
-### Corregido
-- La visibilidad del overlay se lee de un flag atómico; no se consulta GTK desde el hilo D-Bus.
+### Fixed
+- Overlay visibility is read from an atomic flag; GTK is not queried from the D-Bus thread.
 
 ## [0.10.4] — 2026-12-28
 
-Versión: **+1 patch**. Base: 0.10.3. Sin publicar.
+Version: **+1 patch**. Base: 0.10.3. Unpublished.
 
-### Corregido
-- El daemon D-Bus solo acepta Ping/Show/Hide/Quit/OpenSettings del mismo UID.
-- Si el nombre ya está tomado, solo pide Show cuando el dueño es el mismo usuario.
+### Fixed
+- The D-Bus daemon only accepts Ping/Show/Hide/Quit/OpenSettings from the same UID.
+- If the name is already taken, Show is requested only when the owner is the same user.
 
 ## [0.10.3] — 2026-12-28
 
-Versión: **+1 patch**. Base: 0.10.2. Sin publicar.
+Version: **+1 patch**. Base: 0.10.2. Unpublished.
 
-### Corregido
-- El chequeo Ubuntu de GTK/X11/bandeja mira las `.so` de runtime (`ldconfig` / rutas multiarch), no `pkg-config` ni paquetes `-dev`.
+### Fixed
+- The Ubuntu GTK/X11/tray check looks at runtime `.so` files (`ldconfig` / multiarch paths), not `pkg-config` or `-dev` packages.
 
 ## [0.10.2] — 2026-12-28
 
-Versión: **+1 patch** (metadata y CI). Base: 0.10.1. Sin publicar.
+Version: **+1 patch** (metadata and CI). Base: 0.10.1. Unpublished.
 
-### Corregido
-- Email del mantenedor en LICENSE, README, packaging Debian y `version.go`: `alanjmartinez94`.
+### Fixed
+- Maintainer email in LICENSE, README, Debian packaging and `version.go`: `alanjmartinez94`.
 
-### Cambiado
-- CI: job de sanitizer de docs. Helpers locales de PPA/deb e ISOs quedan fuera del árbol público.
-- README: enlace a Launchpad/PPA y donaciones.
+### Changed
+- CI: docs sanitizer job. Local PPA/deb helpers and ISOs stay out of the public tree.
+- README: Launchpad/PPA link and donations.
 
 ## [0.10.1] — 2026-12-27
 
-Versión: **+2 minor** (menú de icono en Linux/GNOME y bandeja Windows) y **+1 patch** (el menú de GNOME no se veía con el backend glib). Base: 0.8.19.
+Version: **+2 minor** (icon menu on Linux/GNOME and Windows tray) and **+1 patch** (the GNOME menu was not visible with the glib backend). Base: 0.8.19.
 
-### Añadido
-- Clic derecho en el icono de la app (bandeja o dock) y en el icono de la extensión GNOME: menú con **Settings** y **Salir**. Settings abre el mismo diálogo del engranaje del overlay.
-- Windows: icono en la bandeja del sistema; clic derecho abre **Settings** y **Salir**.
+### Added
+- Right-click on the app icon (tray or dock) and on the GNOME extension icon: menu with **Settings** and **Quit**. Settings opens the same dialog as the overlay gear.
+- Windows: system tray icon; right-click opens **Settings** and **Quit**.
 
-### Corregido
-- Bandeja en GNOME: se usa Ayatana AppIndicator3 (`dbusmenu`) para que el menú del icono se vea. El backend glib exporta `org.gtk.Menus` y AppIndicators no lo muestra.
+### Fixed
+- Tray on GNOME: uses Ayatana AppIndicator3 (`dbusmenu`) so the icon menu is visible. The glib backend exports `org.gtk.Menus` and AppIndicators do not show it.
 
 ## [0.8.19] — 2026-12-27
 
-Versión: **+3 patch** (correcciones). Base: 0.8.16.
+Version: **+3 patch** (fixes). Base: 0.8.16.
 
-### Corregido
-- Overlay, ventana y CLI: los avisos de letras (`Sin letras para este tema`, errores de carga/traducción) empiezan con mayúscula. Documentado en `docs/lyrics.md`.
-- PPA: el build de Launchpad usa `golang-go`, módulos `vendor` y cache Go escribible en sbuild.
-- PPA: `lyrify-window` se compila con el mismo backend de bandeja que `lyrify` (`tray_glib` en Ubuntu 25.10+).
+### Fixed
+- Overlay, window and CLI: lyric notices (`No lyrics for this track`, load/translate errors) start with a capital letter. Documented in `docs/lyrics.md`.
+- PPA: the Launchpad build uses `golang-go`, `vendor` modules and a writable Go cache in sbuild.
+- PPA: `lyrify-window` is built with the same tray backend as `lyrify` (`tray_glib` on Ubuntu 25.10+).
 
-### Cambiado
-- Extensión GNOME: la descripción aclara que es opcional, que hace falta la app y qué aporta (always-on-top en Wayland, abrir/ocultar con Spotify). Lo mismo queda en README y docs de Ubuntu.
+### Changed
+- GNOME extension: the description states that it is optional, that the app is required, and what it adds (always-on-top on Wayland, show/hide with Spotify). The same text is in the README and Ubuntu docs.
 
 ## [0.8.16] — 2026-12-27
 
-Versión: **+1 minor** (`lyrify-window` en el `.deb`) y **+16 patch** (correcciones). Base: 0.7.0.
+Version: **+1 minor** (`lyrify-window` in the `.deb`) and **+16 patch** (fixes). Base: 0.7.0.
 
-### Añadido
-- El paquete Debian instala también `lyrify-window` (modo ventana Wails).
+### Added
+- The Debian package also installs `lyrify-window` (Wails window mode).
 
-### Corregido
-- El overlay y el CLI siguen vivos si LRCLIB o MPRIS fallan de forma transitoria (antes un error de red cerraba la app).
-- Si no hay letras, el motor ya no borra el mensaje de error (la UI no queda en `—` sin explicación).
-- La ventana Wails muestra letras no sincronizadas.
-- El CLI imprime el bloque estático completo.
-- En Windows, `lyrify.exe` sin flags abre el CLI/SMTC (el overlay GTK sigue siendo solo Linux).
-- SMTC: se liberan las sesiones COM en cada poll.
-- SMTC: la posición se interpola con `LastUpdatedTime`.
-- MPRIS: cada ~1 s se relee metadata, no solo `Position`.
-- MPRIS: si fallan las señales D-Bus se reintenta el watcher.
-- LRCLIB: el fallback de búsqueda elige por duración entre resultados con letra.
-- LRCLIB: ya no recorta a 3600 s los temas de más de una hora.
-- `config.json` se guarda de forma atómica.
-- SIGTERM cierra overlay y CLI.
-- User-Agent de traducción usa la versión actual.
-- La extensión GNOME lanza `~/.local/bin/lyrify` o `/usr/bin/lyrify` con `--overlay`.
-- Extensión GNOME: `disable()` desconecta también las señales `unmanaged` de las ventanas.
+### Fixed
+- Overlay and CLI stay alive if LRCLIB or MPRIS fail transiently (previously a network error closed the app).
+- If there are no lyrics, the engine no longer clears the error message (the UI is not left on `—` without explanation).
+- The Wails window shows unsynced lyrics.
+- The CLI prints the full static block.
+- On Windows, `lyrify.exe` with no flags opens the CLI/SMTC (the GTK overlay remains Linux-only).
+- SMTC: COM sessions are released on every poll.
+- SMTC: position is interpolated with `LastUpdatedTime`.
+- MPRIS: metadata is re-read about every 1 s, not only `Position`.
+- MPRIS: if D-Bus signals fail, the watcher is retried.
+- LRCLIB: search fallback picks by duration among results that have lyrics.
+- LRCLIB: no longer clips tracks longer than one hour to 3600 s.
+- `config.json` is saved atomically.
+- SIGTERM closes overlay and CLI.
+- Translation User-Agent uses the current version.
+- The GNOME extension launches `~/.local/bin/lyrify` or `/usr/bin/lyrify` with `--overlay`.
+- GNOME extension: `disable()` also disconnects window `unmanaged` signals.
 
-### Cambiado
-- Extensión GNOME: UUID `lyrify@alanjmrt94.github.io`, licencia **GPL-2.0-or-later**, metadata lista para extensions.gnome.org y zip sin `README.md`.
-- Docs y planes: GNOME Shell **45–51**. El zip de e.g.o lo sube el autor a mano.
+### Changed
+- GNOME extension: UUID `lyrify@alanjmrt94.github.io`, license **GPL-2.0-or-later**, metadata ready for extensions.gnome.org and zip without `README.md`.
+- Docs and plans: GNOME Shell **45–51**. The e.g.o zip is uploaded by the author by hand.
 
 ## [0.7.0] — 2026-12-27
 
-### Añadido
-- Idioma de interfaz `auto|es|en` (default **`auto`**): sigue el locale del SO (Linux: `LC_ALL`/`LANG`; Windows: `GetUserPreferredUILanguages`). Si el SO no es es/en, inglés. Combo en overlay y ventana: «Autodetectar sistema».
-- Caché en disco de letras LRCLIB por TrackID (`~/.cache/lyrify/lyrics/`).
-- MPRIS: señales `PropertiesChanged` / `Seeked` e interpolación de posición (refresco de `Position` ~1 s).
+### Added
+- UI language `auto|es|en` (default **`auto`**): follows the OS locale (Linux: `LC_ALL`/`LANG`; Windows: `GetUserPreferredUILanguages`). If the OS is not es/en, English. Combo in overlay and window: “Autodetect system”.
+- On-disk LRCLIB lyrics cache by TrackID (`~/.cache/lyrify/lyrics/`).
+- MPRIS: `PropertiesChanged` / `Seeked` signals and position interpolation (`Position` refresh ~1 s).
 
-### Corregido
-- SMTC: los errores WinRT muestran el HRESULT (`0x80040154`) en vez de `FormatMessage failed…`.
-- User-Agent de LRCLIB usa la versión actual (`Lyrify v…`).
-- CI: Go **1.25.x**, alineado con `go.mod`.
+### Fixed
+- SMTC: WinRT errors show the HRESULT (`0x80040154`) instead of `FormatMessage failed…`.
+- LRCLIB User-Agent uses the current version (`Lyrify v…`).
+- CI: Go **1.25.x**, aligned with `go.mod`.
 
-### Cambiado
-- Docs de instalación `.deb`: si `$HOME` es `750`, copiar el paquete a `/tmp` evita el aviso `_apt`.
-- Icono de bandeja y de la extensión GNOME: marca con círculo verde (`icon.png`), igual que el menú de aplicaciones.
-- Bandeja: círculo más grande (menos margen) y glifo negro para que se lea sobre el verde. El panel GNOME usa el mismo recorte, un poco más grande.
-- Un solo icono en el panel: la extensión GNOME ya no agrega otro indicador (queda la bandeja de la app). El glifo negro de la bandeja ya no pinta de negro el brillo del círculo verde.
+### Changed
+- `.deb` install docs: if `$HOME` is `750`, copying the package to `/tmp` avoids the `_apt` warning.
+- Tray and GNOME extension icon: mark with a green circle (`icon.png`), matching the applications menu.
+- Tray: larger circle (less margin) and black glyph so it reads on green. The GNOME panel uses the same crop, a bit larger.
+- A single panel icon: the GNOME extension no longer adds another indicator (the app tray remains). The black tray glyph no longer paints the green circle highlight black.
 
 ## [0.6.1] — 2026-12-27
 
-### Añadido
-- Paquete Debian local (`make deb` → `dist/deb/lyrify_0.6.1-1_amd64.deb`): binario, iconos hicolor y `.desktop`. Sin PPA.
+### Added
+- Local Debian package (`make deb` → `dist/deb/lyrify_0.6.1-1_amd64.deb`): binary, hicolor icons and `.desktop`. No PPA.
 
-### Cambiado
-- Cierre local 2026-12-26: smoke Ubuntu (CLI/overlay/tray/ventana/`make install`) y smoke Windows con Wine (exe/CLI stub/ZIP/NSIS). SMTC no está disponible bajo Wine. Publicación remota queda para confirmación explícita (hoy no hay remoto).
-- Defaults de instalación: letra 25 px, `#E7FF00` / `#4B006B`, opacidades 100/45, título nunca, recuadro auto (fijo 260×36), bandeja auto, letra original, desfase 350 ms, UI English (autodetectar SO en Q1). No pisa un `config.json` ya guardado.
+### Changed
+- Local close-out 2026-12-26: Ubuntu smoke (CLI/overlay/tray/window/`make install`) and Windows smoke with Wine (exe/CLI stub/ZIP/NSIS). SMTC is not available under Wine. Remote publication waits for explicit confirmation (there is no remote today).
+- Install defaults: lyrics 25 px, `#E7FF00` / `#4B006B`, opacities 100/45, title never, auto box (fixed 260×36), auto tray, original lyrics, 350 ms offset, UI English (OS autodetect in Q1). Does not overwrite an existing `config.json`.
 
 ## [0.6.0] — 2026-10-11
 
-### Añadido
-- Modo **ventana dedicada** (Wails): `--window` / `make build-window` / `make run-window`.
-  - Controles prev / play-pause / next y atajos F9–F11 / Space / flechas.
-  - Ajustes (idioma de letra e interfaz, desfase, tamaño de fuente, multilínea).
-  - Esquina al hover: **文A** (autotraducir) y **⚙**, alineados al overlay.
-  - Autoajuste de ancho y alto al texto (línea única por defecto).
-  - Lanzar overlay desde la ventana y ventana desde el overlay.
+### Added
+- **Dedicated window** mode (Wails): `--window` / `make build-window` / `make run-window`.
+  - prev / play-pause / next controls and F9–F11 / Space / arrow shortcuts.
+  - Settings (lyric and UI language, offset, font size, multiline).
+  - Hover corner: **文A** (autotranslate) and **⚙**, aligned with the overlay.
+  - Width and height auto-fit to the text (single line by default).
+  - Launch overlay from the window and window from the overlay.
   - Doc: [`docs/window.md`](docs/window.md).
-- Playback **SMTC** en Windows vía WinRT (sin CGO); smoke en máquina real pendiente.
-- Preferencia `multiline` (default off) compartida overlay + ventana.
-- Preview en vivo del tamaño de letra en overlay y ventana.
+- **SMTC** playback on Windows via WinRT (no CGO); smoke on a real machine pending.
+- Shared `multiline` preference (default off) for overlay + window.
+- Live lyric-size preview in overlay and window.
 
-### Cambiado
-- Licencia: de MIT a [PolyForm Noncommercial 1.0.0](LICENSE) (uso/modificación con atribución; sin venta comercial).
-- Overlay: iconos de esquina en `GtkOverlay` (no desplazan la letra); estilo sin fondo.
-- Overlay: márgenes más justos y letra centrada en vertical.
-- Tray Linux: icono embebido en backends AppIndicator (`LYRIFY_TRAY_ICON`).
-- README / estado del proyecto actualizados (ventana Wails lista; SMTC implementado).
+### Changed
+- License: from MIT to [PolyForm Noncommercial 1.0.0](LICENSE) (use/modify with attribution; no commercial sale).
+- Overlay: corner icons in `GtkOverlay` (they do not shift the lyrics); no-background style.
+- Overlay: tighter margins and vertically centered lyrics.
+- Linux tray: icon embedded in AppIndicator backends (`LYRIFY_TRAY_ICON`).
+- README / project status updated (Wails window ready; SMTC implemented).
 
-### Corregido
-- Ventana: el autoajuste ya no usa el ancho del viewport (quedaba sobrada o cortaba la letra).
-- `make run-window`: build con tags `wails,production` (el tag `dev` de Wails interceptaba flags).
+### Fixed
+- Window: auto-fit no longer uses the viewport width (it was leftover or clipped the lyrics).
+- `make run-window`: build with `wails,production` tags (Wails `dev` tag intercepted flags).
 
 ## [0.5.0] — 2026-10-11
 
-### Añadido
-- Set de iconos finales (app, tray claro/oscuro, GitHub) regenerable con `make icons`.
-- Instalador Windows **NSIS** + ZIP portable (`make dist-windows`).
-- Script de instalación Ubuntu (`make install` / `packaging/ubuntu/install.sh`): binario, hicolor, menú.
-- Crédito de ideas y artístico: [Laura Vedda](https://www.instagram.com/lau0796/).
+### Added
+- Final icon set (app, light/dark tray, GitHub) regenerable with `make icons`.
+- Windows **NSIS** installer + portable ZIP (`make dist-windows`).
+- Ubuntu install script (`make install` / `packaging/ubuntu/install.sh`): binary, hicolor, menu.
+- Idea and art credit: [Laura Vedda](https://www.instagram.com/lau0796/).
 
-### Cambiado
-- `.desktop` usa `Icon=lyrify` (iconos en tema hicolor).
-- Documentación de empaquetado unificada en `packaging/README.md` (`.deb`/Launchpad pendientes).
+### Changed
+- `.desktop` uses `Icon=lyrify` (hicolor theme icons).
+- Packaging documentation unified in `packaging/README.md` (`.deb`/Launchpad pending).
 
-### Corregido
-- `overlay.ErrAlreadyRunning` disponible fuera de Linux (build Windows).
+### Fixed
+- `overlay.ErrAlreadyRunning` available outside Linux (Windows build).
 
 ## [0.4.0] — 2026-10-11
 
-### Añadido
-- CI GitHub Actions (Linux overlay + tests Windows básicos).
-- Metadata Windows (`packaging/windows`) + notas de firma Authenticode.
-- `packaging/release.sh` (tarball + sha256 + GPG opcional) y scaffold Debian/Launchpad.
+### Added
+- GitHub Actions CI (Linux overlay + basic Windows tests).
+- Windows metadata (`packaging/windows`) + Authenticode signing notes.
+- `packaging/release.sh` (tarball + sha256 + optional GPG) and Debian/Launchpad scaffold.
 
 ## [0.3.1] — 2026-10-11
 
-### Añadido
-- Iconos en `assets/` (+ `make icons`) y embebidos para la bandeja.
+### Added
+- Icons in `assets/` (+ `make icons`) and embedded for the tray.
 
 ## [0.3.0] — 2026-10-11
 
-### Añadido
-- Chequeo de dependencias Ubuntu (focal→resolute) al arranque.
-- Diálogo + aviso en pestaña Sistema; opción de no mostrar avisos no críticos.
+### Added
+- Ubuntu dependency check (focal→resolute) at startup.
+- Dialog + notice on the System tab; option not to show non-critical notices.
 - Doc `docs/ubuntu.md`.
 
 ## [0.2.1] — 2026-10-11
 
-### Añadido
-- Ajustes en pestañas: Apariencia, Posición, Letras, Sistema.
-- Idioma de interfaz es/en.
-- Botón «Reportar un error» (GitHub issue + mailto).
+### Added
+- Tabbed settings: Appearance, Position, Lyrics, System.
+- UI language es/en.
+- “Report a bug” button (GitHub issue + mailto).
 
 ## [0.2.0] — 2026-10-11
 
-### Añadido
-- Desfase de letra (`lyricsOffsetMs`) para adelantar/atrasar el sync.
-- Traducción a es / en / zh / it / fr / de (Google + cache por idioma).
-- Segmentos CJK dentro de líneas latinas se traducen aparte.
+### Added
+- Lyric offset (`lyricsOffsetMs`) to advance/delay sync.
+- Translation to es / en / zh / it / fr / de (Google + per-language cache).
+- CJK segments inside Latin lines are translated separately.
 
 ## [0.1.1] — 2026-10-11
 
-### Corregido
-- El overlay ya no “baja” al pasar el mouse o al cambiar la línea (ancla por el tope).
-- Con bandeja desactivada (o backend `none`), cerrar el overlay termina el proceso.
+### Fixed
+- The overlay no longer “drops” on mouse hover or line change (anchored by the top).
+- With the tray disabled (or `none` backend), closing the overlay ends the process.
 
-### Añadido
-- Se guarda y restaura la última posición del overlay (`posX` / `posY` / `userPlaced`).
+### Added
+- Last overlay position is saved and restored (`posX` / `posY` / `userPlaced`).
 
 ## [0.1.0] — 2026-10-11
 
-### Añadido
-- Esqueleto del proyecto Go + overlay GTK Linux + CLI.
-- Playback MPRIS (Spotify escritorio) y letras vía LRCLIB.
-- Daemon D-Bus, bandeja (Ayatana/glib) y extensión GNOME companion.
-- Traducción EN→ES (Google Translate + cache local).
-- Config en `~/.config/lyrify/config.json`.
-- Versionado (`VERSION`, `--version`) y autor `alanjmrt94`.
+### Added
+- Go project skeleton + Linux GTK overlay + CLI.
+- MPRIS playback (desktop Spotify) and lyrics via LRCLIB.
+- D-Bus daemon, tray (Ayatana/glib) and companion GNOME extension.
+- EN→ES translation (Google Translate + local cache).
+- Config in `~/.config/lyrify/config.json`.
+- Versioning (`VERSION`, `--version`) and author `alanjmrt94`.
 
 [1.0.1]: https://github.com/alanjmrt94/lyrify/releases/tag/v1.0.1
 [1.0.0]: https://github.com/alanjmrt94/lyrify/releases/tag/v1.0.0

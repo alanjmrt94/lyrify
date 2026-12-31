@@ -1,7 +1,7 @@
 {
   "uuid": "lyrify@alanjmrt94.github.io",
   "name": "Lyrify",
-  "description": "Extensión opcional de Lyrify para GNOME Shell 45–51. Las letras las muestra la app Lyrify, que hay que instalar aparte (~/.local/bin o /usr/bin). Esta extensión refuerza el overlay siempre encima y en todos los escritorios (útil en Wayland), abre Lyrify cuando aparece Spotify y lo oculta al cerrarlo. El icono queda en la bandeja de la app.",
+  "description": "Optional Lyrify companion for GNOME Shell 45–51. Lyrics are shown by the Lyrify app, which must be installed separately (~/.local/bin or /usr/bin). This extension keeps the overlay always on top and on every workspace (useful on Wayland), opens Lyrify when Spotify appears, and hides it when Spotify closes. The icon stays on the app tray.",
   "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
   "url": "https://github.com/alanjmrt94/lyrify",
   "version-name": "1.0.1"

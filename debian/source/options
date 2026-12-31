@@ -9,4 +9,5 @@ tar-ignore = .home
 tar-ignore = .cache
 tar-ignore = .gopath
 tar-ignore = .gotmp
+tar-ignore = build/ppa-go
 tar-ignore = *.exe

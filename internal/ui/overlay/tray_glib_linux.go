@@ -68,7 +68,7 @@ void lyrify_setup_tray(void) {
 	}
 	app_indicator_set_icon(lyrify_indicator, icon_name, "Lyrify");
 	app_indicator_set_attention_icon(lyrify_indicator, icon_name, "Lyrify");
-	app_indicator_set_tooltip(lyrify_indicator, icon_name, "Lyrify", "Letras de Spotify");
+	app_indicator_set_tooltip(lyrify_indicator, icon_name, "Lyrify", "Spotify lyrics");
 
 	GMenu *menu = g_menu_new();
 	GSimpleActionGroup *actions = g_simple_action_group_new();

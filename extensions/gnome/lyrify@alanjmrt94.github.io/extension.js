@@ -239,7 +239,7 @@ export default class LyrifyExtension extends Extension {
         });
         this._indicator.add_child(icon);
         this._indicator.menu.addAction('Settings', () => this._openSettings());
-        this._indicator.menu.addAction('Salir', () => this._quitApp());
+        this._indicator.menu.addAction('Quit', () => this._quitApp());
         Main.panel.addToStatusArea('lyrify-extension', this._indicator);
     }
 
